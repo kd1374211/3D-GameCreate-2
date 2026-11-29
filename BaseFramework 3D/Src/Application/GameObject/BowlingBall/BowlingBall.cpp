@@ -414,14 +414,31 @@ void BowlingBall::PostUpdate()
 		Math::Matrix arrowLocalMat = arrowScale * arrowRotX * arrowLocalPos;
 		m_arrowMat = arrowLocalMat * rotY * matTrans;
 	}
+
+	// DEBUG
+	// パワーバーとアローの非表示
+	bool isUIDraw = true;
+	if (const auto& spGameUI = m_wpGameUI.lock())
+	{
+		isUIDraw = !spGameUI->GetIsNoUIMode();
+	}
+
+	if (const auto& pBar = m_wpPowerBar.lock())
+	{
+		pBar->SetIsDraw(isUIDraw);
+	}
 }
 
 void BowlingBall::DrawUnLit()
 {
 	// 描画しないならスキップ
 	if (!m_isDraw)return;
+	if (const auto& spGameUI = m_wpGameUI.lock())
+	{
+		if (spGameUI->GetIsNoUIMode())return;
+	}
 
-	// 左クリックホールド中のみ
+	// 描画チェック
 	if (m_isInputEnabled)
 	{
 		// 矢印

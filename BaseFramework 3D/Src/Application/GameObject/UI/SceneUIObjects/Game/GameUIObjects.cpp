@@ -13,6 +13,20 @@ void GameUIObjects::Update()
 	//デルタタイム
 	float dt = Application::Instance().GetDeltaTime();
 
+	// DEBUG
+	// UI表示オフ
+	static bool isUKey = false;
+	if (GetAsyncKeyState('U') & 0x8000)
+	{
+		if (!isUKey)
+		{
+			m_noUIMode = !m_noUIMode;
+		}
+
+		isUKey = true;
+	}
+	else isUKey = false;
+
 	//流れるテキストアップデート
 	if (m_throwStartText.m_isActive)
 	{
@@ -45,6 +59,10 @@ void GameUIObjects::Update()
 
 void GameUIObjects::DrawSprite()
 {
+	// DEBUG
+	// UI非表示
+	if (m_noUIMode)return;
+
 	// フレーム・投球番号
 	DrawFrameAndThrowNumber();
 

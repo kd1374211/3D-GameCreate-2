@@ -83,15 +83,6 @@ void SpeedUpArea::Update()
 	}
 }
 
-void SpeedUpArea::DrawLit()
-{
-	if (!m_model)return;
-	if (!m_isDraw)return;
-
-	// 一括描画に登録
-	KdShaderManager::Instance().RegisterSeamlessArea((uint32_t)SeamlessAreaType::SpeedUpArea, m_model, m_mWorld);
-}
-
 void SpeedUpArea::DrawUnLit()
 {
 	// デバッグ中でないならリターン
@@ -102,4 +93,13 @@ void SpeedUpArea::DrawUnLit()
 	{
 		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_frameModel, m_mWorld);
 	}
+}
+
+void SpeedUpArea::DrawEffect()
+{
+	if (!m_model)return;
+	if (!m_isDraw)return;
+
+	// 一括描画に登録
+	KdShaderManager::Instance().RegisterSeamlessArea((uint32_t)SeamlessAreaType::SpeedUpArea, m_model, m_mWorld);
 }

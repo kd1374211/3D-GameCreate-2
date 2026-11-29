@@ -22,13 +22,13 @@
 		{
 			"alphaMode":"BLEND",
 			"doubleSided":true,
-			"name":"Layer4",
+			"name":"Color",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.0010352788958698511,
-					0.8000156879425049,
-					0.01620911806821823,
-					0.5
+					0.23462706804275513,
+					0.43620094656944275,
+					0.00011914379138033837,
+					0.4000000059604645
 				],
 				"metallicFactor":0
 			}

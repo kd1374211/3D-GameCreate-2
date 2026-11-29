@@ -3,7 +3,7 @@
 		"stageNo": 1,
 		"stageListName": "ステージ１",
 		"stageName": "ステージ１ : 平野",
-		"thumbnail": "Asset/Textures/StageThumbnail/Stage01_K2.png",
+		"thumbnail": "Asset/Textures/StageThumbnail/Stage01.png",
 		"fallOutLine": -7.5
 	},
 	{
@@ -17,7 +17,7 @@
 		"stageNo": 3,
 		"stageListName": "ステージSP",
 		"stageName": "ステージSP : 発表用",
-		"thumbnail": "Asset/Textures/StageThumbnail/Stage01_K2.png",
+		"thumbnail": "Asset/Textures/StageThumbnail/Stage01.png",
 		"fallOutLine": -7.5
 	}
 ]

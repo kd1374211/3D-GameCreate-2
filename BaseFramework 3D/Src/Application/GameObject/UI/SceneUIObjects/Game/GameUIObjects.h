@@ -63,6 +63,9 @@ public:
 		m_currentThrow_top = throwNo;
 	}
 
+	// DEBUG
+	bool GetIsNoUIMode()const { return m_noUIMode; }
+
 private:
 
 	// 各アップデート
@@ -199,4 +202,8 @@ private:
 
 	// マウスガイドの状態
 	MouseGuideMode m_guideMode = MouseGuideMode::Default;
+
+	// DEBUG
+	// UI消しモード
+	bool m_noUIMode = false;
 };

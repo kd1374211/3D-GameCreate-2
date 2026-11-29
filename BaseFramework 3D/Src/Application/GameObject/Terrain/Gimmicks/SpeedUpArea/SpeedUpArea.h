@@ -11,8 +11,9 @@ public:
 
 	void Init()override;
 	void Update()override;
-	void DrawLit()override;
+	void DrawLit()override {};
 	void DrawUnLit()override;
+	void DrawEffect()override;
 
 private:
 
