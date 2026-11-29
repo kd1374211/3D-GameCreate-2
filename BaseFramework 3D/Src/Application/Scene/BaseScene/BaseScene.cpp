@@ -65,6 +65,9 @@ void BaseScene::Draw()
 		{
 			obj->GenerateDepthMapFromLight();
 		}
+		// 追加
+		// この間に登録したオブジェクトをまとめて描画
+		KdShaderManager::Instance().DrawSeamlessAreas();
 	}
 	KdShaderManager::Instance().m_StandardShader.EndGenerateDepthMapFromLight();
 
@@ -76,6 +79,9 @@ void BaseScene::Draw()
 		{
 			obj->DrawUnLit();
 		}
+		// 追加
+		// この間に登録したオブジェクトをまとめて描画
+		KdShaderManager::Instance().DrawSeamlessAreas();
 	}
 	KdShaderManager::Instance().m_StandardShader.EndUnLit();
 
@@ -87,6 +93,9 @@ void BaseScene::Draw()
 		{
 			obj->DrawLit();
 		}
+		// 追加
+		// この間に登録したオブジェクトをまとめて描画
+		KdShaderManager::Instance().DrawSeamlessAreas();
 	}
 	KdShaderManager::Instance().m_StandardShader.EndLit();
 
@@ -98,6 +107,9 @@ void BaseScene::Draw()
 		{
 			obj->DrawEffect();
 		}
+		// 追加
+		// この間に登録したオブジェクトをまとめて描画
+		KdShaderManager::Instance().DrawSeamlessAreas();
 	}
 	KdShaderManager::Instance().m_StandardShader.EndUnLit();
 
@@ -109,6 +121,9 @@ void BaseScene::Draw()
 		{
 			obj->DrawBright();
 		}
+		// 追加
+		// この間に登録したオブジェクトをまとめて描画
+		KdShaderManager::Instance().DrawSeamlessAreas();
 	}
 	KdShaderManager::Instance().m_postProcessShader.EndBright();
 }

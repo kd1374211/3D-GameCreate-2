@@ -17,6 +17,21 @@ struct PointLight
 	int		IsBright = 0;	// 明度用ライトかどうか
 };
 
+// 追加
+// シームレス描画用データ
+enum class SeamlessAreaType
+{
+	SpeedUpArea,
+	Max
+};
+
+struct SeamlessAreaCommand
+{
+	std::shared_ptr<KdModelData> model;
+	Math::Matrix worldMat;
+	Math::Color color = Math::Color{ 1.0f, 1.0f, 1.0f, 1.0f };
+};
+
 //==========================
 //
 // 各パイプラインステートの呼び出しID
@@ -28,6 +43,8 @@ enum class KdDepthStencilState
 	ZEnable,		// 手前の物に隠れる　○、自分の奥の物を隠す　○（基本の3D描画ステート
 	ZWriteDisable,	// 手前の物に隠れる　○、自分の奥の物を隠す　×
 	ZDisable,		// 手前の物に隠れる　×、自分の奥の物を隠す　×
+	SeamlessPass1,	// 追加・シームレスエリア表示用
+	SeamlessPass2,	// 追加
 	Max
 };
 
@@ -45,6 +62,7 @@ enum class KdBlendState
 {
 	Alpha,			// 透明度による色合成
 	Add,			// 加算による色合成
+	NoColorWrite,	// 書かない
 	Max
 };
 
@@ -198,6 +216,21 @@ public:
 	void WriteCBShadowArea(const Math::Matrix& proj, float dirLightHeight);
 	void WriteCBPointLight(const std::list<PointLight>& pointLights);
 
+	// 追加
+	// シームレス描画用
+	void RegisterSeamlessArea(
+		uint32_t groupID,
+		const std::shared_ptr<KdModelData>& model,
+		const Math::Matrix& worldMat,
+		const Math::Color& color = { 1, 1, 1, 1 })
+	{
+		if (!model) { return; }
+		m_seamlessAreaMap[groupID].push_back({ model, worldMat, color });
+	}
+
+	// メインの描画ループ（3Dモデルの描画が終わった直後）に1回呼ぶ一括描画関数
+	void DrawSeamlessAreas();
+
 	//==========================
 	//
 	// その他
@@ -217,6 +250,22 @@ private:
 	KdShaderManager() {}
 
 	~KdShaderManager() {}
+
+	// 追加
+	// StencilRef査定
+	UINT GetStencilRef(ID3D11DepthStencilState* pState) const
+	{
+		if (pState == m_depthStencilStates[(int)KdDepthStencilState::SeamlessPass1] ||
+			pState == m_depthStencilStates[(int)KdDepthStencilState::SeamlessPass2])
+		{
+			return 1;
+		}
+		return 0;
+	}
+
+	// 追加
+	// シームレス描画用グループ別マップ
+	std::unordered_map<uint32_t, std::vector<SeamlessAreaCommand>> m_seamlessAreaMap;
 
 	// カメラ定数バッファ
 	KdConstantBuffer<cbCamera>	m_cb7_Camera;

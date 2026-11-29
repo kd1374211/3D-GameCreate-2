@@ -18,7 +18,8 @@ enum class KdSamplerAddressingMode {
 enum class KdBlendMode {
 	NoBlend,		// ブレンドをしない
 	Alpha,			// 半透明ブレンド
-	Add				// 加算ブレンド
+	Add,			// 加算ブレンド
+	NoColorWrite	// 追加11/29・色の書き込みをしないモード
 };
 
 //=======================================================================================
@@ -106,6 +107,10 @@ public:
 	// ・zEnable			… 深度テスト有効
 	// ・zWriteEnable		… 深度書き込み有効
 	ID3D11DepthStencilState* CreateDepthStencilState(bool zEnable, bool zWriteEnable) const;
+
+	// 深度ステンシルステート作成（詳細設定版）
+	// ・desc				… 深度ステンシル設定構造体
+	ID3D11DepthStencilState* CreateDepthStencilState(const D3D11_DEPTH_STENCIL_DESC& desc) const;
 
 	// ラスタライザーステート作成
 	// ・device				… D3Dデバイス

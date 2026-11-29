@@ -88,14 +88,8 @@ void SpeedUpArea::DrawLit()
 	if (!m_model)return;
 	if (!m_isDraw)return;
 
-	// Z描画計算無効化
-	KdShaderManager::Instance().ChangeDepthStencilState(KdDepthStencilState::ZWriteDisable);
-	
-	// 描画
-	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
-
-	// 戻す
-	KdShaderManager::Instance().UndoDepthStencilState();
+	// 一括描画に登録
+	KdShaderManager::Instance().RegisterSeamlessArea((uint32_t)SeamlessAreaType::SpeedUpArea, m_model, m_mWorld);
 }
 
 void SpeedUpArea::DrawUnLit()

@@ -371,6 +371,14 @@ ID3D11DepthStencilState* KdDirect3D::CreateDepthStencilState(bool zEnable, bool 
 	return state;
 }
 
+ID3D11DepthStencilState* KdDirect3D::CreateDepthStencilState(const D3D11_DEPTH_STENCIL_DESC& desc) const
+{
+	ID3D11DepthStencilState* state = nullptr;
+	if (FAILED(m_pDevice->CreateDepthStencilState(&desc, &state))) return nullptr;
+
+	return state;
+}
+
 ID3D11RasterizerState* KdDirect3D::CreateRasterizerState(D3D11_CULL_MODE cullMode, D3D11_FILL_MODE fillMode, bool depthClipEnable, bool scissorEnable) const
 {
 	// ラスタライズの動作設定
@@ -498,6 +506,11 @@ ID3D11BlendState* KdDirect3D::CreateBlendState(KdBlendMode mode) const
 		desc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
 		desc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
 		desc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA;
+	}
+	else if (mode == KdBlendMode::NoColorWrite)
+	{
+		desc.RenderTarget[0].BlendEnable = FALSE;
+		desc.RenderTarget[0].RenderTargetWriteMask = 0;
 	}
 
 	// ステートオブジェクト作成

@@ -46,6 +46,45 @@ void KdShaderManager::Init()
 	m_depthStencilStates[(int)KdDepthStencilState::ZWriteDisable]	= KdDirect3D::Instance().CreateDepthStencilState(true, false);
 	m_depthStencilStates[(int)KdDepthStencilState::ZDisable]		= KdDirect3D::Instance().CreateDepthStencilState(false, false);
 
+	// 追加：SeamlessPass1（Z書き込みOFF・表面+1 / 裏面-1）
+	{
+		D3D11_DEPTH_STENCIL_DESC desc = {};
+		desc.DepthEnable = TRUE;
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+		desc.StencilEnable = TRUE;
+		desc.StencilReadMask = 0xFF;
+		desc.StencilWriteMask = 0xFF;
+
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE; // ★変更
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+
+		desc.BackFace = desc.FrontFace; // ★変更
+
+		m_depthStencilStates[(int)KdDepthStencilState::SeamlessPass1] = KdDirect3D::Instance().CreateDepthStencilState(desc);
+	}
+
+	// 追加：SeamlessPass2（Z書き込みOFF・ステンシル==1のみ描画し0に戻す）
+	{
+		D3D11_DEPTH_STENCIL_DESC desc = {};
+		desc.DepthEnable = TRUE;
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+		desc.StencilEnable = TRUE;
+		desc.StencilReadMask = 0xFF;
+		desc.StencilWriteMask = 0xFF;
+
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_EQUAL;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_ZERO;
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace = desc.FrontFace;
+
+		m_depthStencilStates[(int)KdDepthStencilState::SeamlessPass2] = KdDirect3D::Instance().CreateDepthStencilState(desc);
+	}
+
 	// 初期深度ステートの設定
 	KdDirect3D::Instance().WorkDevContext()->OMSetDepthStencilState(m_depthStencilStates[(int)KdDepthStencilState::ZEnable], 0);
 
@@ -60,6 +99,7 @@ void KdShaderManager::Init()
 	// ブレンドステート作成（ピクセルの最終色を決めるときに既に塗られている色と、どう合成するのかの選択ができる
 	m_blendStates[(int)KdBlendState::Alpha]	= KdDirect3D::Instance().CreateBlendState(KdBlendMode::Alpha);
 	m_blendStates[(int)KdBlendState::Add]	= KdDirect3D::Instance().CreateBlendState(KdBlendMode::Add);
+	m_blendStates[(int)KdBlendState::NoColorWrite] = KdDirect3D::Instance().CreateBlendState(KdBlendMode::NoColorWrite); // 追加
 
 	// 初期ブレンドステートの設定
 	KdDirect3D::Instance().WorkDevContext()->OMSetBlendState(m_blendStates[(int)KdBlendState::Alpha], Math::Color(0, 0, 0, 0), 0xFFFFFFFF);
@@ -221,12 +261,18 @@ bool KdShaderManager::SetPSConstantBuffer(int startSlot, ID3D11Buffer* const* pS
 // ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////
 void KdShaderManager::ChangeDepthStencilState(KdDepthStencilState stateId)
 {
-	ID3D11DepthStencilState* pNowDs = nullptr;
-	KdDirect3D::Instance().WorkDevContext()->OMGetDepthStencilState(&pNowDs, 0);
+	// 追加
+	// ステートIDに応じてステンシル参照値を決定（SeamlessPass2 のときだけ 1、それ以外は 0）
+	ID3D11DepthStencilState* pNextDs = m_depthStencilStates[(int)stateId];
+	UINT stencilRef = GetStencilRef(pNextDs);
 
-	if (pNowDs != m_depthStencilStates[(int)stateId])
+	ID3D11DepthStencilState* pNowDs = nullptr;
+	UINT nowRef = 0;
+	KdDirect3D::Instance().WorkDevContext()->OMGetDepthStencilState(&pNowDs, &nowRef);
+
+	if (pNowDs != pNextDs || nowRef != stencilRef)
 	{
-		KdDirect3D::Instance().WorkDevContext()->OMSetDepthStencilState(m_depthStencilStates[(int)stateId], 0);
+		KdDirect3D::Instance().WorkDevContext()->OMSetDepthStencilState(m_depthStencilStates[(int)stateId], stencilRef);
 	}
 
 	m_ds_Undo.push(pNowDs);
@@ -242,11 +288,16 @@ void KdShaderManager::UndoDepthStencilState()
 	if (!m_ds_Undo.size()) { return; }
 
 	ID3D11DepthStencilState* pNowDs = nullptr;
-	KdDirect3D::Instance().WorkDevContext()->OMGetDepthStencilState(&pNowDs, 0);
+	UINT nowRef = 0;
+	KdDirect3D::Instance().WorkDevContext()->OMGetDepthStencilState(&pNowDs, &nowRef);
 
-	if (pNowDs != m_ds_Undo.top())
+	// 戻る先のステートが SeamlessPass2 なら 1、通常のステートなら 0 に戻す
+	ID3D11DepthStencilState* pPrevDs = m_ds_Undo.top();
+	UINT prevRef = GetStencilRef(pPrevDs);
+
+	if (pNowDs != pPrevDs || nowRef != prevRef)
 	{
-		KdDirect3D::Instance().WorkDevContext()->OMSetDepthStencilState(m_ds_Undo.top(), 0);
+		KdDirect3D::Instance().WorkDevContext()->OMSetDepthStencilState(pPrevDs, prevRef);
 	}
 
 	m_ds_Undo.pop();
@@ -488,10 +539,54 @@ void KdShaderManager::WriteCBPointLight(const std::list<PointLight>& pointLights
 	m_cb9_Light.Write();
 }
 
+// 追加
+// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////
+// 登録されたシームレスエリアをグループごとに一括2パス描画
+// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////
+void KdShaderManager::DrawSeamlessAreas()
+{
+	if (m_seamlessAreaMap.empty()) { return; }
+
+	for (auto& [groupID, commands] : m_seamlessAreaMap)
+	{
+		if (commands.empty()) { continue; }
+
+		// =========================================================
+		// 【パス1】重なりをステンシルバッファに集計（色なし・両面カウント）
+		// =========================================================
+		ChangeDepthStencilState(KdDepthStencilState::SeamlessPass1);
+		ChangeBlendState(KdBlendState::NoColorWrite);
+
+		for (const auto& cmd : commands)
+		{
+			m_StandardShader.DrawModel(*cmd.model, cmd.worldMat, cmd.color);
+		}
+
+		UndoBlendState();
+		UndoDepthStencilState();
+
+		// =========================================================
+		// 【パス2】一番外側の表面（ステンシル == 1）だけを描画
+		// =========================================================
+		ChangeDepthStencilState(KdDepthStencilState::SeamlessPass2);
+
+		for (const auto& cmd : commands)
+		{
+			m_StandardShader.DrawModel(*cmd.model, cmd.worldMat, cmd.color);
+		}
+
+		UndoDepthStencilState();
+
+		// 次フレームに向けてクリア（メモリ領域は維持されるため高速）
+		commands.clear();
+	}
+}
+
 // ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////
 // パラメータの解放：シェーダー本体・共通の定数バッファ・各パイプラインステート
 // ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////
 #pragma warning(disable:4239)
+
 void KdShaderManager::Release()
 {
 	m_StandardShader.Release();
