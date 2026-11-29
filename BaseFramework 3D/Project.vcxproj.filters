@@ -244,6 +244,9 @@
     <Filter Include="Src\Framework\Utility\KdDebug\StageEdtior">
       <UniqueIdentifier>{0fa6b322-5266-46ca-90d5-0604ed018476}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\GameObject\Effect\SpeedParticle">
+      <UniqueIdentifier>{7b383cab-3598-4e49-a054-4b5472996734}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -1713,6 +1716,9 @@
     <ClInclude Include="Src\Framework\Utility\KdDebug\StageEditor\StageEditor.h">
       <Filter>Src\Framework\Utility\KdDebug\StageEdtior</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\Effect\SpeedParticle\SpeedParticle.h">
+      <Filter>Src\Application\GameObject\Effect\SpeedParticle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -2473,6 +2479,9 @@
     </ClCompile>
     <ClCompile Include="Src\Framework\Utility\KdDebug\StageEditor\StageEditor.cpp">
       <Filter>Src\Framework\Utility\KdDebug\StageEdtior</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\Effect\SpeedParticle\SpeedParticle.cpp">
+      <Filter>Src\Application\GameObject\Effect\SpeedParticle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

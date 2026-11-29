@@ -10,10 +10,18 @@ public:
 	~SpeedUpArea()override {}
 
 	void Init()override;
+	void Update()override;
 	void DrawLit()override;
 	void DrawUnLit()override;
 
 private:
+
+	// クラス内定数
+	struct SpeedUpAreaConsts
+	{
+		// 体積1.0辺りの1秒あたりのパーティクル出現数
+		static constexpr float SpeedParticleBaseSpawnRate = 4.0f;
+	};
 
 	//サイズ
 	Math::Vector3 m_scale = Math::Vector3::One;
@@ -21,4 +29,6 @@ private:
 	// デバッグ用フレームモデル
 	std::shared_ptr<KdModelData> m_frameModel = nullptr;
 
+	// パーティクル出現用
+	float m_particleCharge = 0.0f;
 };

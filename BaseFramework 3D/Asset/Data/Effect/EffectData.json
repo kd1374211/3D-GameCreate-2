@@ -49,6 +49,16 @@
 			"scale": 0.4,
 			"animSpeed": 10.0,
 			"isLoop": false
+		},
+		{
+			"effectID": 5,
+			"texPath": "Asset/Textures/Effect/SpeedParticle/SpeedParticle.png",
+			"pivotType": 11,
+			"splitX": 1,
+			"splitY": 1,
+			"scale": 0.1,
+			"animSpeed": 1.0,
+			"isLoop": true
 		}
 	]
 }

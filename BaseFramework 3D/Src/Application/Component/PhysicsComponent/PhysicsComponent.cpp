@@ -734,28 +734,28 @@ float PhysicsComponent::GetMass() const
 	return 1.0f; // デフォルト値
 }
 
-JPH::Vec3 PhysicsComponent::GetPos() const
+const JPH::Vec3& PhysicsComponent::GetPos() const
 {
 	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 
 	return bodyInterface.GetPosition(m_bodyID);
 }
 
-JPH::Quat PhysicsComponent::GetRotation() const
+const JPH::Quat& PhysicsComponent::GetRotation() const
 {
 	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 
 	return bodyInterface.GetRotation(m_bodyID);
 }
 
-JPH::Vec3 PhysicsComponent::GetLinearVelocity() const
+const JPH::Vec3& PhysicsComponent::GetLinearVelocity() const
 {
 	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 
 	return bodyInterface.GetLinearVelocity(m_bodyID);
 }
 
-JPH::Vec3 PhysicsComponent::GetAngularVelocity() const
+const JPH::Vec3& PhysicsComponent::GetAngularVelocity() const
 {
 	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 

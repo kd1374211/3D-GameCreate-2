@@ -57,7 +57,7 @@ public:
 	PhysicsComponent() : m_bodyID(), m_isStatic(false) {}
 	~PhysicsComponent() { Release(); }
 
-	// Init
+	// 種類別初期化
 	bool InitTerrainModel(const std::string& path, PhysicsInitData initData);				// マテリアル付きのモデルInit
 	bool Init(const std::string& path, PhysicsInitData initData);							// マテリアル無しのモデルInit
 	void Init(float radius, PhysicsInitData initData);										// 球体型Init
@@ -72,8 +72,6 @@ public:
 
 	// 物理な処理
 	void AddImpulse(const JPH::Vec3& inForce);												// 力を加える（転がす）
-	//void SetSpeed(const float& newSpeed);													// 方向を維持して速度を変更する
-	//void SetDirection(const Math::Vector3& newDir);										// 速度を維持して方向を変更する
 	void SetLinearVelocity(const JPH::Vec3& newVec);										// 線形速度を変更する
 	void SetAngularVelocity(const JPH::Vec3& newVec);										// 角速度を変更する
 
@@ -82,16 +80,16 @@ public:
 	void DeactivateBody();																	// 非活性化
 	// 当たり判定ごと操作したい時
 	void RemoveBody()const;																	// 世界から削除
-	void AddBody()const;																// 世界に再追加
+	void AddBody()const;																	// 世界に再追加
 	// 同期処理
 	void Sync(Math::Vector3& outPos, Math::Quaternion& outRot);								// Jolt世界の物理・回転を、ゲーム側に同期させる
 
 	//ゲッター達
 	float GetMass()const;																	// 重量
-	JPH::Vec3 GetPos()const;																// 座標
-	JPH::Quat GetRotation()const;															// 回転
-	JPH::Vec3 GetLinearVelocity()const;														// 線形速度
-	JPH::Vec3 GetAngularVelocity()const;													// 角速度
+	const JPH::Vec3& GetPos()const;																// 座標
+	const JPH::Quat& GetRotation()const;															// 回転
+	const JPH::Vec3& GetLinearVelocity()const;														// 線形速度
+	const JPH::Vec3& GetAngularVelocity()const;													// 角速度
 	const JPH::BodyID& GetBodyID()const { return m_bodyID; }								// 物理BodyID
 
 private:

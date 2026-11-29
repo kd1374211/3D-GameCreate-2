@@ -10,7 +10,7 @@ void CharaHandler::Init()
 	InitPlayerBall();
 }
 
-void CharaHandler::StartNextThrow(const Math::Vector3& pos, const Math::Vector3& rot)
+void CharaHandler::SetNextThrow(const Math::Vector3& pos, const Math::Vector3& rot)
 {
 	// ボールリスポーン
 	RespawnPlayerBall(pos, rot);
@@ -68,6 +68,6 @@ void CharaHandler::InitPlayerBall()
 {
 	// ボール召喚
 	m_playerBall = std::make_shared<BowlingBall>();
-	m_playerBall->Init(0.1f);
+	m_playerBall->Init(CharaHandlerConsts::BowlingBallRadius);
 	SCENEMGR.AddObject(m_playerBall);
 }

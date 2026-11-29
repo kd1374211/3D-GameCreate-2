@@ -677,6 +677,7 @@
     <ClInclude Include="Src\Application\GameObject\Effect\PinHitParticle\PinHitParticle.h" />
     <ClInclude Include="Src\Application\GameObject\Effect\PinHit\PinHit.h" />
     <ClInclude Include="Src\Application\GameObject\Effect\Smoke\Smoke.h" />
+    <ClInclude Include="Src\Application\GameObject\Effect\SpeedParticle\SpeedParticle.h" />
     <ClInclude Include="Src\Application\GameObject\Terrain\Gimmicks\FinishArea\FinishArea.h" />
     <ClInclude Include="Src\Application\GameObject\Terrain\Gimmicks\MovingTerrain\MovingTerrain.h" />
     <ClInclude Include="Src\Application\GameObject\Terrain\Gimmicks\RotatingTerrain\RotatingTerrain.h" />
@@ -937,6 +938,7 @@
     <ClCompile Include="Src\Application\GameObject\Effect\PinHitParticle\PinHitParticle.cpp" />
     <ClCompile Include="Src\Application\GameObject\Effect\PinHit\PinHit.cpp" />
     <ClCompile Include="Src\Application\GameObject\Effect\Smoke\Smoke.cpp" />
+    <ClCompile Include="Src\Application\GameObject\Effect\SpeedParticle\SpeedParticle.cpp" />
     <ClCompile Include="Src\Application\GameObject\Terrain\Gimmicks\FinishArea\FinishArea.cpp" />
     <ClCompile Include="Src\Application\GameObject\Terrain\Gimmicks\MovingTerrain\MovingTerrain.cpp" />
     <ClCompile Include="Src\Application\GameObject\Terrain\Gimmicks\RotatingTerrain\RotatingTerrain.cpp" />

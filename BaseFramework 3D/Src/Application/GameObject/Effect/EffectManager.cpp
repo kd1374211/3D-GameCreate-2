@@ -42,6 +42,9 @@ std::shared_ptr<EffectBase> EffectManager::SpawnEffect(const Math::Vector3& pos,
 	case EffectType::Smoke:
 		effectObj = std::make_shared<Smoke>();
 		break;
+	case EffectType::SpeedParticle:
+		effectObj = std::make_shared<SpeedParticle>();
+		break;
 	}
 
 	// 変換成功したならパラメータを設定して召喚

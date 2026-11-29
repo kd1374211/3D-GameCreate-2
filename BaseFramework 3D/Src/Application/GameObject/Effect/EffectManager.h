@@ -7,6 +7,7 @@ enum class EffectType
 	LandingAndWallHit,
 	Confetti,
 	Smoke,
+	SpeedParticle,
 	Number
 };
 

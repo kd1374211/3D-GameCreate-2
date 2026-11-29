@@ -1,6 +1,9 @@
 ﻿#include "SpeedUpArea.h"
 #include "../../../../Const/Function.h"
 #include "../../../../StageManager/StageManager.h"
+#include "../../../../Scene/SceneManager.h"
+#include "../../../Effect/EffectManager.h"
+#include "../../../../Physics/PhysicsManager.h"
 
 SpeedUpArea::SpeedUpArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size)
 {
@@ -41,13 +44,58 @@ void SpeedUpArea::Init()
 	m_frameModel->Load("Asset/Models/Terrain/StageGimmicks/SpeedUpArea_Draw/SpeedUpArea_Draw.gltf");
 }
 
+void SpeedUpArea::Update()
+{
+	// ゲームdt取得
+	float gameDt = SCENEMGR.GetDeltaGameTime();
+
+	// サイズとdtから出現頻度を補正
+	float particleCharge = SpeedUpAreaConsts::SpeedParticleBaseSpawnRate * m_scale.x * m_scale.y * m_scale.z * gameDt;
+	// 出現チャージを増加
+	m_particleCharge += particleCharge;
+
+	// １を超えている間パーティクル召喚
+	while (m_particleCharge >= 1.0f)
+	{
+		// 範囲内のランダムな位置に1つ召喚
+		Math::Vector3 spawnPos = m_pos;
+		Math::Vector3 radius = m_scale / 2.0f;
+		spawnPos.x = KdRandom::GetFloat(m_pos.x - radius.x, m_pos.x + radius.x);
+		spawnPos.y = KdRandom::GetFloat(m_pos.y, m_pos.y + m_scale.y);					// 上方向は基準が底面なのでスケールをそのまま足す
+		spawnPos.z = KdRandom::GetFloat(m_pos.z - radius.z, m_pos.z + radius.z);	
+
+		// 選ばれた出現位置に他のオブジェクトが無いかを確認
+		JPH::AnyHitCollisionCollector<JPH::CollidePointCollector> collector;
+		PHYSICSMGR.GetSystem().GetNarrowPhaseQuery().CollidePoint(
+			JPH::Vec3(spawnPos.x, spawnPos.y, spawnPos.z),
+			collector,
+			{},
+			GroundObjectFilter());
+
+		// 無ければ召喚
+		if (!collector.HadHit())
+		{
+			EFFECTMGR.SpawnEffect(spawnPos, Math::Vector3::Zero, 1.0f, EffectType::SpeedParticle);
+		}
+
+		// チャージ減少
+		m_particleCharge -= 1.0f;
+	}
+}
+
 void SpeedUpArea::DrawLit()
 {
 	if (!m_model)return;
 	if (!m_isDraw)return;
+
+	// Z描画計算無効化
+	KdShaderManager::Instance().ChangeDepthStencilState(KdDepthStencilState::ZWriteDisable);
 	
 	// 描画
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
+
+	// 戻す
+	KdShaderManager::Instance().UndoDepthStencilState();
 }
 
 void SpeedUpArea::DrawUnLit()

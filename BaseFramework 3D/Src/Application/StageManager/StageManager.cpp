@@ -661,7 +661,7 @@ void StageManager::BuildPlayer(int laneNumber)
 	// プレイヤー配置
 	if (!m_wpCharaHandler.expired())
 	{
-		m_wpCharaHandler.lock()->StartNextThrow(laneData.m_playerData.m_position, laneData.m_playerData.m_rotation);
+		m_wpCharaHandler.lock()->SetNextThrow(laneData.m_playerData.m_position, laneData.m_playerData.m_rotation);
 	}
 }
 
@@ -683,7 +683,7 @@ void StageManager::RespawnStageObjects(int laneNumber)
 	// プレイヤー再配置
 	if (!m_wpCharaHandler.expired())
 	{
-		m_wpCharaHandler.lock()->StartNextThrow(laneData.m_playerData.m_position, laneData.m_playerData.m_rotation);
+		m_wpCharaHandler.lock()->SetNextThrow(laneData.m_playerData.m_position, laneData.m_playerData.m_rotation);
 	}
 }
 
