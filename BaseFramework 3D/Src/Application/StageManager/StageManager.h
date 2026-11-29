@@ -39,30 +39,23 @@ public:
 	void Init();
 
 	// 全体の生成
-	void BuildAllObjects(int laneNumber = BowlingSystemConsts::StartFrame, StageBuildMode mode = StageBuildMode::Full);
+	void BuildAllStageObjects(int laneNumber = BowlingSystemConsts::StartFrame, StageBuildMode mode = StageBuildMode::Full);
+	// ステージオブジェクトの生成
+	void BuildStage(int laneNumber = BowlingSystemConsts::StartFrame, StageBuildMode mode = StageBuildMode::Full);
 
-	// 空と島の生成
-	void BuildSkyAndIsland(int laneNumber);
-
-	// 空と島の生成(分割)
+	// 空の生成
 	void BuildSky();
-	void BuildIsland(int laneNumber);
-
-	// ステージの生成
-	void BuildStageObjects(int laneNumber = BowlingSystemConsts::StartFrame, StageBuildMode mode = StageBuildMode::Full);
 
 	// ステージの生成(分割)
-	void BuildTerrain(int laneNumber = BowlingSystemConsts::StartFrame);
+	void BuildIslandAndDecorations(int laneNumber = BowlingSystemConsts::StartFrame);
+	void BuildMainTerrain(int laneNumber = BowlingSystemConsts::StartFrame);
 	void BuildGimmicks(int laneNumber = BowlingSystemConsts::StartFrame);
 	void BuildPins(int laneNumber = BowlingSystemConsts::StartFrame);
 	void BuildPlayer(int laneNumber = BowlingSystemConsts::StartFrame);
 
 	// 同じステージでピンなどを再配置
-	void RespawnStageObjects(int laneNumber = BowlingSystemConsts::StartFrame);
+	void RespawnStageObjects(int laneNumber = BowlingSystemConsts::StartFrame, bool isRespawnAllPins = false);
 	void BonusStage(int laneNumber = BowlingSystemConsts::StartFrame);
-
-	// デコレーションの活性・非活性をチェックして反映
-	void CheckIslandDecoActive(int frameNo);
 
 	// ステージデータの保存・読み込み
 	bool SaveStage(int stageNo);
@@ -70,8 +63,8 @@ public:
 	bool LoadStage(int stageNo);
 	bool LoadStage(const std::string& filePath);
 
-	// デバッグ用
-	void BuildStageObjects_D(int laneNumber = BowlingSystemConsts::StartFrame, StageBuildMode mode = StageBuildMode::Full);
+	// デバッグ
+	void BuildStage_D(int laneNumber = 0);
 
 	//ゲッター（カメラ用）
 	std::weak_ptr<TerrainBase>& GetTerrain() { return m_wpMainTerrain; }
@@ -133,7 +126,7 @@ private:
 
 	// 地形のリセット関連
 	void ResetSky();
-	void ResetIsland();
+	void ResetIslandAndDecorations();
 	void ResetTerrain();
 	void ResetGimmicks();
 

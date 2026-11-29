@@ -11,6 +11,20 @@ struct LaneObjectData
 	Math::Vector3 m_scale = { 1.0f, 1.0f, 1.0f };
 };
 
+// 島のパスと位置
+struct IslandData
+{
+	std::string m_modelPath;
+	Math::Vector3 m_islandPos;
+};
+
+// 島に配置するオブジェクトのデータ
+struct IslandDecorationData
+{
+	std::string m_modelPath;
+	LaneObjectData m_srtData;
+};
+
 // ピン以外のステージオブジェクト
 struct LaneGimmickData
 {
@@ -38,28 +52,19 @@ struct PlayerPlacementData
 struct StageLaneData
 {
 	int m_frameNumber;		// レーン番号
+	IslandData m_islandData;		// 島データ
+	std::vector<IslandDecorationData> m_decorationData;	// デコレーション
 	std::string m_terrainPath;		// 地形パス
 	std::vector<LaneGimmickData> m_laneGimmickData;	// ピン以外のオブジェクト
 	std::vector<LanePinData> m_lanePinData;		// ピン一覧
 	PlayerPlacementData m_playerData;			// プレイヤーの位置
 };
 
-// 島に配置するオブジェクトのデータ
-struct IslandDecorationData
-{
-	std::string m_modelPath;
-	LaneObjectData m_srtData;
-	bool m_isActive[BowlingSystemConsts::FrameCount] = { true };	// 各フレームに表示するかどうかのフラグ
-};
-
 // ステージ全体の情報
 struct StageOverallData
 {
 	std::string m_skyPath;			// 天球パス
-	std::string m_islandPath;		// 島のパス
-	Math::Vector3 m_islandPos;		// 島の座標
 	std::vector<StageLaneData> m_stageLaneData;	// 各レーンの情報
-	std::vector<IslandDecorationData> m_decorationData;	// デコレーション
 };
 
 // ギミック識別enum

@@ -1,3351 +1,3645 @@
 {
-    "decorations": [
-        {
-            "isVisible": [
-                false,
-                false,
-                false,
-                false,
-                false,
-                false,
-                false,
-                false,
-                false,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/PyramidHead/PyramidHead.gltf",
-            "position": [
-                0.0,
-                7.0,
-                0.0
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
-            "position": [
-                7.968971252441406,
-                -0.5,
-                0.5097379684448242
-            ],
-            "rotation": [
-                0.0,
-                17.299999237060547,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
-            "position": [
-                9.807369232177734,
-                -0.5,
-                -6.071067810058594
-            ],
-            "rotation": [
-                0.0,
-                71.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
-            "position": [
-                -7.39339017868042,
-                -0.5,
-                -10.082807540893555
-            ],
-            "rotation": [
-                0.0,
-                124.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
-            "position": [
-                -0.8716521263122559,
-                -0.4999990463256836,
-                -16.347261428833008
-            ],
-            "rotation": [
-                0.0,
-                161.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
-            "position": [
-                -6.486926555633545,
-                -0.5000009536743164,
-                0.8872661590576172
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
-            "position": [
-                13.244972229003906,
-                -0.5,
-                -9.578664779663086
-            ],
-            "rotation": [
-                0.0,
-                -80.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
-            "position": [
-                5.702764987945557,
-                -0.4999990463256836,
-                -12.784514427185059
-            ],
-            "rotation": [
-                0.0,
-                50.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
-            "position": [
-                -11.182575225830078,
-                -0.5000004768371582,
-                1.2371482849121094
-            ],
-            "rotation": [
-                0.0,
-                110.0,
-                0.0
-            ],
-            "scale": [
-                1.5,
-                1.5,
-                1.5
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
-            "position": [
-                -6.234124183654785,
-                -0.5,
-                -14.863759994506836
-            ],
-            "rotation": [
-                0.0,
-                123.0,
-                0.0
-            ],
-            "scale": [
-                2.0,
-                2.0,
-                2.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
-            "position": [
-                5.0109100341796875,
-                -0.5,
-                -7.450260162353516
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
-            "position": [
-                5.308345317840576,
-                -0.4999997615814209,
-                -7.555062294006348
-            ],
-            "rotation": [
-                0.0,
-                120.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
-            "position": [
-                5.008194446563721,
-                -0.4999997615814209,
-                -7.829050540924072
-            ],
-            "rotation": [
-                0.0,
-                240.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
-            "position": [
-                -11.710164070129395,
-                -0.5,
-                -7.359918594360352
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
-            "position": [
-                8.404437065124512,
-                -0.5,
-                9.292874336242676
-            ],
-            "rotation": [
-                0.0,
-                194.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
-            "position": [
-                -8.645203590393066,
-                -0.5,
-                8.218339920043945
-            ],
-            "rotation": [
-                0.0,
-                194.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                false,
-                false,
-                true,
-                true,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
-            "position": [
-                -9.21922492980957,
-                -0.4999990463256836,
-                -3.9930858612060547
-            ],
-            "rotation": [
-                0.0,
-                20.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
-            "position": [
-                2.6557888984680176,
-                -0.5000009536743164,
-                -15.831938743591309
-            ],
-            "rotation": [
-                0.0,
-                225.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true,
-                false,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
-            "position": [
-                12.276588439941406,
-                -0.5,
-                3.9752349853515625
-            ],
-            "rotation": [
-                0.0,
-                180.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                false,
-                false,
-                false,
-                false,
-                true,
-                false,
-                false,
-                false,
-                false,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/PyramidHead/PyramidHead.gltf",
-            "position": [
-                2.500361442565918,
-                -0.5000004768371582,
-                2.5601844787597656
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                false,
-                false,
-                false,
-                false,
-                false,
-                true,
-                false,
-                false,
-                false,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
-            "position": [
-                1.3311338424682617,
-                -0.5,
-                -8.042418479919434
-            ],
-            "rotation": [
-                0.0,
-                20.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                false,
-                false,
-                false,
-                false,
-                false,
-                true,
-                false,
-                false,
-                false,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
-            "position": [
-                2.9471864700317383,
-                -0.5,
-                14.66614818572998
-            ],
-            "rotation": [
-                0.0,
-                340.0,
-                0.0
-            ],
-            "scale": [
-                4.0,
-                4.0,
-                4.0
-            ]
-        },
-        {
-            "isVisible": [
-                false,
-                false,
-                false,
-                false,
-                false,
-                true,
-                false,
-                false,
-                false,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
-            "position": [
-                -4.632469177246094,
-                -0.5,
-                14.275707244873047
-            ],
-            "rotation": [
-                0.0,
-                340.0,
-                0.0
-            ],
-            "scale": [
-                4.0,
-                4.0,
-                4.0
-            ]
-        },
-        {
-            "isVisible": [
-                false,
-                false,
-                false,
-                false,
-                false,
-                true,
-                false,
-                false,
-                false,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
-            "position": [
-                9.240983963012695,
-                -0.5,
-                13.81953239440918
-            ],
-            "rotation": [
-                0.0,
-                340.0,
-                0.0
-            ],
-            "scale": [
-                4.0,
-                4.0,
-                4.0
-            ]
-        },
-        {
-            "isVisible": [
-                false,
-                false,
-                false,
-                false,
-                false,
-                false,
-                false,
-                false,
-                true,
-                false
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
-            "position": [
-                0.0,
-                4.40000057220459,
-                -0.800000011920929
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "scale": [
-                0.75,
-                0.75,
-                0.75
-            ]
-        }
-    ],
     "frames": [
-        {
-            "frameNumber": 1,
-            "gimmicks": [
-                {
-                    "position": [
-                        0.0,
-                        -0.25,
-                        8.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.0,
-                        0.25,
-                        1.0
-                    ],
-                    "type": "Goal"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.0,
-                        0.0,
-                        7.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        -0.14000000059604645,
-                        0.0,
-                        7.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        0.14000000059604645,
-                        0.0,
-                        7.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        -0.2800000011920929,
-                        0.0,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        0.0,
-                        0.0,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        0.2800000011920929,
-                        0.0,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        -0.41999998688697815,
-                        0.0,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        -0.14000000059604645,
-                        0.0,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        0.14000000059604645,
-                        0.0,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        0.4120849072933197,
-                        -2.384185791015625e-07,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    0.0,
-                    0.10000000149011612,
-                    -7.400000095367432
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-01/Stage2-01.gltf"
-        },
-        {
-            "frameNumber": 2,
-            "gimmicks": [
-                {
-                    "position": [
-                        0.0,
-                        2.700000286102295,
-                        8.899999618530273
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.0,
-                        0.25,
-                        1.100000023841858
-                    ],
-                    "type": "Goal"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.0,
-                        2.9999990463256836,
-                        7.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        -0.14000000059604645,
-                        3.0,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        0.14000000059604645,
-                        2.9999988079071045,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        -0.2800000011920929,
-                        2.9999990463256836,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        0.0,
-                        2.9999990463256836,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        0.2800000011920929,
-                        2.9999990463256836,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        -0.41999998688697815,
-                        2.9999990463256836,
-                        8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        -0.14000000059604645,
-                        2.9999988079071045,
-                        8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        0.14000000059604645,
-                        3.0,
-                        8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        0.41999998688697815,
-                        2.9999988079071045,
-                        8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    0.0,
-                    3.0999999046325684,
-                    -8.5
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-02/Stage2-02.gltf"
-        },
-        {
-            "frameNumber": 3,
-            "gimmicks": [
-                {
-                    "position": [
-                        0.0,
-                        0.19999849796295166,
-                        9.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        2.0999999046325684,
-                        0.25,
-                        1.0
-                    ],
-                    "type": "Goal"
-                },
-                {
-                    "position": [
-                        0.0,
-                        2.700000286102295,
-                        8.899999618530273
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.0,
-                        0.25,
-                        1.100000023841858
-                    ],
-                    "type": "Goal"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.0,
-                        0.5000001192092896,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        -0.14000000059604645,
-                        0.5000002384185791,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        0.14000000059604645,
-                        0.5000001192092896,
-                        7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        -0.2800000011920929,
-                        0.5000002384185791,
-                        8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        0.0,
-                        0.5000003576278687,
-                        8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        0.2800000011920929,
-                        0.5000001192092896,
-                        8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        -0.41999998688697815,
-                        0.5,
-                        8.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        -0.14000000059604645,
-                        0.5000003576278687,
-                        8.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        0.14000000059604645,
-                        0.5000001192092896,
-                        8.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        0.41999998688697815,
-                        0.5000003576278687,
-                        8.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    0.0,
-                    3.0999999046325684,
-                    -8.5
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-03/Stage2-03.gltf"
-        },
-        {
-            "frameNumber": 4,
-            "gimmicks": [
-                {
-                    "position": [
-                        0.0,
-                        1.7000007629394531,
-                        0.4000000059604645
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.0,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "Goal"
-                },
-                {
-                    "position": [
-                        0.0,
-                        1.1920928955078125e-06,
-                        1.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.0,
-                        0.10000000149011612,
-                        9.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "goalPos": [
-                        1.0,
-                        0.0,
-                        3.5
-                    ],
-                    "modelPath": "Asset/Models/Terrain/StageGimmicks/MovingWall5/MovingWall5.gltf",
-                    "movePattern": 0,
-                    "moveSpeed": 1.0,
-                    "position": [
-                        -0.06473588943481445,
-                        9.5367431640625e-07,
-                        3.543891429901123
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "startPos": [
-                        -1.0,
-                        0.0,
-                        3.5
-                    ],
-                    "stopTime": 0.5,
-                    "type": "MovingTerrain",
-                    "wayPoints": []
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.0,
-                        2.000000238418579,
-                        2.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        0.14000000059604645,
-                        2.000000476837158,
-                        1.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        -0.14000000059604645,
-                        2.0,
-                        1.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        0.2800000011920929,
-                        2.000000238418579,
-                        1.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        0.0,
-                        2.000000238418579,
-                        1.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        -0.2800000011920929,
-                        2.000000476837158,
-                        1.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        0.41999998688697815,
-                        2.000000476837158,
-                        1.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        0.14000000059604645,
-                        2.000000238418579,
-                        1.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        -0.14000000059604645,
-                        2.0,
-                        1.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        -0.38469886779785156,
-                        2.0,
-                        1.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    0.0,
-                    0.10000000149011612,
-                    -7.800000190734863
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-04/Stage2-04.gltf"
-        },
-        {
-            "frameNumber": 5,
-            "gimmicks": [
-                {
-                    "position": [
-                        5.599999904632568,
-                        -0.2999997138977051,
-                        -5.0997538566589355
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        0.8999999761581421,
-                        0.20000000298023224,
-                        0.8999999761581421
-                    ],
-                    "type": "Goal"
-                },
-                {
-                    "position": [
-                        -4.400000095367432,
-                        2.384185791015625e-07,
-                        3.8020567893981934
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.0,
-                        0.10000000149011612,
-                        5.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "goalPos": [
-                        -7.5,
-                        0.0,
-                        -5.199999809265137
-                    ],
-                    "modelPath": "Asset/Models/Terrain/StageGimmicks/MovingWall4/MovingWall4.gltf",
-                    "movePattern": 0,
-                    "moveSpeed": 2.0,
-                    "position": [
-                        -4.538340091705322,
-                        -0.5,
-                        -5.570223331451416
-                    ],
-                    "rotation": [
-                        0.0,
-                        270.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "startPos": [
-                        -4.5,
-                        0.0,
-                        -5.199999809265137
-                    ],
-                    "stopTime": 3.0,
-                    "type": "MovingTerrain",
-                    "wayPoints": []
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        -4.400000095367432,
-                        0.0,
-                        7.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        -4.539999961853027,
-                        2.384185791015625e-07,
-                        7.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        -4.260000228881836,
-                        0.0,
-                        7.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        -4.679999828338623,
-                        4.76837158203125e-07,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        -4.119999885559082,
-                        2.384185791015625e-07,
-                        7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        4.300000190734863,
-                        0.0,
-                        -5.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        4.449999809265137,
-                        2.384185791015625e-07,
-                        -4.949999809265137
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        4.599999904632568,
-                        0.0,
-                        -5.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        4.75,
-                        0.0,
-                        -4.949999809265137
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        4.900000095367432,
-                        2.384185791015625e-07,
-                        -5.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    -4.400000095367432,
-                    0.10000000149011612,
-                    -2.4000000953674316
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-05/Stage2-05.gltf"
-        },
-        {
-            "frameNumber": 6,
-            "gimmicks": [
-                {
-                    "position": [
-                        10.5,
-                        -0.20000000298023224,
-                        -9.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        2.299999952316284,
-                        0.20000000298023224,
-                        1.2999999523162842
-                    ],
-                    "type": "Goal"
-                },
-                {
-                    "position": [
-                        -10.5,
-                        -7.152557373046875e-07,
-                        -3.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.9000000953674316,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "position": [
-                        -10.5,
-                        -4.76837158203125e-07,
-                        -4.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.6500000953674316,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "position": [
-                        -10.5,
-                        -2.384185791015625e-07,
-                        -5.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.4000000953674316,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "SpeedUp"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        10.5,
-                        0.0,
-                        -7.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        10.640000343322754,
-                        -2.384185791015625e-07,
-                        -7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        10.359999656677246,
-                        -7.152557373046875e-07,
-                        -7.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        10.779999732971191,
-                        0.0,
-                        -7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        10.5,
-                        -2.384185791015625e-07,
-                        -7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        10.220000267028809,
-                        0.0,
-                        -7.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        10.920000076293945,
-                        -2.384185791015625e-07,
-                        -8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        10.640000343322754,
-                        0.0,
-                        -8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        10.359999656677246,
-                        -7.152557373046875e-07,
-                        -8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        10.079999923706055,
-                        0.0,
-                        -8.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    -10.5,
-                    0.10000000149011612,
-                    -8.800000190734863
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-06/Stage2-06.gltf"
-        },
-        {
-            "frameNumber": 7,
-            "gimmicks": [
-                {
-                    "position": [
-                        3.25856876373291,
-                        1.0,
-                        -8.323594093322754
-                    ],
-                    "rotation": [
-                        0.0,
-                        26.799999237060547,
-                        0.0
-                    ],
-                    "scale": [
-                        2.0,
-                        0.10000000149011612,
-                        2.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "position": [
-                        -3.259000062942505,
-                        1.0,
-                        -8.323594093322754
-                    ],
-                    "rotation": [
-                        0.0,
-                        -26.799999237060547,
-                        0.0
-                    ],
-                    "scale": [
-                        2.0,
-                        0.10000000149011612,
-                        2.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "position": [
-                        0.0,
-                        -0.20000000298023224,
-                        14.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.9500000476837158,
-                        0.20000000298023224,
-                        1.399999976158142
-                    ],
-                    "type": "Goal"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.0,
-                        0.0,
-                        12.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        -0.14000000059604645,
-                        0.0,
-                        12.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        0.14000000059604645,
-                        2.384185791015625e-07,
-                        12.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        -0.2800000011920929,
-                        0.0,
-                        12.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        0.0,
-                        0.0,
-                        12.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        0.2800000011920929,
-                        0.0,
-                        12.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        -0.41999998688697815,
-                        0.0,
-                        13.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        -0.14000000059604645,
-                        0.0,
-                        13.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        0.14000000059604645,
-                        0.0,
-                        13.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        0.41999998688697815,
-                        -4.76837158203125e-07,
-                        13.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    0.0,
-                    1.100000023841858,
-                    -14.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-07/Stage2-07.gltf"
-        },
-        {
-            "frameNumber": 8,
-            "gimmicks": [
-                {
-                    "position": [
-                        0.0,
-                        1.0099999904632568,
-                        -9.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        4.5,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "position": [
-                        0.0,
-                        1.0099999904632568,
-                        -10.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        4.099999904632568,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "position": [
-                        0.0,
-                        1.0099999904632568,
-                        -11.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.799999952316284,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "SpeedUp"
-                },
-                {
-                    "position": [
-                        0.0,
-                        1.0099999904632568,
-                        -12.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.5,
-                        0.10000000149011612,
-                        1.0
-                    ],
-                    "type": "SpeedUp"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.2800000011920929,
-                        2.0265579223632813e-06,
-                        3.3499999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        0.0,
-                        2.1457672119140625e-06,
-                        3.3499999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        -0.2800000011920929,
-                        2.1457672119140625e-06,
-                        3.3499999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        0.41999998688697815,
-                        2.0265579223632813e-06,
-                        3.0999999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        0.14000000059604645,
-                        2.1457672119140625e-06,
-                        3.0999999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        -0.14000000059604645,
-                        2.0265579223632813e-06,
-                        3.0999999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        -0.41999998688697815,
-                        2.1457672119140625e-06,
-                        3.0999999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        0.2800000011920929,
-                        2.2649765014648438e-06,
-                        2.8499999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        0.0,
-                        1.7881393432617188e-06,
-                        2.8499999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        -0.2800000011920929,
-                        2.0265579223632813e-06,
-                        2.8499999046325684
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    0.0,
-                    1.100000023841858,
-                    -16.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-08/Stage2-08.gltf"
-        },
-        {
-            "frameNumber": 9,
-            "gimmicks": [
-                {
-                    "position": [
-                        0.0,
-                        -0.20000000298023224,
-                        7.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.9000000953674316,
-                        0.25,
-                        1.399999976158142
-                    ],
-                    "type": "Goal"
-                },
-                {
-                    "modelPath": "Asset/Models/Terrain/StageGimmicks/RotatingWall3/RotatingWall3.gltf",
-                    "position": [
-                        0.0,
-                        -0.5,
-                        -0.800000011920929
-                    ],
-                    "rotateMode": 0,
-                    "rotatePivot": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "rotateSpeed": 15.0,
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "RotatingTerrain"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.0,
-                        4.76837158203125e-07,
-                        5.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        0.2800000011920929,
-                        0.0,
-                        5.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        -0.14000000059604645,
-                        -4.76837158203125e-07,
-                        5.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        0.14000000059604645,
-                        0.0,
-                        5.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        -0.2800000011920929,
-                        0.0,
-                        5.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        0.0,
-                        -2.384185791015625e-07,
-                        5.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        -0.41999998688697815,
-                        0.0,
-                        6.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        -0.14000000059604645,
-                        0.0,
-                        6.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        -0.5600000023841858,
-                        -4.76837158203125e-07,
-                        6.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        -0.2800000011920929,
-                        -4.76837158203125e-07,
-                        6.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    0.0,
-                    0.10000000149011612,
-                    -7.300000190734863
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-09/Stage2-09.gltf"
-        },
-        {
-            "frameNumber": 10,
-            "gimmicks": [
-                {
-                    "position": [
-                        0.0,
-                        -0.3000016212463379,
-                        3.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        0.8999999761581421,
-                        0.20000000298023224,
-                        0.8999999761581421
-                    ],
-                    "type": "Goal"
-                },
-                {
-                    "position": [
-                        -7.300000190734863,
-                        6.0,
-                        1.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        3.0,
-                        0.10000000149011612,
-                        5.0
-                    ],
-                    "type": "SpeedUp"
-                }
-            ],
-            "pins": [
-                {
-                    "index": 0,
-                    "position": [
-                        0.0,
-                        -1.1920928955078125e-06,
-                        1.5
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 1,
-                    "position": [
-                        -0.11999999731779099,
-                        -1.3113021850585938e-06,
-                        1.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 2,
-                    "position": [
-                        0.11999999731779099,
-                        -1.1920928955078125e-06,
-                        1.75
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 3,
-                    "position": [
-                        -0.23999999463558197,
-                        -1.3113021850585938e-06,
-                        2.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 4,
-                    "position": [
-                        0.0,
-                        -1.430511474609375e-06,
-                        2.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 5,
-                    "position": [
-                        0.23999999463558197,
-                        -1.3113021850585938e-06,
-                        2.0
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 6,
-                    "position": [
-                        -0.36000001430511475,
-                        -1.3113021850585938e-06,
-                        2.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 7,
-                    "position": [
-                        -0.11999999731779099,
-                        -1.5497207641601563e-06,
-                        2.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 8,
-                    "position": [
-                        0.11999999731779099,
-                        -1.3113021850585938e-06,
-                        2.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                },
-                {
-                    "index": 9,
-                    "position": [
-                        0.36000001430511475,
-                        -1.1920928955078125e-06,
-                        2.25
-                    ],
-                    "rotation": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "scale": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "Normal"
-                }
-            ],
-            "player": {
-                "position": [
-                    -7.300000190734863,
-                    6.099999904632568,
-                    -14.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ]
-            },
-            "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-10/Stage2-10.gltf"
-        }
-    ],
-    "islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
-    "islandPos": [
-        0.0,
-        -0.0,
-        0.0
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+					"position": [ -9.21922492980957, -0.4999990463256836, -3.9930858612060547 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 12.276588439941406, -0.5, 3.9752349853515625 ],
+					"rotation": [ 0.0, 180.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				}
+			],
+			"frameNumber": 1,
+			"gimmicks": [
+				{
+					"position": [
+						0.0,
+						-0.25,
+						8.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.0,
+						0.25,
+						1.0
+					],
+					"type": "Goal"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.0,
+						0.0,
+						7.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						-0.14000000059604645,
+						0.0,
+						7.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						0.14000000059604645,
+						0.0,
+						7.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						-0.2800000011920929,
+						0.0,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						0.0,
+						0.0,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						0.2800000011920929,
+						0.0,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						-0.41999998688697815,
+						0.0,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						-0.14000000059604645,
+						0.0,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						0.14000000059604645,
+						0.0,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						0.4120849072933197,
+						-2.384185791015625e-07,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					0.0,
+					0.10000000149011612,
+					-7.400000095367432
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-01/Stage2-01.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+					"position": [ -9.21922492980957, -0.4999990463256836, -3.9930858612060547 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 12.276588439941406, -0.5, 3.9752349853515625 ],
+					"rotation": [ 0.0, 180.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				}
+			],
+			"frameNumber": 2,
+			"gimmicks": [
+				{
+					"position": [
+						0.0,
+						2.700000286102295,
+						8.899999618530273
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.0,
+						0.25,
+						1.100000023841858
+					],
+					"type": "Goal"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.0,
+						2.9999990463256836,
+						7.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						-0.14000000059604645,
+						3.0,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						0.14000000059604645,
+						2.9999988079071045,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						-0.2800000011920929,
+						2.9999990463256836,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						0.0,
+						2.9999990463256836,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						0.2800000011920929,
+						2.9999990463256836,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						-0.41999998688697815,
+						2.9999990463256836,
+						8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						-0.14000000059604645,
+						2.9999988079071045,
+						8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						0.14000000059604645,
+						3.0,
+						8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						0.41999998688697815,
+						2.9999988079071045,
+						8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					0.0,
+					3.0999999046325684,
+					-8.5
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-02/Stage2-02.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+					"position": [ -9.21922492980957, -0.4999990463256836, -3.9930858612060547 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 12.276588439941406, -0.5, 3.9752349853515625 ],
+					"rotation": [ 0.0, 180.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				}
+			],
+			"frameNumber": 3,
+			"gimmicks": [
+				{
+					"position": [
+						0.0,
+						0.19999849796295166,
+						9.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						2.0999999046325684,
+						0.25,
+						1.0
+					],
+					"type": "Goal"
+				},
+				{
+					"position": [
+						0.0,
+						2.700000286102295,
+						8.899999618530273
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.0,
+						0.25,
+						1.100000023841858
+					],
+					"type": "Goal"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.0,
+						0.5000001192092896,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						-0.14000000059604645,
+						0.5000002384185791,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						0.14000000059604645,
+						0.5000001192092896,
+						7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						-0.2800000011920929,
+						0.5000002384185791,
+						8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						0.0,
+						0.5000003576278687,
+						8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						0.2800000011920929,
+						0.5000001192092896,
+						8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						-0.41999998688697815,
+						0.5,
+						8.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						-0.14000000059604645,
+						0.5000003576278687,
+						8.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						0.14000000059604645,
+						0.5000001192092896,
+						8.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						0.41999998688697815,
+						0.5000003576278687,
+						8.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					0.0,
+					3.0999999046325684,
+					-8.5
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-03/Stage2-03.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+					"position": [ -9.21922492980957, -0.4999990463256836, -3.9930858612060547 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 12.276588439941406, -0.5, 3.9752349853515625 ],
+					"rotation": [ 0.0, 180.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				}
+			],
+			"frameNumber": 4,
+			"gimmicks": [
+				{
+					"position": [
+						0.0,
+						1.7000007629394531,
+						0.4000000059604645
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.0,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "Goal"
+				},
+				{
+					"position": [
+						0.0,
+						1.1920928955078125e-06,
+						1.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.0,
+						0.10000000149011612,
+						9.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"goalPos": [
+						1.0,
+						0.0,
+						3.5
+					],
+					"modelPath": "Asset/Models/Terrain/StageGimmicks/MovingWall5/MovingWall5.gltf",
+					"movePattern": 0,
+					"moveSpeed": 1.0,
+					"position": [
+						-0.06473588943481445,
+						9.5367431640625e-07,
+						3.543891429901123
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"startPos": [
+						-1.0,
+						0.0,
+						3.5
+					],
+					"stopTime": 0.5,
+					"type": "MovingTerrain",
+					"wayPoints": []
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.0,
+						2.000000238418579,
+						2.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						0.14000000059604645,
+						2.000000476837158,
+						1.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						-0.14000000059604645,
+						2.0,
+						1.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						0.2800000011920929,
+						2.000000238418579,
+						1.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						0.0,
+						2.000000238418579,
+						1.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						-0.2800000011920929,
+						2.000000476837158,
+						1.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						0.41999998688697815,
+						2.000000476837158,
+						1.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						0.14000000059604645,
+						2.000000238418579,
+						1.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						-0.14000000059604645,
+						2.0,
+						1.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						-0.38469886779785156,
+						2.0,
+						1.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					0.0,
+					0.10000000149011612,
+					-7.800000190734863
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-04/Stage2-04.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 12.276588439941406, -0.5, 3.9752349853515625 ],
+					"rotation": [ 0.0, 180.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/PyramidHead/PyramidHead.gltf",
+					"position": [ 2.500361442565918, -0.5000004768371582, 2.5601844787597656 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				}
+			],
+			"frameNumber": 5,
+			"gimmicks": [
+				{
+					"position": [
+						5.599999904632568,
+						-0.2999997138977051,
+						-5.0997538566589355
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						0.8999999761581421,
+						0.20000000298023224,
+						0.8999999761581421
+					],
+					"type": "Goal"
+				},
+				{
+					"position": [
+						-4.400000095367432,
+						2.384185791015625e-07,
+						3.8020567893981934
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.0,
+						0.10000000149011612,
+						5.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"goalPos": [
+						-7.5,
+						0.0,
+						-5.199999809265137
+					],
+					"modelPath": "Asset/Models/Terrain/StageGimmicks/MovingWall4/MovingWall4.gltf",
+					"movePattern": 0,
+					"moveSpeed": 2.0,
+					"position": [
+						-4.538340091705322,
+						-0.5,
+						-5.570223331451416
+					],
+					"rotation": [
+						0.0,
+						270.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"startPos": [
+						-4.5,
+						0.0,
+						-5.199999809265137
+					],
+					"stopTime": 3.0,
+					"type": "MovingTerrain",
+					"wayPoints": []
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						-4.400000095367432,
+						0.0,
+						7.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						-4.539999961853027,
+						2.384185791015625e-07,
+						7.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						-4.260000228881836,
+						0.0,
+						7.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						-4.679999828338623,
+						4.76837158203125e-07,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						-4.119999885559082,
+						2.384185791015625e-07,
+						7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						4.300000190734863,
+						0.0,
+						-5.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						4.449999809265137,
+						2.384185791015625e-07,
+						-4.949999809265137
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						4.599999904632568,
+						0.0,
+						-5.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						4.75,
+						0.0,
+						-4.949999809265137
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						4.900000095367432,
+						2.384185791015625e-07,
+						-5.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					-4.400000095367432,
+					0.10000000149011612,
+					-2.4000000953674316
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-05/Stage2-05.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 1.3311338424682617, -0.5, -8.042418479919434 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 2.9471864700317383, -0.5, 14.66614818572998 ],
+					"rotation": [ 0.0, 340.0, 0.0 ],
+					"scale": [ 4.0, 4.0, 4.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -4.632469177246094, -0.5, 14.275707244873047 ],
+					"rotation": [ 0.0, 340.0, 0.0 ],
+					"scale": [ 4.0, 4.0, 4.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.240983963012695, -0.5, 13.81953239440918 ],
+					"rotation": [ 0.0, 340.0, 0.0 ],
+					"scale": [ 4.0, 4.0, 4.0 ]
+				}
+			],
+			"frameNumber": 6,
+			"gimmicks": [
+				{
+					"position": [
+						10.5,
+						-0.20000000298023224,
+						-9.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						2.299999952316284,
+						0.20000000298023224,
+						1.2999999523162842
+					],
+					"type": "Goal"
+				},
+				{
+					"position": [
+						-10.5,
+						-7.152557373046875e-07,
+						-3.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.9000000953674316,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"position": [
+						-10.5,
+						-4.76837158203125e-07,
+						-4.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.6500000953674316,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"position": [
+						-10.5,
+						-2.384185791015625e-07,
+						-5.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.4000000953674316,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "SpeedUp"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						10.5,
+						0.0,
+						-7.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						10.640000343322754,
+						-2.384185791015625e-07,
+						-7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						10.359999656677246,
+						-7.152557373046875e-07,
+						-7.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						10.779999732971191,
+						0.0,
+						-7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						10.5,
+						-2.384185791015625e-07,
+						-7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						10.220000267028809,
+						0.0,
+						-7.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						10.920000076293945,
+						-2.384185791015625e-07,
+						-8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						10.640000343322754,
+						0.0,
+						-8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						10.359999656677246,
+						-7.152557373046875e-07,
+						-8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						10.079999923706055,
+						0.0,
+						-8.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					-10.5,
+					0.10000000149011612,
+					-8.800000190734863
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-06/Stage2-06.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+					"position": [ -9.21922492980957, -0.4999990463256836, -3.9930858612060547 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 12.276588439941406, -0.5, 3.9752349853515625 ],
+					"rotation": [ 0.0, 180.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				}
+			],
+			"frameNumber": 7,
+			"gimmicks": [
+				{
+					"position": [
+						3.25856876373291,
+						1.0,
+						-8.323594093322754
+					],
+					"rotation": [
+						0.0,
+						26.799999237060547,
+						0.0
+					],
+					"scale": [
+						2.0,
+						0.10000000149011612,
+						2.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"position": [
+						-3.259000062942505,
+						1.0,
+						-8.323594093322754
+					],
+					"rotation": [
+						0.0,
+						-26.799999237060547,
+						0.0
+					],
+					"scale": [
+						2.0,
+						0.10000000149011612,
+						2.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"position": [
+						0.0,
+						-0.20000000298023224,
+						14.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.9500000476837158,
+						0.20000000298023224,
+						1.399999976158142
+					],
+					"type": "Goal"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.0,
+						0.0,
+						12.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						-0.14000000059604645,
+						0.0,
+						12.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						0.14000000059604645,
+						2.384185791015625e-07,
+						12.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						-0.2800000011920929,
+						0.0,
+						12.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						0.0,
+						0.0,
+						12.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						0.2800000011920929,
+						0.0,
+						12.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						-0.41999998688697815,
+						0.0,
+						13.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						-0.14000000059604645,
+						0.0,
+						13.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						0.14000000059604645,
+						0.0,
+						13.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						0.41999998688697815,
+						-4.76837158203125e-07,
+						13.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					0.0,
+					1.100000023841858,
+					-14.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-07/Stage2-07.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+					"position": [ -9.21922492980957, -0.4999990463256836, -3.9930858612060547 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+					"position": [ 12.276588439941406, -0.5, 3.9752349853515625 ],
+					"rotation": [ 0.0, 180.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				}
+			],
+			"frameNumber": 8,
+			"gimmicks": [
+				{
+					"position": [
+						0.0,
+						1.0099999904632568,
+						-9.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						4.5,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"position": [
+						0.0,
+						1.0099999904632568,
+						-10.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						4.099999904632568,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"position": [
+						0.0,
+						1.0099999904632568,
+						-11.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.799999952316284,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "SpeedUp"
+				},
+				{
+					"position": [
+						0.0,
+						1.0099999904632568,
+						-12.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.5,
+						0.10000000149011612,
+						1.0
+					],
+					"type": "SpeedUp"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.2800000011920929,
+						2.0265579223632813e-06,
+						3.3499999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						0.0,
+						2.1457672119140625e-06,
+						3.3499999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						-0.2800000011920929,
+						2.1457672119140625e-06,
+						3.3499999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						0.41999998688697815,
+						2.0265579223632813e-06,
+						3.0999999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						0.14000000059604645,
+						2.1457672119140625e-06,
+						3.0999999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						-0.14000000059604645,
+						2.0265579223632813e-06,
+						3.0999999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						-0.41999998688697815,
+						2.1457672119140625e-06,
+						3.0999999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						0.2800000011920929,
+						2.2649765014648438e-06,
+						2.8499999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						0.0,
+						1.7881393432617188e-06,
+						2.8499999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						-0.2800000011920929,
+						2.0265579223632813e-06,
+						2.8499999046325684
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					0.0,
+					1.100000023841858,
+					-16.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-08/Stage2-08.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 7.968971252441406, -0.5, 0.5097379684448242 ],
+					"rotation": [ 0.0, 17.299999237060547, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 9.807369232177734, -0.5, -6.071067810058594 ],
+					"rotation": [ 0.0, 71.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -7.39339017868042, -0.5, -10.082807540893555 ],
+					"rotation": [ 0.0, 124.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -6.486926555633545, -0.5000009536743164, 0.8872661590576172 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -6.234124183654785, -0.5, -14.863759994506836 ],
+					"rotation": [ 0.0, 123.0, 0.0 ],
+					"scale": [ 2.0, 2.0, 2.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.0109100341796875, -0.5, -7.450260162353516 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.308345317840576, -0.4999997615814209, -7.555062294006348 ],
+					"rotation": [ 0.0, 120.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 5.008194446563721, -0.4999997615814209, -7.829050540924072 ],
+					"rotation": [ 0.0, 240.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ 8.404437065124512, -0.5, 9.292874336242676 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ -8.645203590393066, -0.5, 8.218339920043945 ],
+					"rotation": [ 0.0, 194.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+					"position": [ -9.21922492980957, -0.4999990463256836, -3.9930858612060547 ],
+					"rotation": [ 0.0, 20.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+					"position": [ 2.6557888984680176, -0.5000009536743164, -15.831938743591309 ],
+					"rotation": [ 0.0, 225.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall1/CactusSmall1.gltf",
+					"position": [ 0.0, 4.40000057220459, -0.800000011920929 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 0.75, 0.75, 0.75 ]
+				}
+			],
+			"frameNumber": 9,
+			"gimmicks": [
+				{
+					"position": [
+						0.0,
+						-0.20000000298023224,
+						7.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.9000000953674316,
+						0.25,
+						1.399999976158142
+					],
+					"type": "Goal"
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/StageGimmicks/RotatingWall3/RotatingWall3.gltf",
+					"position": [
+						0.0,
+						-0.5,
+						-0.800000011920929
+					],
+					"rotateMode": 0,
+					"rotatePivot": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"rotateSpeed": 15.0,
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "RotatingTerrain"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.0,
+						4.76837158203125e-07,
+						5.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						0.2800000011920929,
+						0.0,
+						5.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						-0.14000000059604645,
+						-4.76837158203125e-07,
+						5.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						0.14000000059604645,
+						0.0,
+						5.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						-0.2800000011920929,
+						0.0,
+						5.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						0.0,
+						-2.384185791015625e-07,
+						5.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						-0.41999998688697815,
+						0.0,
+						6.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						-0.14000000059604645,
+						0.0,
+						6.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						-0.5600000023841858,
+						-4.76837158203125e-07,
+						6.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						-0.2800000011920929,
+						-4.76837158203125e-07,
+						6.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					0.0,
+					0.10000000149011612,
+					-7.300000190734863
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-09/Stage2-09.gltf"
+		},
+		{
+			"decorations": [
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/PyramidHead/PyramidHead.gltf",
+					"position": [ 0.0, 7.0, 0.0 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -0.8716521263122559, -0.4999990463256836, -16.347261428833008 ],
+					"rotation": [ 0.0, 161.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus2/Cactus2.gltf",
+					"position": [ 13.244972229003906, -0.5, -9.578664779663086 ],
+					"rotation": [ 0.0, -80.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ 5.702764987945557, -0.4999990463256836, -12.784514427185059 ],
+					"rotation": [ 0.0, 50.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusFlat1/CactusFlat1.gltf",
+					"position": [ -11.182575225830078, -0.5000004768371582, 1.2371482849121094 ],
+					"rotation": [ 0.0, 110.0, 0.0 ],
+					"scale": [ 1.5, 1.5, 1.5 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/CactusSmall2/CactusSmall2.gltf",
+					"position": [ -11.710164070129395, -0.5, -7.359918594360352 ],
+					"rotation": [ 0.0, 0.0, 0.0 ],
+					"scale": [ 1.0, 1.0, 1.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ 2.9471864700317383, -0.5, 14.66614818572998 ],
+					"rotation": [ 0.0, 340.0, 0.0 ],
+					"scale": [ 4.0, 4.0, 4.0 ]
+				},
+				{
+					"modelPath": "Asset/Models/Terrain/Decoration/SandIslandDecoration/Cactus1/Cactus1.gltf",
+					"position": [ -4.632469177246094, -0.5, 14.275707244873047 ],
+					"rotation": [ 0.0, 340.0, 0.0 ],
+					"scale": [ 4.0, 4.0, 4.0 ]
+				}
+			],
+			"frameNumber": 10,
+			"gimmicks": [
+				{
+					"position": [
+						0.0,
+						-0.3000016212463379,
+						3.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						0.8999999761581421,
+						0.20000000298023224,
+						0.8999999761581421
+					],
+					"type": "Goal"
+				},
+				{
+					"position": [
+						-7.300000190734863,
+						6.0,
+						1.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						3.0,
+						0.10000000149011612,
+						5.0
+					],
+					"type": "SpeedUp"
+				}
+			],
+			"islandModelPath": "Asset/Models/Terrain/Island/SandIsland/SandIsland.gltf",
+			"islandPos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"pins": [
+				{
+					"index": 0,
+					"position": [
+						0.0,
+						-1.1920928955078125e-06,
+						1.5
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 1,
+					"position": [
+						-0.11999999731779099,
+						-1.3113021850585938e-06,
+						1.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 2,
+					"position": [
+						0.11999999731779099,
+						-1.1920928955078125e-06,
+						1.75
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 3,
+					"position": [
+						-0.23999999463558197,
+						-1.3113021850585938e-06,
+						2.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 4,
+					"position": [
+						0.0,
+						-1.430511474609375e-06,
+						2.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 5,
+					"position": [
+						0.23999999463558197,
+						-1.3113021850585938e-06,
+						2.0
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 6,
+					"position": [
+						-0.36000001430511475,
+						-1.3113021850585938e-06,
+						2.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 7,
+					"position": [
+						-0.11999999731779099,
+						-1.5497207641601563e-06,
+						2.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 8,
+					"position": [
+						0.11999999731779099,
+						-1.3113021850585938e-06,
+						2.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				},
+				{
+					"index": 9,
+					"position": [
+						0.36000001430511475,
+						-1.1920928955078125e-06,
+						2.25
+					],
+					"rotation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					],
+					"type": "Normal"
+				}
+			],
+			"player": {
+				"position": [
+					-7.300000190734863,
+					6.099999904632568,
+					-14.0
+				],
+				"rotation": [
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"terrainPath": "Asset/Models/Terrain/MainTerrain/Stage2/Stage2-10/Stage2-10.gltf"
+		}
     ],
     "skyPath": "Asset/Models/Sky/SkySphere/SkySphere.gltf"
 }

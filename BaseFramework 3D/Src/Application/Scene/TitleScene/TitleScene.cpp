@@ -54,7 +54,7 @@ void TitleScene::Init()
 	int backStageNo = (int)(rand() / RAND_MAX * (STAGEMGR.GetMaxStageNo() - STAGEMGR.GetMinStageNo()) + STAGEMGR.GetMinStageNo());
 	STAGEMGR.LoadStage(backStageNo);
 	//背景モードで生成
-	STAGEMGR.BuildAllObjects(KdRandom::GetInt(BowlingSystemConsts::StartFrame, BowlingSystemConsts::LastFrame), StageBuildMode::Background);
+	STAGEMGR.BuildAllStageObjects(KdRandom::GetInt(BowlingSystemConsts::StartFrame, BowlingSystemConsts::LastFrame), StageBuildMode::Background);
 
 	//さっき生成した地形をターゲットに
 	if (!STAGEMGR.GetTerrain().expired())

@@ -43,7 +43,6 @@ IslandDecoration::IslandDecoration(const std::string& modelPath, const Math::Vec
 void IslandDecoration::DrawLit()
 {
 	// フラグを確認
-	if (!m_isActive)return;
 	if (!m_isDraw)return;
 
 	// 描画するなら本体のDrawLitを呼ぶ
@@ -53,29 +52,8 @@ void IslandDecoration::DrawLit()
 void IslandDecoration::GenerateDepthMapFromLight()
 {
 	// フラグを確認
-	if (!m_isActive)return;
 	if (!m_isDraw)return;
 
 	// 描画するなら本体のGenerateを呼ぶ
 	TerrainBase::GenerateDepthMapFromLight();
-}
-
-void IslandDecoration::SetIsActive(bool flg)
-{
-	// フラグが変わった場合のみ処理
-	if (m_isActive != flg)
-	{
-		m_isActive = flg;
-		
-		// 世界に復活させる
-		if (flg)
-		{
-			m_cPhysics->AddBody();
-		}
-		// 世界から除外する
-		else
-		{
-			m_cPhysics->RemoveBody();
-		}
-	}
 }

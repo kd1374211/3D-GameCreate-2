@@ -241,7 +241,7 @@ void KdDebugGUI::ToggleStageEditor(int& currentStageNo, int& currentLaneNo)
 	{
 		STAGEMGR.SetMode(StageMode::Play);
 		// プレイヤーの操作を有効に
-		STAGEMGR.BuildStageObjects_D(currentLaneNo);
+		STAGEMGR.BuildStage_D(currentLaneNo);
 		CAMERAMGR.SetDefaultCamera(CameraType::Game_Normal);
 
 		// カーソルの固定を再開
@@ -290,7 +290,7 @@ void KdDebugGUI::ToggleStageEditor(int& currentStageNo, int& currentLaneNo)
 		// ★ LoadStage(int stageNo) を使用
 		if (STAGEMGR.LoadStage(currentStageNo))
 		{
-			STAGEMGR.BuildStageObjects(currentLaneNo);
+			STAGEMGR.BuildStage(currentLaneNo);
 		}
 	}
 }

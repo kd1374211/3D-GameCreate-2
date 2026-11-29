@@ -47,28 +47,6 @@ void StageManager::ResetGimmicks()
 //	JPH::BodyCreationSettings settings(shape, pos, rot, JPH::EMotionType::Static, Layers::TERRAIN);
 //}
 
-void StageManager::CheckIslandDecoActive(int frameNo)
-{
-	for (const auto& deco : m_wpIslandDecorations)
-	{
-		// shared変換と型変更
-		std::shared_ptr<IslandDecoration> spDeco = std::dynamic_pointer_cast<IslandDecoration>(deco.lock());
-
-		// 成功していれば
-		if (spDeco)
-		{
-			// 管理番号取得
-			int index = spDeco->GetIndex();
-
-			// 有効な範囲か確認
-			if (index >= 0 && index < m_stageOverallData.m_decorationData.size());
-
-			// フラグ切り替え
-			spDeco->SetIsActive(m_stageOverallData.m_decorationData[index].m_isActive[frameNo]);
-		}
-	}
-}
-
 bool StageManager::SaveStage(int stageNo)
 {
 	return SaveStage(GetStagePath(stageNo));
@@ -81,34 +59,7 @@ bool StageManager::SaveStage(const std::string& filePath)
 	// 1. 天球パス
 	rootJson["skyPath"] = m_stageOverallData.m_skyPath;
 
-	// 2. 島の情報
-	rootJson["islandModelPath"] = m_stageOverallData.m_islandPath;
-	rootJson["islandPos"] = { m_stageOverallData.m_islandPos.x,m_stageOverallData.m_islandPos.y,m_stageOverallData.m_islandPos.z };
-
-	// 2-2. デコレーションの情報
-	nlohmann::json decorationsArray = nlohmann::json::array();
-	for (const auto& deco : m_stageOverallData.m_decorationData)
-	{
-		nlohmann::json decoJson;
-
-		decoJson["modelPath"] = deco.m_modelPath;
-
-		decoJson["position"] = { deco.m_srtData.m_position.x, deco.m_srtData.m_position.y, deco.m_srtData.m_position.z };
-		decoJson["rotation"] = { deco.m_srtData.m_rotation.x, deco.m_srtData.m_rotation.y, deco.m_srtData.m_rotation.z };
-		decoJson["scale"] = { deco.m_srtData.m_scale.x, deco.m_srtData.m_scale.y, deco.m_srtData.m_scale.z };
-
-		nlohmann::json visibleArray = nlohmann::json::array();
-		for (int i = 0; i < BowlingSystemConsts::FrameCount; ++i)
-		{
-			visibleArray.push_back(deco.m_isActive[i]);
-		}
-		decoJson["isVisible"] = visibleArray;
-
-		decorationsArray.push_back(decoJson);
-	}
-	rootJson["decorations"] = decorationsArray;
-
-	// 3. フレーム（レーン）配列
+	// 2. フレーム（レーン）配列
 	nlohmann::json framesArray = nlohmann::json::array();
 
 	int frameNo = 1;
@@ -116,13 +67,31 @@ bool StageManager::SaveStage(const std::string& filePath)
 	{
 		nlohmann::json frameJson;
 		frameJson["frameNumber"] = frameNo;
+
+		// 2-1. 島の情報
+		frameJson["islandModelPath"] = lane.m_islandData.m_modelPath;
+		frameJson["islandPos"] = { lane.m_islandData.m_islandPos.x,lane.m_islandData.m_islandPos.y,lane.m_islandData.m_islandPos.z };
+
+		// 2-2. デコレーションの情報
+		nlohmann::json decorationsArray = nlohmann::json::array();
+		for (const auto& deco : lane.m_decorationData)
+		{
+			nlohmann::json decoJson;
+
+			decoJson["modelPath"] = deco.m_modelPath;
+
+			decoJson["position"] = { deco.m_srtData.m_position.x, deco.m_srtData.m_position.y, deco.m_srtData.m_position.z };
+			decoJson["rotation"] = { deco.m_srtData.m_rotation.x, deco.m_srtData.m_rotation.y, deco.m_srtData.m_rotation.z };
+			decoJson["scale"] = { deco.m_srtData.m_scale.x, deco.m_srtData.m_scale.y, deco.m_srtData.m_scale.z };
+
+			decorationsArray.push_back(decoJson);
+		}
+		frameJson["decorations"] = decorationsArray;
+
+		// 2-3. メイン地形のパス
 		frameJson["terrainPath"] = lane.m_terrainPath;
 
-		// プレイヤー (player)
-		frameJson["player"]["position"] = { lane.m_playerData.m_position.x, lane.m_playerData.m_position.y, lane.m_playerData.m_position.z };
-		frameJson["player"]["rotation"] = { lane.m_playerData.m_rotation.x, lane.m_playerData.m_rotation.y, lane.m_playerData.m_rotation.z };
-
-		// ギミック一覧 (gimmicks)
+		// 2-4. ギミックの情報
 		nlohmann::json gimmickArray = nlohmann::json::array();
 		for (const auto& gimmick : lane.m_laneGimmickData)
 		{
@@ -192,7 +161,7 @@ bool StageManager::SaveStage(const std::string& filePath)
 		}
 		frameJson["gimmicks"] = gimmickArray;
 
-		// ピン一覧 (pins)
+		// 2-5 ピンの情報
 		nlohmann::json pinArray = nlohmann::json::array();
 		for (const auto& pin : lane.m_lanePinData)
 		{
@@ -205,6 +174,10 @@ bool StageManager::SaveStage(const std::string& filePath)
 			pinArray.push_back(pinJson);
 		}
 		frameJson["pins"] = pinArray;
+
+		// 2-6. プレイヤー情報
+		frameJson["player"]["position"] = { lane.m_playerData.m_position.x, lane.m_playerData.m_position.y, lane.m_playerData.m_position.z };
+		frameJson["player"]["rotation"] = { lane.m_playerData.m_rotation.x, lane.m_playerData.m_rotation.y, lane.m_playerData.m_rotation.z };
 
 		framesArray.push_back(frameJson);
 
@@ -235,63 +208,17 @@ bool StageManager::LoadStage(const std::string& filePath)
 	nlohmann::json rootJson;
 	inFile >> rootJson;
 
-	// リセット
+	// 0. 現在の情報をリセット
 	m_stageOverallData.m_skyPath = "";
-	m_stageOverallData.m_islandPath = "";
-	m_stageOverallData.m_islandPos = Math::Vector3::Zero;
 	m_stageOverallData.m_stageLaneData.clear();
-	m_stageOverallData.m_decorationData.clear();
-
-	// 1.ステージ全体の天球を読み込む
+	
+	// 1. ステージ全体の天球を読み込む
 	if (rootJson.contains("skyPath"))
 	{
 		m_stageOverallData.m_skyPath = rootJson.value("skyPath", "Asset/Models/Sky/SkySphere/SkySphere.gltf");
 	}
 
-	// 2.ステージ島を読み込む
-	if (rootJson.contains("islandModelPath"))
-	{
-		m_stageOverallData.m_islandPath = rootJson.value("islandModelPath", "Asset/Models/Terrain/Island/Island.gltf");
-	}
-	if (rootJson.contains("islandPos"))
-	{
-		m_stageOverallData.m_islandPos = ParseVector3(rootJson, "islandPos", { 0.0f, 0.0f, 0.0f });
-	}
-
-	// 2-2. 島のデコレーションを読み込む
-	if (rootJson.contains("decorations"))
-	{
-		IslandDecorationData decoData;
-		for (const auto& deco : rootJson["decorations"])
-		{
-			// 情報クリア
-			decoData = {};
-
-			// モデルパスを取得
-			decoData.m_modelPath = deco.value("modelPath", "Asset/Models/Terrain/Decoration/Stone1/Stone1.gltf");
-
-			// SRT情報を取得
-			decoData.m_srtData.m_position = ParseVector3(deco, "position", { 0.0f,0.0f,0.0f });
-			decoData.m_srtData.m_rotation = ParseVector3(deco, "rotation", { 0.0f,0.0f,0.0f });
-			decoData.m_srtData.m_scale = ParseVector3(deco, "scale", { 1.0f,1.0f,1.0f });
-
-			// 各フレームの表示フラグを取得
-			if (deco.contains("isVisible"))
-			{
-				int i = 0;
-				for (const auto& isVisible : deco["isVisible"])
-				{
-					if (i >= BowlingSystemConsts::FrameCount) break;
-					decoData.m_isActive[i] = isVisible.get<bool>();
-					i++;
-				}
-			}
-
-			m_stageOverallData.m_decorationData.push_back(decoData);
-		}
-	}
-
-	// 3.各フレームのデータを見る
+	// 2. 各フレームのデータを見る
 	if (rootJson.contains("frames"))
 	{
 		StageLaneData laneData;
@@ -304,26 +231,44 @@ bool StageManager::LoadStage(const std::string& filePath)
 			laneData = {};
 			playerData = {};
 			
-			// 3-1.レーン番号を取得
+			// 3-1. レーン番号を取得
 			laneData.m_frameNumber = frame.value("frameNumber", -1);
 
-			// 3-2.地形パスを取得
-			laneData.m_terrainPath = frame.value("terrainPath", "Asset/Models/Terrain/Stage01/Stage01.gltf");
-
-			// 3-3.プレイヤーを取得
-			if (frame.contains("player"))
+			// 3-2. ステージ島を読み込む
+			if (frame.contains("islandModelPath"))
 			{
-				const auto& player = frame["player"];
-
-				// 各情報を取得
-				playerData.m_position = ParseVector3(player, "position", {0.0f, 0.0f, 0.0f});
-				playerData.m_rotation = ParseVector3(player, "rotation", { 0.0f, 0.0f, 0.0f });
-
-				// レーンデータに設定
-				laneData.m_playerData = playerData;
+				laneData.m_islandData.m_modelPath = frame.value("islandModelPath", "Asset/Models/Terrain/Island/Island.gltf");
 			}
+			if (frame.contains("islandPos"))
+			{
+				laneData.m_islandData.m_islandPos = ParseVector3(frame, "islandPos", { 0.0f, 0.0f, 0.0f });
+			}
+
+			// 3-3. 島のデコレーションを読み込む
+			if (frame.contains("decorations"))
+			{
+				IslandDecorationData decoData;
+				for (const auto& deco : frame["decorations"])
+				{
+					// 情報クリア
+					decoData = {};
+
+					// モデルパスを取得
+					decoData.m_modelPath = deco.value("modelPath", "Asset/Models/Terrain/Decoration/Stone1/Stone1.gltf");
+
+					// SRT情報を取得
+					decoData.m_srtData.m_position = ParseVector3(deco, "position", { 0.0f,0.0f,0.0f });
+					decoData.m_srtData.m_rotation = ParseVector3(deco, "rotation", { 0.0f,0.0f,0.0f });
+					decoData.m_srtData.m_scale = ParseVector3(deco, "scale", { 1.0f,1.0f,1.0f });
+
+					laneData.m_decorationData.push_back(decoData);
+				}
+			}
+
+			// 3-4. 地形パスを取得
+			laneData.m_terrainPath = frame.value("terrainPath", "Asset/Models/Terrain/Stage01/Stage01.gltf");
 				
-			// 3-4.ギミックを取得
+			// 3-5. ギミックを取得
 			if (frame.contains("gimmicks"))
 			{
 				for (const auto& gimmick : frame["gimmicks"])
@@ -400,7 +345,7 @@ bool StageManager::LoadStage(const std::string& filePath)
 				}
 			}
 
-			// 3-5.ピンを取得
+			// 3-6. ピンを取得
 			if (frame.contains("pins"))
 			{
 				for (const auto& pin : frame["pins"])
@@ -420,7 +365,20 @@ bool StageManager::LoadStage(const std::string& filePath)
 				}
 			}
 
-			// 3-6.全体データに追加
+			// 3-7. プレイヤーを取得
+			if (frame.contains("player"))
+			{
+				const auto& player = frame["player"];
+
+				// 各情報を取得
+				playerData.m_position = ParseVector3(player, "position", { 0.0f, 0.0f, 0.0f });
+				playerData.m_rotation = ParseVector3(player, "rotation", { 0.0f, 0.0f, 0.0f });
+
+				// レーンデータに設定
+				laneData.m_playerData = playerData;
+			}
+
+			// 3-8.全体データに追加
 			m_stageOverallData.m_stageLaneData.push_back(laneData);
 		}
 	}
@@ -428,10 +386,10 @@ bool StageManager::LoadStage(const std::string& filePath)
 	return true;
 }
 
-void StageManager::BuildStageObjects_D(int laneNumber, StageBuildMode mode)
+void StageManager::BuildStage_D(int laneNumber)
 {
 	// 本体を呼ぶ
-	BuildStageObjects(laneNumber, mode);
+	BuildStage(laneNumber);
 
 	// デバッグ用で操作を有効に
 	m_wpCharaHandler.lock()->GetPlayerBall()->SetIsInputEnabled(true);
@@ -452,22 +410,38 @@ void StageManager::Init()
 	}
 }
 
-void StageManager::BuildAllObjects(int laneNumber, StageBuildMode mode)
+void StageManager::BuildAllStageObjects(int laneNumber, StageBuildMode mode)
 {
-	// 空と島
-	BuildSkyAndIsland(laneNumber);
-
-	// ステージ
-	BuildStageObjects(laneNumber, mode);
-}
-
-void StageManager::BuildSkyAndIsland(int laneNumber)
-{
-	// 天球
+	// 空の生成
 	BuildSky();
 
-	// 島
-	BuildIsland(laneNumber);
+	// ステージオブジェクトの生成
+	BuildStage(laneNumber, mode);
+}
+
+void StageManager::BuildStage(int laneNumber, StageBuildMode mode)
+{
+	// 一応レーン番号確認
+	if (laneNumber > BowlingSystemConsts::FrameCount)return;
+	if (laneNumber < BowlingSystemConsts::StartFrame)return;
+
+	// 島・島デコレーションの生成
+	BuildIslandAndDecorations(laneNumber);
+
+	// メイン地形の生成
+	BuildMainTerrain(laneNumber);
+
+	// ギミックの生成
+	BuildGimmicks(laneNumber);
+
+	// StageBuildModeが背景なら終了
+	if (mode == StageBuildMode::Background)return;
+
+	// ピンの生成
+	BuildPins(laneNumber);
+
+	// プレイヤーの配置
+	BuildPlayer(laneNumber);
 }
 
 void StageManager::BuildSky()
@@ -483,20 +457,23 @@ void StageManager::BuildSky()
 	m_wpSkySphere = sky;
 }
 
-void StageManager::BuildIsland(int laneNumber)
+void StageManager::BuildIslandAndDecorations(int laneNumber)
 {
 	// リセット
-	ResetIsland();
+	ResetIslandAndDecorations();
+
+	// レーンデータ
+	const StageLaneData& laneData = m_stageOverallData.m_stageLaneData[laneNumber];
 
 	// 島の生成
-	std::shared_ptr<Island> island = std::make_shared<Island>(m_stageOverallData.m_islandPath, m_stageOverallData.m_islandPos);
+	std::shared_ptr<Island> island = std::make_shared<Island>(laneData.m_islandData.m_modelPath, laneData.m_islandData.m_islandPos);
 	// ゲームシーンの管理リストに追加
 	SCENEMGR.AddObject(island);
 	// 後で消せるようにWP持ち
 	m_wpIsland = island;
 
 	// 島のデコレーション生成
-	for (const auto& decoData : m_stageOverallData.m_decorationData)
+	for (const auto& decoData : laneData.m_decorationData)
 	{
 		std::shared_ptr<IslandDecoration> islandDeco = std::make_shared<IslandDecoration>(decoData.m_modelPath, decoData.m_srtData.m_position, decoData.m_srtData.m_rotation, decoData.m_srtData.m_scale);
 		// ゲームシーンの管理リストに追加
@@ -506,8 +483,6 @@ void StageManager::BuildIsland(int laneNumber)
 		// 後で消せるようにWP持ち
 		m_wpIslandDecorations.push_back(islandDeco);
 	}
-	// 各デコレーションの表示オン・オフ
-	CheckIslandDecoActive(laneNumber);
 }
 
 void StageManager::ResetSky()
@@ -519,7 +494,7 @@ void StageManager::ResetSky()
 	}
 }
 
-void StageManager::ResetIsland()
+void StageManager::ResetIslandAndDecorations()
 {
 	// 島削除
 	if (!m_wpIsland.expired())
@@ -538,32 +513,7 @@ void StageManager::ResetIsland()
 	m_wpIslandDecorations.clear();
 }
 
-void StageManager::BuildStageObjects(int laneNumber, StageBuildMode mode)
-{
-	// 一応レーン番号確認
-	if (laneNumber > BowlingSystemConsts::FrameCount)return;
-	if (laneNumber < BowlingSystemConsts::StartFrame)return;
-
-	// 各デコレーションの表示オン・オフ
-	CheckIslandDecoActive(laneNumber);
-
-	// 地形
-	BuildTerrain(laneNumber);
-
-	// ギミック
-	BuildGimmicks(laneNumber);
-
-	// 背景モードの場合この先は使わない
-	if (mode == StageBuildMode::Background)return;
-
-	// ピン
-	BuildPins(laneNumber);
-
-	// プレイヤー
-	BuildPlayer(laneNumber);
-}
-
-void StageManager::BuildTerrain(int laneNumber)
+void StageManager::BuildMainTerrain(int laneNumber)
 {
 	// リセット
 	ResetTerrain();
@@ -665,7 +615,7 @@ void StageManager::BuildPlayer(int laneNumber)
 	}
 }
 
-void StageManager::RespawnStageObjects(int laneNumber)
+void StageManager::RespawnStageObjects(int laneNumber, bool isRespawnAllPins)
 {
 	// 一応レーン番号確認
 	if (laneNumber > BowlingSystemConsts::FrameCount)return;
@@ -677,7 +627,15 @@ void StageManager::RespawnStageObjects(int laneNumber)
 	// ピンの再配置
 	if (auto spPinHandler = m_wpPinHandler.lock())
 	{
-		spPinHandler->CheckAndResetRemainingPins(laneData.m_lanePinData);
+		// 全ピンをリセットするかを確認
+		if (isRespawnAllPins)
+		{
+			spPinHandler->SpawnPinsForThisFrame(laneData.m_lanePinData);
+		}
+		else
+		{
+			spPinHandler->CheckAndResetRemainingPins(laneData.m_lanePinData);
+		}
 	}
 
 	// プレイヤー再配置
@@ -692,16 +650,8 @@ void StageManager::BonusStage(int laneNumber)
 	// 全部なくなっているかをチェック
 	if (auto spPinHandler = m_wpPinHandler.lock())
 	{
-		// 全倒れ
-		if (spPinHandler->CheckIsAllPinsFallen())
-		{
-			BuildStageObjects(laneNumber);
-		}
-		// 残りあり
-		else
-		{
-			RespawnStageObjects(laneNumber);
-		}
+		// 残りがあるかによってリスポーンの仕組みが変わる
+		RespawnStageObjects(laneNumber, spPinHandler->CheckIsAllPinsFallen());
 	}
 }
 

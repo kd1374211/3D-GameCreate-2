@@ -52,7 +52,7 @@ void StageEditor::UpdateFrameSelection(int& currentStageNo, int& currentLaneNo, 
 			if (STAGEMGR.LoadStage(currentStageNo))
 			{
 				// 内部インデックス(0〜9)をそのまま渡す
-				STAGEMGR.BuildAllObjects(currentLaneNo);
+				STAGEMGR.BuildAllStageObjects(currentLaneNo);
 
 				// PTカメラの位置をプレイヤー位置へ
 				if (camera)
@@ -98,7 +98,7 @@ void StageEditor::UpdateFrameSelection(int& currentStageNo, int& currentLaneNo, 
 			if (STAGEMGR.LoadStage(currentStageNo))
 			{
 				// 計算不要でそのままインデックスを渡す
-				STAGEMGR.BuildAllObjects(currentLaneNo);
+				STAGEMGR.BuildAllStageObjects(currentLaneNo);
 
 				// PTカメラの位置をプレイヤー位置へ
 				if (camera)
@@ -144,7 +144,7 @@ void StageEditor::UpdateSaveAndLoad(int currentStageNo, int currentLaneNo, Stage
 			if (STAGEMGR.LoadStage(currentStageNo))
 			{
 				// 内部インデックス(0〜9)をそのまま渡す
-				STAGEMGR.BuildAllObjects(currentLaneNo);
+				STAGEMGR.BuildAllStageObjects(currentLaneNo);
 			}
 		}
 
@@ -296,11 +296,6 @@ void StageEditor::UpdateStageEdit(int currentStageNo, int currentLaneNo, StageOv
 		// 区切り
 		ImGui::Separator();
 
-		// 島のデコレーション
-		UpdateIslandAndDecorations(stageData, currentLaneNo);
-
-		ImGui::Separator();
-
 		// ステージ内編集
 		UpdateFrameObjectsSetting(currentLaneNo, terrainPathInput_Stage, terrainPathInput_Frame, isTerrainError, stageData);
 	}
@@ -338,16 +333,85 @@ void StageEditor::UpdateSkyAssetSettings(std::string& skyAssetPathStr, bool& isE
 	}
 }
 
-void StageEditor::UpdateIslandAndDecorations(StageOverallData& stageData, int currentLaneNumber)
+void StageEditor::UpdateFrameObjectsSetting(int currentLaneNo, std::string& terrainPath_Stage, std::string& terrainPath_Frame, bool& isError, StageOverallData& stageData)
+{
+	if (ImGui::TreeNode("Lane Placement Settings"))
+	{
+		// レーンデータ
+		auto& frameData = stageData.m_stageLaneData[currentLaneNo];
+
+		// ★ 各要素の区切り
+		ImGui::Separator();
+
+		// 島デコレーション
+		if (UpdateIslandAndDecorations(frameData))
+		{
+			// 変更を確認したので再生成
+			STAGEMGR.BuildIslandAndDecorations(currentLaneNo);
+		}
+
+		// ★ 各要素の区切り
+		ImGui::Separator();
+
+		// メイン地形
+		if (UpdateLaneAssetPath(terrainPath_Stage, terrainPath_Frame, isError, frameData))
+		{
+			// 変更を確認したら地形再生成
+			STAGEMGR.BuildMainTerrain(currentLaneNo);
+		}
+
+		// ★ 各要素の区切り
+		ImGui::Separator();
+
+		// ギミック
+		if (UpdateGimmickSetting(frameData))
+		{
+			// 変更を確認したので再生成
+			STAGEMGR.BuildGimmicks(currentLaneNo);
+		}
+
+		ImGui::Separator();
+
+		// ピン
+		if (UpdatePinsSetting(frameData))
+		{
+			// 変更を確認したので再生成
+			STAGEMGR.BuildPins(currentLaneNo);
+		}
+
+		ImGui::Separator();
+
+		// プレイヤー
+		if (UpdatePlayerSetting(frameData))
+		{
+			// 変更を確認したので再生成
+			STAGEMGR.BuildPlayer(currentLaneNo);
+		}
+
+		ImGui::TreePop(); // Lane Placement Settings (※1) の TreePop
+	}
+
+	// 右クリックで現在選択中のオブジェクトをカーソル位置に飛ばす
+	if (GetAsyncKeyState(VK_RBUTTON) & 0x8000)
+	{
+		// 移動処理
+		MoveSelectedObjectToCursor(stageData, currentLaneNo);
+	}
+
+	// 選択中のオブジェクトにDebugOutlineを合わせる
+	SetDebugOutlineToSelected(stageData, currentLaneNo);
+}
+
+bool StageEditor::UpdateIslandAndDecorations(StageLaneData& frameData)
 {
 	bool isIslandOrDecorationChanged = false;
 
 	if (ImGui::TreeNode("Island Management"))
 	{
-		static std::string islandModelPathInput = stageData.m_islandPath;
+		static std::string islandModelPathInput = frameData.m_islandData.m_modelPath;
 		static bool isIslandModelError = false;
 
-		ImGui::Text("Current Model Path: %s", stageData.m_islandPath.c_str());
+		ImGui::Text("Current Model Path: %s", frameData.m_islandData.m_modelPath.c_str());
 		ImGui::InputText("Model Path##DecoInput", &islandModelPathInput);
 		if (ImGui::ArrowButton("##DropdownArrow", ImGuiDir_Down))
 		{
@@ -368,7 +432,7 @@ void StageEditor::UpdateIslandAndDecorations(StageOverallData& stageData, int cu
 				{
 					// 選択に合わせてパスを設定
 					islandModelPathInput = m_baseIslandPath + item.m_path;
-					stageData.m_islandPath = islandModelPathInput;
+					frameData.m_islandData.m_modelPath = islandModelPathInput;
 
 					// 変更を取得
 					isIslandOrDecorationChanged = true;
@@ -382,7 +446,7 @@ void StageEditor::UpdateIslandAndDecorations(StageOverallData& stageData, int cu
 			if (std::filesystem::exists(islandModelPathInput))
 			{
 				isIslandModelError = false;
-				stageData.m_islandPath = islandModelPathInput;
+				frameData.m_islandData.m_modelPath = islandModelPathInput;
 
 				// 変更を取得
 				isIslandOrDecorationChanged = true;
@@ -403,7 +467,7 @@ void StageEditor::UpdateIslandAndDecorations(StageOverallData& stageData, int cu
 
 	if (ImGui::TreeNode("Decoration Management"))
 	{
-		auto& decorations = stageData.m_decorationData;
+		auto& decorations = frameData.m_decorationData;
 
 		// --- 追加ボタンエリア ---
 		if (ImGui::Button("+ Add Decoration", ImVec2(140, 0)))
@@ -411,11 +475,6 @@ void StageEditor::UpdateIslandAndDecorations(StageOverallData& stageData, int cu
 			IslandDecorationData newDeco;
 			newDeco.m_modelPath = m_baseDecorationPath + m_decoPathData.begin()->m_islandType + m_decoPathData.begin()->m_path;
 			newDeco.m_srtData = {};
-			for (int i = BowlingSystemConsts::StartFrame; i < BowlingSystemConsts::FrameCount; i++)
-			{
-				newDeco.m_isActive[i] = i == currentLaneNumber;
-			}
-
 			decorations.push_back(newDeco);
 
 			// 追加したデコレーションを選択状態にする
@@ -574,81 +633,10 @@ void StageEditor::UpdateIslandAndDecorations(StageOverallData& stageData, int cu
 		ImGui::TreePop();
 	}
 
-	// 値が更新された場合のみ再構築
-	if (isIslandOrDecorationChanged)
-	{
-		STAGEMGR.BuildIsland(currentLaneNumber);
-	}
+	// 変更したかを返す
+	return isIslandOrDecorationChanged;
 }
 
-void StageEditor::UpdateFrameObjectsSetting(int currentLaneNo, std::string& terrainPath_Stage, std::string& terrainPath_Frame, bool& isError, StageOverallData& stageData)
-{
-	if (ImGui::TreeNode("Lane Placement Settings"))
-	{
-		// レーンデータ
-		auto& frameData = stageData.m_stageLaneData[currentLaneNo];
-
-		// ★ 各要素の区切り
-		ImGui::Separator();
-
-		// メイン地形
-		if (UpdateLaneAssetPath(terrainPath_Stage, terrainPath_Frame, isError, frameData))
-		{
-			// 変更を確認したら地形再生成
-			STAGEMGR.BuildTerrain(currentLaneNo);
-		}
-
-		// ★ 各要素の区切り
-		ImGui::Separator();
-
-		// 島デコレーション
-		if (UpdateIslandDecorationsVisibility(currentLaneNo, stageData))
-		{
-			// 変更を確認したので再生成
-			STAGEMGR.CheckIslandDecoActive(currentLaneNo);
-		}
-
-		// ★ 各要素の区切り
-		ImGui::Separator();
-
-		// ギミック
-		if (UpdateGimmickSetting(frameData))
-		{
-			// 変更を確認したので再生成
-			STAGEMGR.BuildGimmicks(currentLaneNo);
-		}
-
-		ImGui::Separator();
-
-		// ピン
-		if (UpdatePinsSetting(frameData))
-		{
-			// 変更を確認したので再生成
-			STAGEMGR.BuildPins(currentLaneNo);
-		}
-
-		ImGui::Separator();
-
-		// プレイヤー
-		if (UpdatePlayerSetting(frameData))
-		{
-			// 変更を確認したので再生成
-			STAGEMGR.BuildPlayer(currentLaneNo);
-		}
-
-		ImGui::TreePop(); // Lane Placement Settings (※1) の TreePop
-	}
-
-	// 右クリックで現在選択中のオブジェクトをカーソル位置に飛ばす
-	if (GetAsyncKeyState(VK_RBUTTON) & 0x8000)
-	{
-		// 移動処理
-		MoveSelectedObjectToCursor(stageData, currentLaneNo);
-	}
-
-	// 選択中のオブジェクトにDebugOutlineを合わせる
-	SetDebugOutlineToSelected(stageData, currentLaneNo);
-}
 
 bool StageEditor::UpdateLaneAssetPath(std::string& terrainPath_Stage, std::string& terrainPath_Frame, bool& isError, StageLaneData& frameData)
 {
@@ -695,70 +683,6 @@ bool StageEditor::UpdateLaneAssetPath(std::string& terrainPath_Stage, std::strin
 
 	// 変更したかを返す
 	return isTerrainAssetChanged;
-}
-
-bool StageEditor::UpdateIslandDecorationsVisibility(int currentLaneNo, StageOverallData& stageData)
-{
-	// 変更検知用
-	bool isDecorationChanged = false;
-
-	if (ImGui::TreeNode("Island Decorations Active"))
-	{
-		// デコレーションデータ
-		auto& decorations = stageData.m_decorationData;
-
-		// 1. 全選択 / 全解除ボタン
-		if (ImGui::Button("Activate All"))
-		{
-			for (auto& decoration : decorations)
-			{
-				decoration.m_isActive[currentLaneNo] = true;
-			}
-			isDecorationChanged = true;
-		}
-
-		ImGui::SameLine();
-
-		if (ImGui::Button("Deactivate All"))
-		{
-			for (auto& decoration : decorations)
-			{
-				decoration.m_isActive[currentLaneNo] = false;
-			}
-			isDecorationChanged = true;
-		}
-
-		ImGui::Spacing();
-
-		// 2. デコレーション一覧リストボックス
-		ImGui::BeginChild("DecorationListChild", ImVec2(0, 120), true);
-		for (int i = 0; i < static_cast<int>(decorations.size()); ++i)
-		{
-			// 番号をラベルに
-			std::string label = "[" + std::to_string(i) + "] ";
-
-			// デコレーションタグ名
-			ImGui::Text(label.c_str());
-
-			ImGui::SameLine();
-
-			// チェックボックスの描画
-			std::string checkboxLabel = "Object Active##" + std::to_string(i);
-			if (ImGui::Checkbox(checkboxLabel.c_str(), &decorations[i].m_isActive[currentLaneNo]))
-			{
-				isDecorationChanged = true;
-
-				// 選択項目の変更
-				ChangeSelectedObject(SelectedTargetCategory::Decoration, i);
-			}
-		}
-		ImGui::EndChild();
-
-		ImGui::TreePop();
-	}
-
-	// 変更したかを返す
-	return isDecorationChanged;
 }
 
 bool StageEditor::UpdateGimmickSetting(StageLaneData& frameData)
@@ -1320,13 +1244,13 @@ void StageEditor::MoveSelectedObjectToCursor(StageOverallData& stageData, int cu
 			// 選択中の種類と Index から直接データを特定して移動
 			if (CheckCategory(SelectedTargetCategory::Decoration))
 			{
-				if (m_selectedIndex >= 0 && m_selectedIndex < static_cast<int>(stageData.m_decorationData.size()))
+				if (m_selectedIndex >= 0 && m_selectedIndex < static_cast<int>(frameData.m_decorationData.size()))
 				{
-					auto& deco = stageData.m_decorationData[m_selectedIndex];
+					auto& deco = frameData.m_decorationData[m_selectedIndex];
 					deco.m_srtData.m_position = Math::Vector3(hitVec3Pos.x, hitVec3Pos.y, hitVec3Pos.z);
 
 					// 島の再生成
-					STAGEMGR.BuildIsland(currentLaneNo);
+					STAGEMGR.BuildIslandAndDecorations(currentLaneNo);
 				}
 			}
 			if (CheckCategory(SelectedTargetCategory::Gimmick))
@@ -1371,9 +1295,9 @@ void StageEditor::SetDebugOutlineToSelected(const StageOverallData& stageData, i
 	Math::Vector3 debugPos = { 0.0f, 0.0f, 0.0f };
 	bool hasSelection = false;
 
-	if (CheckCategory(SelectedTargetCategory::Decoration) && m_selectedIndex >= 0 && m_selectedIndex < static_cast<int>(stageData.m_decorationData.size()))
+	if (CheckCategory(SelectedTargetCategory::Decoration) && m_selectedIndex >= 0 && m_selectedIndex < static_cast<int>(frameData.m_decorationData.size()))
 	{
-		debugPos = stageData.m_decorationData[m_selectedIndex].m_srtData.m_position;
+		debugPos = frameData.m_decorationData[m_selectedIndex].m_srtData.m_position;
 		hasSelection = true;
 	}
 	if (CheckCategory(SelectedTargetCategory::Gimmick) && m_selectedIndex >= 0 && m_selectedIndex < static_cast<int>(frameData.m_laneGimmickData.size()))

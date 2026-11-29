@@ -11,17 +11,11 @@ public:
 	void DrawLit()override;
 	void GenerateDepthMapFromLight()override;
 
-	// 活性フラグ切り替え
-	void SetIsActive(bool flg);
-
 	// 管理番号付与と取得
 	void SetIndex(int index) { m_index = index; }
 	int GetIndex()const { return m_index; }
 
 private:
-
-	// 活性フラグ
-	bool m_isActive = true;
 
 	// 管理番号
 	int m_index = 0;

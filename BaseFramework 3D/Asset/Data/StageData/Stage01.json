@@ -1,428 +1,260 @@
 {
-    "decorations": [
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
-            "position": [
-                7.567875862121582,
-                -0.5,
-                -14.362909317016602
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                false,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
-            "position": [
-                9.22429084777832,
-                -0.5,
-                2.639862060546875
-            ],
-            "rotation": [
-                0.0,
-                125.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
-            "position": [
-                -5.71890926361084,
-                -0.5,
-                -14.378596305847168
-            ],
-            "rotation": [
-                0.0,
-                28.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
-            "position": [
-                -13.594025611877441,
-                -0.5,
-                -2.10233211517334
-            ],
-            "rotation": [
-                0.0,
-                130.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
-            "position": [
-                -7.918039321899414,
-                -0.5,
-                -9.888284683227539
-            ],
-            "rotation": [
-                0.0,
-                43.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
-            "position": [
-                -9.15262508392334,
-                -0.4999995231628418,
-                9.73299789428711
-            ],
-            "rotation": [
-                0.0,
-                210.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
-            "position": [
-                12.133729934692383,
-                -0.5000009536743164,
-                -12.093402862548828
-            ],
-            "rotation": [
-                0.0,
-                120.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
-            "position": [
-                -0.8301963806152344,
-                -0.4999995231628418,
-                -16.743860244750977
-            ],
-            "rotation": [
-                0.0,
-                210.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
-            "position": [
-                -11.712838172912598,
-                -0.5,
-                -10.435035705566406
-            ],
-            "rotation": [
-                0.0,
-                72.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
-            "position": [
-                -16.75199317932129,
-                -0.5000019073486328,
-                3.9928932189941406
-            ],
-            "rotation": [
-                0.0,
-                278.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
-            "position": [
-                -7.004532814025879,
-                -0.5,
-                14.721050262451172
-            ],
-            "rotation": [
-                0.0,
-                17.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
-            "position": [
-                14.076498031616211,
-                -0.5,
-                10.608799934387207
-            ],
-            "rotation": [
-                0.0,
-                62.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
-            "position": [
-                17.109390258789063,
-                -0.5000009536743164,
-                1.2127571105957031
-            ],
-            "rotation": [
-                0.0,
-                102.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "isVisible": [
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true,
-                true
-            ],
-            "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
-            "position": [
-                5.1322922706604,
-                -0.5,
-                15.447214126586914
-            ],
-            "rotation": [
-                0.0,
-                291.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        }
-    ],
     "frames": [
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 1,
             "gimmicks": [
                 {
@@ -443,6 +275,12 @@
                     ],
                     "type": "Goal"
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -651,6 +489,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-01/Stage1-01.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 2,
             "gimmicks": [
                 {
@@ -671,6 +763,12 @@
                     ],
                     "type": "Goal"
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -879,6 +977,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-01/Stage1-01.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 3,
             "gimmicks": [
                 {
@@ -899,6 +1251,12 @@
                     ],
                     "type": "Goal"
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -1107,6 +1465,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-03/Stage1-03.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 4,
             "gimmicks": [
                 {
@@ -1153,6 +1765,12 @@
                     ],
                     "type": "RotatingTerrain"
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -1361,6 +1979,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-04/Stage1-04.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 5,
             "gimmicks": [
                 {
@@ -1381,6 +2253,12 @@
                     ],
                     "type": "Goal"
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -1589,6 +2467,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-05/Stage1-05.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 6,
             "gimmicks": [
                 {
@@ -1642,6 +2774,12 @@
                     "type": "MovingTerrain",
                     "wayPoints": []
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -1850,6 +2988,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-06/Stage1-06.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 7,
             "gimmicks": [
                 {
@@ -1966,6 +3358,12 @@
                         }
                     ]
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -2174,6 +3572,242 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-07/Stage1-07.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 8,
             "gimmicks": [
                 {
@@ -2227,6 +3861,12 @@
                     "type": "MovingTerrain",
                     "wayPoints": []
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -2435,6 +4075,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-08/Stage1-08.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 9,
             "gimmicks": [
                 {
@@ -2473,6 +4367,12 @@
                     ],
                     "type": "Goal"
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -2681,6 +4581,260 @@
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-09/Stage1-09.gltf"
         },
         {
+            "decorations": [
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        7.567875862121582,
+                        -0.5,
+                        -14.362909317016602
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        9.22429084777832,
+                        -0.5,
+                        2.639862060546875
+                    ],
+                    "rotation": [
+                        0.0,
+                        125.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -5.71890926361084,
+                        -0.5,
+                        -14.378596305847168
+                    ],
+                    "rotation": [
+                        0.0,
+                        28.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone2/Stone2.gltf",
+                    "position": [
+                        -13.594025611877441,
+                        -0.5,
+                        -2.10233211517334
+                    ],
+                    "rotation": [
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone1/Stone1.gltf",
+                    "position": [
+                        -7.918039321899414,
+                        -0.5,
+                        -9.888284683227539
+                    ],
+                    "rotation": [
+                        0.0,
+                        43.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Stone3/Stone3.gltf",
+                    "position": [
+                        -9.15262508392334,
+                        -0.4999995231628418,
+                        9.73299789428711
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        12.133729934692383,
+                        -0.5000009536743164,
+                        -12.093402862548828
+                    ],
+                    "rotation": [
+                        0.0,
+                        120.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -0.8301963806152344,
+                        -0.4999995231628418,
+                        -16.743860244750977
+                    ],
+                    "rotation": [
+                        0.0,
+                        210.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        -11.712838172912598,
+                        -0.5,
+                        -10.435035705566406
+                    ],
+                    "rotation": [
+                        0.0,
+                        72.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -16.75199317932129,
+                        -0.5000019073486328,
+                        3.9928932189941406
+                    ],
+                    "rotation": [
+                        0.0,
+                        278.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        -7.004532814025879,
+                        -0.5,
+                        14.721050262451172
+                    ],
+                    "rotation": [
+                        0.0,
+                        17.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        14.076498031616211,
+                        -0.5,
+                        10.608799934387207
+                    ],
+                    "rotation": [
+                        0.0,
+                        62.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree1/Tree1.gltf",
+                    "position": [
+                        17.109390258789063,
+                        -0.5000009536743164,
+                        1.2127571105957031
+                    ],
+                    "rotation": [
+                        0.0,
+                        102.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                {
+                    "modelPath": "Asset/Models/Terrain/Decoration/GrassIslandDecoration/Tree2/Tree2.gltf",
+                    "position": [
+                        5.1322922706604,
+                        -0.5,
+                        15.447214126586914
+                    ],
+                    "rotation": [
+                        0.0,
+                        291.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            ],
             "frameNumber": 10,
             "gimmicks": [
                 {
@@ -2701,6 +4855,12 @@
                     ],
                     "type": "Goal"
                 }
+            ],
+            "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
+            "islandPos": [
+                0.0,
+                0.0,
+                0.0
             ],
             "pins": [
                 {
@@ -2908,12 +5068,6 @@
             },
             "terrainPath": "Asset/Models/Terrain/MainTerrain/Stage1/Stage1-10/Stage1-10.gltf"
         }
-    ],
-    "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",
-    "islandPos": [
-        0.0,
-        -0.0,
-        0.0
     ],
     "skyPath": "Asset/Models/Sky/SkySphere/SkySphere.gltf"
 }

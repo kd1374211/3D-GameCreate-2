@@ -31,10 +31,9 @@ private:
 	void UpdateSaveAndLoad(int currentStageNo, int currentLaneNo, StageOverallData& stageData);																				// 1-2. セーブロード・コピー等
 	void UpdateStageEdit(int currentStageNo, int currentLaneNo, StageOverallData& stageData);																				// 2.   ステージ内の編集
 	void UpdateSkyAssetSettings(std::string& skyAssetPathStr, bool& isError, StageOverallData& stageData);																	// 2-1. 天球アセット
-	void UpdateIslandAndDecorations(StageOverallData& stageData, int currentLaneNumber);																					// 2-2. 島アセットとデコレーション関連
 	void UpdateFrameObjectsSetting(int currentLaneNo, std::string& terrainPath_Stage, std::string& terrainPath_Frame, bool& isError, StageOverallData& stageData);			// 3.   フレーム内オブジェクト編集
-	bool UpdateLaneAssetPath(std::string& terrainPath_Stage, std::string& terrainPath_Frame, bool& isError, StageLaneData& frameData);										// 3-1. レーンのアセット
-	bool UpdateIslandDecorationsVisibility(int currentLaneNo, StageOverallData& stageData);																					// 3-2. 島デコレーションの表示切替
+	bool UpdateIslandAndDecorations(StageLaneData& frameData);																					// 3-1. 島アセットとデコレーション関連
+	bool UpdateLaneAssetPath(std::string& terrainPath_Stage, std::string& terrainPath_Frame, bool& isError, StageLaneData& frameData);										// 3-2. レーンのアセット
 	bool UpdateGimmickSetting(StageLaneData& frameData);																													// 3-3. ギミック編集
 	bool UpdatePinsSetting(StageLaneData& frameData);																														// 3-4. ピン配置
 	bool UpdatePlayerSetting(StageLaneData& frameData);																														// 3-5. プレイヤー配置

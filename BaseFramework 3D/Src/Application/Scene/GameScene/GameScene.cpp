@@ -44,7 +44,7 @@ void GameScene::Event()
 void GameScene::SetUpLane()
 {
 	// ステージ生成
-	STAGEMGR.BuildStageObjects(m_cScoreHandler->GetCurrentFrame());
+	STAGEMGR.BuildStage(m_cScoreHandler->GetCurrentFrame());
 
 	// カメラのピボットをプレイヤーに合わせる
 	if (std::shared_ptr<TPSCamera> spGameCam = std::dynamic_pointer_cast<TPSCamera>(CAMERAMGR.GetCamera(CameraType::Game_Normal).lock()))
@@ -486,8 +486,8 @@ void GameScene::Init()
 	}
 	// ピンプール用意
 	STAGEMGR.CreatePinPool();
-	// 空と島の作成
-	STAGEMGR.BuildSkyAndIsland(BowlingSystemConsts::StartFrame);
+	// 空の生成
+	STAGEMGR.BuildSky();
 
 	//リンク
 	camera->SetTarget(m_cCharaHandler->GetPlayerBall());
