@@ -97,14 +97,14 @@ void BowlingBall::Update()
 		//移動不可ならリターン
 		if (!m_canRoll)return;
 
-		// 右クリックで見下ろしモードに切り替え
+		// 右クリックでフリーカメラに切り替え
 		if (KdInputManager::Instance().IsPress(GetKeyRegistName(VK_RBUTTON)))
 		{
 			// 切り替え
 			ToggleFreeCamMode();
 		}
 
-		// 見下ろしモード確認
+		// フリーカメラ確認
 		if (!m_isFreeCamMode)
 		{
 			// 操作関連
@@ -425,9 +425,12 @@ void BowlingBall::PostUpdate()
 		isUIDraw = !spGameUI->GetIsNoUIMode();
 	}
 
-	if (const auto& pBar = m_wpPowerBar.lock())
+	if (!m_isFreeCamMode)
 	{
-		pBar->SetIsDraw(isUIDraw);
+		if (const auto& pBar = m_wpPowerBar.lock())
+		{
+			pBar->SetIsDraw(isUIDraw);
+		}
 	}
 }
 
@@ -732,6 +735,12 @@ void BowlingBall::ToggleFreeCamMode()
 	if (const auto& spGameUI = m_wpGameUI.lock())
 	{
 		spGameUI->ChangeGuideMode(m_isFreeCamMode ? MouseGuideMode::FreeCam : MouseGuideMode::Default);
+	}
+
+	// ショットバーの表示・非表示
+	if (const auto& spPowerBar = m_wpPowerBar.lock())
+	{
+		spPowerBar->SetIsDraw(!m_isFreeCamMode);
 	}
 }
 
