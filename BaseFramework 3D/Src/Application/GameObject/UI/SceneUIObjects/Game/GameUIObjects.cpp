@@ -512,46 +512,52 @@ void GameUIObjects::DrawMouseGuides()
 	// 通常時
 	case MouseGuideMode::Default:
 		// 投球準備
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_HoldAndSelect, GameUIConsts::GuideIconPos_Default_Hold.x, GameUIConsts::GuideIconPos_Default_Hold.y);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_HoldAndSelect, GameUIConsts::GuideIconPos_Default_Hold.x, GameUIConsts::GuideIconPos_Default_Hold.y);
 		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_Default_Hold, &kWhiteColor, ": 投球準備", TextAlign::Right);
 		// カメラ移動
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_CamMove, GameUIConsts::GuideIconPos_Default_CamMove.x, GameUIConsts::GuideIconPos_Default_CamMove.y);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_CamRotate, GameUIConsts::GuideIconPos_Default_CamMove.x, GameUIConsts::GuideIconPos_Default_CamMove.y);
 		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_Default_CamMove, &kWhiteColor, ": 方向決め", TextAlign::Right);
 		// 見下ろしモード
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_SkipAndLDMode, GameUIConsts::GuideIconPos_Default_StartLDMode.x, GameUIConsts::GuideIconPos_Default_StartLDMode.y);
-		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_Default_StartLDMode, &kWhiteColor, ": 見下ろしモード", TextAlign::Right);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_SkipAndFreeCam, GameUIConsts::GuideIconPos_Default_StartFreeCam.x, GameUIConsts::GuideIconPos_Default_StartFreeCam.y);
+		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_Default_StartFreeCam, &kWhiteColor, ": フリーカメラ", TextAlign::Right);
 		break;
-	// 見下ろしモード時
-	case MouseGuideMode::LookingDown:
+	// フリーカメラ時
+	case MouseGuideMode::FreeCam:
+		// カメラ回転
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_CamRotate_FreeCam, GameUIConsts::GuideIconPos_FreeCam_FreeCamRotate.x, GameUIConsts::GuideIconPos_FreeCam_FreeCamRotate.y);
+		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_FreeCam_FreeCamRotate, &kWhiteColor, ": 視点移動", TextAlign::Right);
+		// カメラ移動上下
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_CamMoveUpDown_FreeCam, GameUIConsts::GuideIconPos_FreeCam_FreeCamMoveUpDown.x, GameUIConsts::GuideIconPos_FreeCam_FreeCamMoveUpDown.y);
+		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_FreeCam_FreeCamMoveUpDown, &kWhiteColor, ": 上昇・下降", TextAlign::Right);
 		// カメラ移動
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_CamMove_LookingDown, GameUIConsts::GuideIconPos_LookingDown_LDCamMove.x, GameUIConsts::GuideIconPos_LookingDown_LDCamMove.y);
-		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_LookingDown_LDCamMove, &kWhiteColor, ": カメラ移動", TextAlign::Right);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_CamMove_FreeCam, GameUIConsts::GuideIconPos_FreeCam_FreeCamMove.x, GameUIConsts::GuideIconPos_FreeCam_FreeCamMove.y);
+		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_FreeCam_FreeCamMove, &kWhiteColor, ": カメラ移動", TextAlign::Right);
 		// 戻る
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_SkipAndLDMode, GameUIConsts::GuideIconPos_LookingDown_EndLDMode.x, GameUIConsts::GuideIconPos_LookingDown_EndLDMode.y);
-		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_LookingDown_EndLDMode, &kWhiteColor, ": 戻る", TextAlign::Right);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_SkipAndFreeCam, GameUIConsts::GuideIconPos_FreeCam_EndFreeCam.x, GameUIConsts::GuideIconPos_FreeCam_EndFreeCam.y);
+		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_FreeCam_EndFreeCam, &kWhiteColor, ": 戻る", TextAlign::Right);
 		break;
 	// 投球準備時
 	case MouseGuideMode::ReadyThrow:
 		// キャンセル
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_Cancel, GameUIConsts::GuideIconPos_Ready_Cancel.x, GameUIConsts::GuideIconPos_Ready_Cancel.y);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_Cancel, GameUIConsts::GuideIconPos_Ready_Cancel.x, GameUIConsts::GuideIconPos_Ready_Cancel.y);
 		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_Ready_Cancel, &kWhiteColor, ": キャンセル", TextAlign::Right);
 		// 投球
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_Throw, GameUIConsts::GuideIconPos_Ready_Throw.x, GameUIConsts::GuideIconPos_Ready_Throw.y);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_Throw, GameUIConsts::GuideIconPos_Ready_Throw.x, GameUIConsts::GuideIconPos_Ready_Throw.y);
 		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_Ready_Throw, &kWhiteColor, ": 投球", TextAlign::Right);
 		break;
 	// 投球後
 	case MouseGuideMode::AfterThrow:
 		// スキップ
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_SkipAndLDMode, GameUIConsts::GuideIconPos_AfterThrow_Skip.x, GameUIConsts::GuideIconPos_AfterThrow_Skip.y);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_SkipAndFreeCam, GameUIConsts::GuideIconPos_AfterThrow_Skip.x, GameUIConsts::GuideIconPos_AfterThrow_Skip.y);
 		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_AfterThrow_Skip, &kWhiteColor, ": 終了", TextAlign::Right);
 		// カメラ移動
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_CamMove, GameUIConsts::GuideIconPos_AfterThrow_CamMove.x, GameUIConsts::GuideIconPos_AfterThrow_CamMove.y);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_CamRotate, GameUIConsts::GuideIconPos_AfterThrow_CamMove.x, GameUIConsts::GuideIconPos_AfterThrow_CamMove.y);
 		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_AfterThrow_CamMove, &kWhiteColor, ": カメラ移動", TextAlign::Right);
 		break;
 	// 中間リザルト
 	case MouseGuideMode::MidResult:
 		// 決定
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseGuideTex_HoldAndSelect, GameUIConsts::GuideIconPos_MidResult_Select.x, GameUIConsts::GuideIconPos_MidResult_Select.y);
+		KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseAndKeyGuideTex_HoldAndSelect, GameUIConsts::GuideIconPos_MidResult_Select.x, GameUIConsts::GuideIconPos_MidResult_Select.y);
 		KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Game_Guide, GameUIConsts::GuideTextPos_MidResult_Select, &kWhiteColor, ": 決定", TextAlign::Right);
 		break;
 	}
@@ -566,24 +572,30 @@ void GameUIObjects::Init()
 	m_ResultWindowFrameTex = std::make_shared<KdTexture>();
 	m_ResultWindowFrameTex->Load("Asset/Textures/UI/SceneUI/ResultWindowFrame.png");
 
-	m_mouseGuideTex_Move = std::make_shared<KdTexture>();
-	m_mouseGuideTex_Move->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::Move));
+	m_mouseAndKeyGuideTex_CursorMove = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_CursorMove->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_Move));
 
-	m_mouseGuideTex_CamMove = std::make_shared<KdTexture>();
-	m_mouseGuideTex_CamMove->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::Move_Horizonal));
+	m_mouseAndKeyGuideTex_CamRotate = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_CamRotate->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_Move_Horizonal));
 
-	m_mouseGuideTex_CamMove_LookingDown = std::make_shared<KdTexture>();
-	m_mouseGuideTex_CamMove_LookingDown->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::LeftHoldMove));
+	m_mouseAndKeyGuideTex_CamMove_FreeCam = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_CamMove_FreeCam->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Key_WASD));
 
-	m_mouseGuideTex_HoldAndSelect = std::make_shared<KdTexture>();
-	m_mouseGuideTex_HoldAndSelect->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::LeftClick));
+	m_mouseAndKeyGuideTex_CamMoveUpDown_FreeCam = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_CamMoveUpDown_FreeCam->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Key_SpaceAndCtrl));
 
-	m_mouseGuideTex_Throw = std::make_shared<KdTexture>();
-	m_mouseGuideTex_Throw->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::UpAndRightClickRelease));
+	m_mouseAndKeyGuideTex_CamRotate_FreeCam = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_CamRotate_FreeCam->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_Move));
 
-	m_mouseGuideTex_SkipAndLDMode = std::make_shared<KdTexture>();
-	m_mouseGuideTex_SkipAndLDMode->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::RightClick));
+	m_mouseAndKeyGuideTex_HoldAndSelect = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_HoldAndSelect->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_LeftClick));
 
-	m_mouseGuideTex_Cancel = std::make_shared<KdTexture>();
-	m_mouseGuideTex_Cancel->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::LeftClickRelease));
+	m_mouseAndKeyGuideTex_Throw = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_Throw->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_UpAndRightClickRelease));
+
+	m_mouseAndKeyGuideTex_SkipAndFreeCam = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_SkipAndFreeCam->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_RightClick));
+
+	m_mouseAndKeyGuideTex_Cancel = std::make_shared<KdTexture>();
+	m_mouseAndKeyGuideTex_Cancel->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_LeftClickRelease));
 }

@@ -21,7 +21,7 @@ void TitleUIObject::Init()
 	m_titleLogoTex->Load("Asset/Textures/UI/SceneUI/Title/TitleLogo.png");
 
 	m_mouseIconTex_Select = std::make_shared<KdTexture>();
-	m_mouseIconTex_Select->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::LeftClick));
+	m_mouseIconTex_Select->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_LeftClick));
 
 	// スタートボタン生成
 	std::shared_ptr<Button> startButton = std::make_shared<Button>();

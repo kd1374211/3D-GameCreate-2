@@ -161,11 +161,11 @@ private:
 	// 地面に触れたかどうかのフラグをオンにする
 	void OnGround() { m_isOnGroundThisFrame = true; }
 
-	// 見下ろしカメラモードへの変更
-	void ToggleLookingDownMode();
-	// 仮置き
-	// 見下ろしカメラモードフラグ
-	bool m_isLDMode = false;
+	// フリーカメラモードへの変更
+	void ToggleFreeCamMode();
+
+	// フリーカメラモードフラグ
+	bool m_isFreeCamMode = false;
 
 	//モデル
 	std::shared_ptr<KdModelData> m_model;

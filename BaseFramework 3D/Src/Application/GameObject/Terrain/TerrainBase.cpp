@@ -43,6 +43,12 @@ void TerrainBase::RegistToCamera(bool isRegistToLDCamera)
 		gameCam->RegistHitObject(m_cPhysics->GetBodyID());
 	}
 
+	const auto& freeCam = CAMERAMGR.GetCamera(CameraType::Game_FreeCam).lock();
+	if (freeCam)
+	{
+		freeCam->RegistHitObject(m_cPhysics->GetBodyID());
+	}
+
 	const auto& debugCam = CAMERAMGR.GetCamera(CameraType::Debug).lock();
 	if (debugCam)
 	{

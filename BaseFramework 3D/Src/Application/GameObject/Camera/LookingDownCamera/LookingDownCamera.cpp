@@ -34,8 +34,8 @@ void LookingDownCamera::Update()
 
 		// 移動距離を確認
 		POINT _mouseMove{};
-		_mouseMove.x = _nowPos.x - m_FixMousePos.x;
-		_mouseMove.y = _nowPos.y - m_FixMousePos.y;
+		_mouseMove.x = _nowPos.x;
+		_mouseMove.y = _nowPos.y;
 
 		// 移動状況を加算
 		m_storedTotalCursorMove += Math::Vector2(_mouseMove.x, _mouseMove.y);

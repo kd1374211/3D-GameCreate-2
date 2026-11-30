@@ -99,11 +99,11 @@ void BowlingBall::Update()
 		if (KdInputManager::Instance().IsPress(GetKeyRegistName(VK_RBUTTON)))
 		{
 			// 切り替え
-			ToggleLookingDownMode();
+			ToggleFreeCamMode();
 		}
 
 		// 見下ろしモード確認
-		if (!m_isLDMode)
+		if (!m_isFreeCamMode)
 		{
 			// 操作関連
 			if (m_isInputEnabled)
@@ -539,7 +539,7 @@ void BowlingBall::Reset()
 	m_canRoll = true;
 	m_isInputEnabled = false;
 	m_isDraw = true;
-	m_isLDMode = false;
+	m_isFreeCamMode = false;
 	m_isHitSpeedUpAreaLastFrame = false;
 	// マウス関連のリセット
 	m_isShootStart = false;
@@ -587,7 +587,7 @@ void BowlingBall::Respawn(const Math::Vector3& pos, const Math::Vector3& rot)
 	m_mWorld = Math::Matrix::CreateTranslation(m_pos);
 	if (auto gameCam = m_wpCamera.lock())
 	{
-		gameCam->SetRotationYMatrix(Math::Matrix::CreateFromQuaternion(quat));
+		gameCam->SetRotationMatrix(Math::Matrix::CreateFromQuaternion(quat));
 		gameCam->SetDegAng(rot);
 	}
 }
@@ -704,31 +704,32 @@ void BowlingBall::OnIsland()
 	// 何もない
 }
 
-void BowlingBall::ToggleLookingDownMode()
+void BowlingBall::ToggleFreeCamMode()
 {
 	// フラグ反転
-	m_isLDMode = !m_isLDMode;
+	m_isFreeCamMode = !m_isFreeCamMode;
 
-	// これによりオンになったなら見下ろしカメラの再設定
-	if (m_isLDMode)
+	// これによりオンになったならフリーカメラの再設定
+	if (m_isFreeCamMode)
 	{
 		// 再設定
-		if (const auto& spLookingDownCamera = std::dynamic_pointer_cast<LookingDownCamera>(CAMERAMGR.GetCamera(CameraType::Game_LookingDown).lock()))
+		if (const auto& spFreeCam = CAMERAMGR.GetCamera(CameraType::Game_FreeCam).lock())
 		{
-			spLookingDownCamera->CalcViewPointYFromMainTerrain();
-
-			// プレイヤー座標をXZに登録
-			spLookingDownCamera->SetViewPointXZ(m_pos.x, m_pos.z);
+			if (const auto& activeCam = CAMERAMGR.GetActiveCamera().lock())
+			{
+				spFreeCam->SetPos(activeCam->GetPos());
+				spFreeCam->SetDegAng(activeCam->GetDegAng());
+			}
 		}
 	}
 
 	// アクティブカメラ更新
-	CAMERAMGR.SetDefaultCamera(m_isLDMode ? CameraType::Game_LookingDown : CameraType::Game_Normal);
+	CAMERAMGR.SetDefaultCamera(m_isFreeCamMode ? CameraType::Game_FreeCam : CameraType::Game_Normal);
 
 	// UIマウスガイド更新
 	if (const auto& spGameUI = m_wpGameUI.lock())
 	{
-		spGameUI->ChangeGuideMode(m_isLDMode ? MouseGuideMode::LookingDown : MouseGuideMode::Default);
+		spGameUI->ChangeGuideMode(m_isFreeCamMode ? MouseGuideMode::FreeCam : MouseGuideMode::Default);
 	}
 }
 

@@ -68,7 +68,7 @@ void KdDebugGUI::GuiProcess()
 		// スコアボード
 		static bool isRKey = true;
 
-		if (GetAsyncKeyState('R') & 0x8000)
+		if (GetAsyncKeyState('R') & 0x8000 && GetAsyncKeyState(VK_RSHIFT) & 0x8000)
 		{
 			if (!isRKey)
 			{
@@ -80,7 +80,6 @@ void KdDebugGUI::GuiProcess()
 	}
 
 	if (isScoreGUI)KdDebugGUI::Instance().DrawDebugScoreGUI();
-
 
 	static bool isEditWindow = false;
 	static bool isEditWindowKey = false;
@@ -168,7 +167,7 @@ void KdDebugGUI::GuiProcess()
 	{
 		// ログウィンドウ
 		static bool isLogKey = true;
-		if (GetAsyncKeyState('W') & 0x8000)
+		if (GetAsyncKeyState('W') & 0x8000 && GetAsyncKeyState(VK_RSHIFT) & 0x8000)
 		{
 			if (!isLogKey)
 			{
@@ -181,7 +180,7 @@ void KdDebugGUI::GuiProcess()
 		if (isLog)m_uqLog->Draw("Log Window");
 
 		static bool isCursorKey = true;
-		if (GetAsyncKeyState('E') & 0x8000)
+		if (GetAsyncKeyState('E') & 0x8000 && GetAsyncKeyState(VK_RSHIFT) & 0x8000)
 		{
 			if (!isCursorKey)
 			{

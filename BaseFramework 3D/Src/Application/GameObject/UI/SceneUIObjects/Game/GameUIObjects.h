@@ -17,7 +17,7 @@ struct MovingText
 enum class MouseGuideMode
 {
 	Default,
-	LookingDown,
+	FreeCam,
 	ReadyThrow,
 	AfterThrow,
 	MidResult
@@ -137,12 +137,16 @@ private:
 		static constexpr Math::Vector2 GuideTextPos_Default_CamMove = Math::Vector2(620.0f, -330.0f);
 		static constexpr Math::Vector2 GuideIconPos_Default_Hold = Math::Vector2(340.0f, -250.0f);
 		static constexpr Math::Vector2 GuideTextPos_Default_Hold = Math::Vector2(620.0f, -250.0f);
-		static constexpr Math::Vector2 GuideIconPos_Default_StartLDMode = Math::Vector2(260.0f, -170.0f);
-		static constexpr Math::Vector2 GuideTextPos_Default_StartLDMode = Math::Vector2(620.0f, -170.0f);
-		static constexpr Math::Vector2 GuideIconPos_LookingDown_LDCamMove = Math::Vector2(340.0f, -330.0f);
-		static constexpr Math::Vector2 GuideTextPos_LookingDown_LDCamMove = Math::Vector2(620.0f, -330.0f);
-		static constexpr Math::Vector2 GuideIconPos_LookingDown_EndLDMode = Math::Vector2(340.0f, -250.0f);
-		static constexpr Math::Vector2 GuideTextPos_LookingDown_EndLDMode = Math::Vector2(620.0f, -250.0f);
+		static constexpr Math::Vector2 GuideIconPos_Default_StartFreeCam = Math::Vector2(260.0f, -170.0f);
+		static constexpr Math::Vector2 GuideTextPos_Default_StartFreeCam = Math::Vector2(620.0f, -170.0f);
+		static constexpr Math::Vector2 GuideIconPos_FreeCam_FreeCamRotate = Math::Vector2(320.0f, -90.0f);
+		static constexpr Math::Vector2 GuideTextPos_FreeCam_FreeCamRotate = Math::Vector2(620.0f, -90.0f);
+		static constexpr Math::Vector2 GuideIconPos_FreeCam_FreeCamMoveUpDown = Math::Vector2(320.0f, -170.0f);
+		static constexpr Math::Vector2 GuideTextPos_FreeCam_FreeCamMoveUpDown = Math::Vector2(620.0f, -170.0f);
+		static constexpr Math::Vector2 GuideIconPos_FreeCam_FreeCamMove = Math::Vector2(320.0f, -250.0f);
+		static constexpr Math::Vector2 GuideTextPos_FreeCam_FreeCamMove = Math::Vector2(620.0f, -250.0f);
+		static constexpr Math::Vector2 GuideIconPos_FreeCam_EndFreeCam = Math::Vector2(320.0f, -330.0f);
+		static constexpr Math::Vector2 GuideTextPos_FreeCam_EndFreeCam = Math::Vector2(620.0f, -330.0f);
 		static constexpr Math::Vector2 GuideIconPos_Ready_Throw = Math::Vector2(340.0f, -250.0f);
 		static constexpr Math::Vector2 GuideTextPos_Ready_Throw = Math::Vector2(620.0f, -250.0f);
 		static constexpr Math::Vector2 GuideIconPos_Ready_Cancel = Math::Vector2(340.0f, -330.0f);
@@ -192,13 +196,15 @@ private:
 	std::weak_ptr<ScoreHandler> m_wpScoreHandler;
 
 	// マウスガイド用アイコン
-	std::shared_ptr<KdTexture> m_mouseGuideTex_Move = nullptr;
-	std::shared_ptr<KdTexture> m_mouseGuideTex_CamMove = nullptr;
-	std::shared_ptr<KdTexture> m_mouseGuideTex_CamMove_LookingDown = nullptr;
-	std::shared_ptr<KdTexture> m_mouseGuideTex_HoldAndSelect = nullptr;
-	std::shared_ptr<KdTexture> m_mouseGuideTex_Throw = nullptr;
-	std::shared_ptr<KdTexture> m_mouseGuideTex_SkipAndLDMode = nullptr;
-	std::shared_ptr<KdTexture> m_mouseGuideTex_Cancel = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_CursorMove = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_CamRotate = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_CamMove_FreeCam = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_CamMoveUpDown_FreeCam = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_CamRotate_FreeCam = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_HoldAndSelect = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_Throw = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_SkipAndFreeCam = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_Cancel = nullptr;
 
 	// マウスガイドの状態
 	MouseGuideMode m_guideMode = MouseGuideMode::Default;

@@ -6,6 +6,7 @@ enum class CameraType
 {
 	Game_Normal,
 	Game_LookingDown,
+	Game_FreeCam,
 	Debug,
 	Number
 };

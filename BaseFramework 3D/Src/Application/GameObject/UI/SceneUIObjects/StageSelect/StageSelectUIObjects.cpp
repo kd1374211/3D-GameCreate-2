@@ -118,10 +118,10 @@ void StageSelectUIObject::Init()
 	ChangeThumbTex();
 
 	m_mouseGuideTex_Move = std::make_shared<KdTexture>();
-	m_mouseGuideTex_Move->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::Move));
+	m_mouseGuideTex_Move->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_Move));
 
 	m_mouseGuideTex_Select = std::make_shared<KdTexture>();
-	m_mouseGuideTex_Select->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::LeftClick));
+	m_mouseGuideTex_Select->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_LeftClick));
 }
 
 void StageSelectUIObject::ChangeThumbTex()

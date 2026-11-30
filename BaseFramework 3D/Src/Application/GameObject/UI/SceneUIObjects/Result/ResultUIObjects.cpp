@@ -116,5 +116,5 @@ void ResultUIObject::Init()
 
 	// 画像
 	m_mouseIconTex_Select = std::make_shared<KdTexture>();
-	m_mouseIconTex_Select->Load(GetMouseTexPath(MouseTexturesConsts::MouseTexType::LeftClick));
+	m_mouseIconTex_Select->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_LeftClick));
 }

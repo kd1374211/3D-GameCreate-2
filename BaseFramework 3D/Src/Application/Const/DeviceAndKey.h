@@ -8,9 +8,14 @@ struct DeviceAndKeyConsts
 	// キー登録名
 	static inline const std::unordered_map<int, std::string> KeyRegistNames =
 	{
-		{VK_SPACE,"SpaceKey"},
-		{VK_LBUTTON,"LeftClick"},
-		{VK_RBUTTON,"RightClick"}
+		{ VK_SPACE,"SpaceKey" },
+		{ VK_CONTROL,"CtrlKey" },
+		{ VK_LBUTTON,"Mouse_LeftClick" },
+		{ VK_RBUTTON,"Mouse_RightClick" },
+		{ 'W',"WKey" },
+		{ 'A',"AKey" },
+		{ 'S',"SKey" },
+		{ 'D',"DKey" }
 	};
 };
 

@@ -878,7 +878,7 @@ bool StageEditor::UpdateGimmickSetting(StageLaneData& frameData)
 				// 回転モード
 				static std::string ModeText;
 				ModeText = (rot->m_rotateMode == RotatingParams::RotateMode::Circle) ? "Circle" : "Bounce";
-				ImGui::Text("Move Pattern Current : %s", ModeText.c_str());
+				ImGui::Text("Mouse_Move Pattern Current : %s", ModeText.c_str());
 
 				if (ImGui::Button("Circle", ImVec2(70, 0)))
 				{
@@ -935,7 +935,7 @@ bool StageEditor::UpdateGimmickSetting(StageLaneData& frameData)
 				}
 
 				// 移動速度（リアルタイム反映）
-				if (ImGui::DragFloat("Move Speed", &mov->m_speed, 0.05f, -100.0f, 100.0f))
+				if (ImGui::DragFloat("Mouse_Move Speed", &mov->m_speed, 0.05f, -100.0f, 100.0f))
 				{
 					isGimmickChanged = true;
 				}
@@ -943,7 +943,7 @@ bool StageEditor::UpdateGimmickSetting(StageLaneData& frameData)
 				// 移動方法
 				static std::string ModeText;
 				ModeText = (mov->m_movePattern == MovingParams::MovePattern::Linear) ? "Linear" : "Easing";
-				ImGui::Text("Move Pattern Current : %s", ModeText.c_str());
+				ImGui::Text("Mouse_Move Pattern Current : %s", ModeText.c_str());
 
 				if (ImGui::Button("Linear", ImVec2(70, 0)))
 				{

@@ -17,6 +17,7 @@
 #include "../../GameObject/Effect/EffectManager.h"
 #include "../../Sound/SoundManager.h"
 #include "../../Component/ThrowEndChecker/ThrowEndChecker.h"
+#include "../../GameObject/Camera/FreeCamera/FreeCamera.h"
 
 void GameScene::Event()
 {
@@ -113,28 +114,6 @@ void GameScene::UpdatePlaying()
 			return;
 		}
 	}
-	static bool isSkipKey = true;
-	if (GetAsyncKeyState('S') & 0x8000 && GetAsyncKeyState(VK_SPACE) & 0x8000)
-	{
-		if (!isSkipKey)
-		{
-			// 長押し対策
-			isSkipKey = true;
-
-			if (!STAGEMGR.IsEditMode())
-			{
-				// フレームをスキップ
-				m_cScoreHandler->EndCurrentFrame(true);
-
-				// ステート更新
-				m_currentSceneState = SceneState::CheckAndClean;
-
-				// リターン
-				return;
-			}
-		}
-	}
-	else isSkipKey = false;
 
 	// DEBUG
 	for (int i = BowlingSystemConsts::StartFrame; i <= BowlingSystemConsts::LastFrame; i++)
@@ -464,14 +443,19 @@ void GameScene::Init()
 	// 見下ろしカメラも生成
 	std::shared_ptr<LookingDownCamera> ldCamera = std::make_shared<LookingDownCamera>();
 	ldCamera->Init();
+	// フリーカメラ生成
+	std::shared_ptr<FreeCamera> freeCamera = std::make_shared<FreeCamera>();
+	freeCamera->Init();
 
 	//追加
 	AddObject(camera);
 	AddObject(ldCamera);
+	AddObject(freeCamera);
 
 	//マネージャーに追加
 	CAMERAMGR.SetCamera(CameraType::Game_Normal,camera);
 	CAMERAMGR.SetCamera(CameraType::Game_LookingDown, ldCamera);
+	CAMERAMGR.SetCamera(CameraType::Game_FreeCam, freeCamera);
 
 	// 通常カメラをメインに設定
 	CAMERAMGR.SetDefaultCamera(CameraType::Game_Normal);

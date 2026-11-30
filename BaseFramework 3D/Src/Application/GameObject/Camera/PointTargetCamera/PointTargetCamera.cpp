@@ -73,8 +73,8 @@ void PointTargetCamera::RotateCamera()
 	POINT _nowPos = CURSOR.GetFixedCursorPos();
 
 	POINT _mouseMove{};
-	_mouseMove.x = _nowPos.x - m_FixMousePos.x;
-	_mouseMove.y = _nowPos.y - m_FixMousePos.y;
+	_mouseMove.x = _nowPos.x;
+	_mouseMove.y = _nowPos.y;
 
 	// 実際にカメラを回転させる処理(0.15はただの補正値)
 	float MoveAngY = _mouseMove.x * 0.15f;

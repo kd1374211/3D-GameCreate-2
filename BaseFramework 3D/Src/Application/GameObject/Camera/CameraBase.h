@@ -38,7 +38,7 @@ public:
 			   DirectX::XMConvertToRadians(m_DegAng.y));
 	}
 
-	const void SetRotationYMatrix(const Math::Matrix& mRot)
+	const void SetRotationMatrix(const Math::Matrix& mRot)
 	{
 		m_mRotation = mRot;
 	}
@@ -53,6 +53,7 @@ public:
 	void RegistHitObject(const JPH::BodyID& id) { m_hitObjList->AddBody(id); }
 
 	const void SetDegAng(Math::Vector3 degAng) { m_DegAng = degAng; }
+	const Math::Vector3 GetDegAng()const { return m_DegAng; }
 
 	//追加8/25
 	//これに設定
@@ -74,13 +75,9 @@ protected:
 	// 10/27
 	// JoltFilter式オブジェクトリスト
 	std::shared_ptr<AdditionTypeBodyFilter> m_hitObjList;
-	//std::vector<std::weak_ptr<KdGameObject>>	m_wpHitObjectList{};
-
+	
 	Math::Matrix								m_mLocalPos		= Math::Matrix::Identity;
 	Math::Matrix								m_mRotation		= Math::Matrix::Identity;
-
-	// カメラ回転用マウス座標の差分
-	POINT										m_FixMousePos{};
 
 	//有効状態か
 	bool m_isDefault = false;
