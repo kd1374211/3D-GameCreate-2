@@ -86,6 +86,8 @@ void BowlingBall::Update()
 	// 回転抵抗リセット
 	m_rollingResistance = -1.0f;
 
+	// 前フラグの更新
+	m_isHitSpeedUpAreaLastFrame = m_isHitSpeedUpAreaThisFrame;
 	// 加速エリアフラグリセット
 	m_isHitSpeedUpAreaThisFrame = false;
 
@@ -906,9 +908,6 @@ void BowlingBall::CheckSpeedUpArea()
 		JPH::Vec3 speedUpAngVel = angVel.Normalized() * angSpeed;
 		m_cPhysics->SetAngularVelocity(speedUpAngVel);
 	}
-
-	// 前フラグの更新
-	m_isHitSpeedUpAreaLastFrame = m_isHitSpeedUpAreaThisFrame;
 }
 
 void BowlingBall::StartRollingSound()
