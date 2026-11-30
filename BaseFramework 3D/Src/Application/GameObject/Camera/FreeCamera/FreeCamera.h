@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "../CameraBase.h"
 
-//ステージを真上から見下ろすカメラ
+//ステージを自由に見るカメラ
 class FreeCamera :public CameraBase
 {
 public:
@@ -26,7 +26,7 @@ private:
 		static constexpr float CameraMoveMaxY = 20.0f;
 
 		// カメラ当たり判定
-		static constexpr float CamHitRadius = 0.25f;
+		static constexpr float CamHitRadius = 0.1f;
 	};
 
 	// 移動量

@@ -68,45 +68,122 @@ void FreeCamera::Update()
 
 void FreeCamera::PostUpdate()
 {
-	// アクティブじゃないならスキップ
-	if (!m_isDefault)return;
+	if (!m_isDefault) return;
 
-	// 移動先
-	Math::Vector3 moveDest = Math::Vector3::Zero;
-
-	// 移動先に向けてレイを飛ばす
 	Math::Vector3 currentPos = GetPos();
-	Math::Vector3 moveDir = m_move;
-	moveDir.Normalize();
-	Math::Vector3 rayTarget = currentPos + m_move + moveDir * FreeCameraConsts::CamHitRadius;
-	Math::Vector3 rayDirection = rayTarget - currentPos;
+	Math::Vector3 moveDest = currentPos;
 
-	// レイを作成
-	JPH::RRayCast rayCast;
-	rayCast.mOrigin = JPH::RVec3(currentPos.x, currentPos.y, currentPos.z);
-	rayCast.mDirection = JPH::RVec3(rayDirection.x, rayDirection.y, rayDirection.z);
-
-	// レイを飛ばす(登録したボディーフィルタを使用)
-	bool hasHit = false;
-	JPH::RayCastResult hit;
-	hasHit = PHYSICSMGR.GetSystem().GetNarrowPhaseQuery().CastRay(rayCast, hit, {}, {}, *m_hitObjList);
-
-	// 当たったら当たった位置に設定
-	if (hasHit)
+	// 入力による移動量がほぼゼロなら、位置移動と衝突判定をスキップ（静止時の振動防止）
+	if (m_move.LengthSquared() > 1e-8f)
 	{
-		// 衝突点の3D座標を取得
-		JPH::RVec3 hitPos = rayCast.GetPointOnRay(hit.mFraction);
-		Math::Vector3 hitVec3Pos = Math::Vector3(hitPos.GetX(), hitPos.GetY(), hitPos.GetZ());
+		JPH::SphereShape sphereShape(FreeCameraConsts::CamHitRadius);
+		const auto& narrowPhase = PHYSICSMGR.GetSystem().GetNarrowPhaseQuery();
 
-		// 少し位置を補正
-		hitVec3Pos -= moveDir * FreeCameraConsts::CamHitRadius;
+		// ---------------------------------------------------------
+		// 1. 緊急用のめり込み解消（深くめり込んだ場合のみ最小限戻す）
+		// ---------------------------------------------------------
+		{
+			JPH::CollideShapeSettings collideSettings;
+			collideSettings.mMaxSeparationDistance = 0.0f; // 接触までは許容し、実際のめり込みのみ検出
 
-		moveDest = hitVec3Pos;
-	}
-	// 当たらなければ移動
-	else
-	{
-		moveDest = currentPos + m_move;
+			JPH::AllHitCollisionCollector<JPH::CollideShapeCollector> collideCollector;
+			JPH::RMat44 currentTrans = JPH::RMat44::sTranslation(JPH::RVec3(moveDest.x, moveDest.y, moveDest.z));
+
+			narrowPhase.CollideShape(
+				&sphereShape, JPH::Vec3::sReplicate(1.0f), currentTrans,
+				collideSettings, JPH::RVec3::sZero(), collideCollector, {}, {}, *m_hitObjList
+			);
+
+			for (const JPH::CollideShapeResult& hit : collideCollector.mHits)
+			{
+				// 1mm以上めり込んでいる場合のみ、ちょうど表面（0mm）まで押し戻す（余分なマージンを足さない）
+				if (hit.mPenetrationDepth > 0.001f)
+				{
+					JPH::Vec3 pushDir = -hit.mPenetrationAxis.Normalized();
+					moveDest += Math::Vector3(pushDir.GetX(), pushDir.GetY(), pushDir.GetZ()) * hit.mPenetrationDepth;
+				}
+			}
+		}
+
+		// ---------------------------------------------------------
+		// 2. 反復スライド（2面同時接触時の外積スライド＋デッドゾーン付き）
+		// ---------------------------------------------------------
+		Math::Vector3 remainingMove = m_move;
+		const float skinWidth = 0.005f; // 壁から5mm手前で止める
+
+		JPH::ShapeCastSettings castSettings;
+		castSettings.mBackFaceModeTriangles = JPH::EBackFaceMode::IgnoreBackFaces;
+		castSettings.mActiveEdgeMode = JPH::EActiveEdgeMode::CollideOnlyWithActive;
+
+		// 衝突した面の法線を記録しておく（角でのピンポン防止用）
+		std::vector<Math::Vector3> hitNormals;
+
+		for (int iteration = 0; iteration < 3; ++iteration)
+		{
+			float moveLength = remainingMove.Length();
+			// 【重要】デッドゾーン：移動量が0.1mm未満になったら計算を打ち切る（微小振動の防止）
+			if (moveLength < 0.0001f) break;
+
+			JPH::RMat44 startTrans = JPH::RMat44::sTranslation(JPH::RVec3(moveDest.x, moveDest.y, moveDest.z));
+			JPH::Vec3 castDir(remainingMove.x, remainingMove.y, remainingMove.z);
+			JPH::RShapeCast shapeCast(&sphereShape, JPH::Vec3::sReplicate(1.0f), startTrans, castDir);
+
+			JPH::ClosestHitCollisionCollector<JPH::CastShapeCollector> collector;
+			narrowPhase.CastShape(
+				shapeCast, castSettings, JPH::RVec3::sZero(), collector, {}, {}, *m_hitObjList
+			);
+
+			if (collector.HadHit())
+			{
+				const JPH::ShapeCastResult& hit = collector.mHit;
+
+				float hitDistance = moveLength * hit.mFraction;
+				float safeDistance = std::max(0.0f, hitDistance - skinWidth);
+
+				Math::Vector3 moveDir = remainingMove / moveLength;
+				moveDest += moveDir * safeDistance;
+				remainingMove -= moveDir * safeDistance;
+
+				JPH::Vec3 jphNormal = -hit.mPenetrationAxis.Normalized();
+				Math::Vector3 normal(jphNormal.GetX(), jphNormal.GetY(), jphNormal.GetZ());
+
+				// 2つ以上の異なる面にぶつかった場合（床＋壁、または壁＋壁の角）
+				bool isCorner = false;
+				for (const auto& prevNormal : hitNormals)
+				{
+					// 前の面と今回の面が別の角度（内積が0.99未満）なら「角（2面挟み）」と判定
+					if (prevNormal.Dot(normal) < 0.99f)
+					{
+						// 2つの面の交線方向（外積）を計算し、その方向への成分だけを残す
+						Math::Vector3 creaseDir = prevNormal.Cross(normal);
+						if (creaseDir.LengthSquared() > 1e-6f)
+						{
+							creaseDir.Normalize();
+							remainingMove = creaseDir * remainingMove.Dot(creaseDir);
+							isCorner = true;
+							break;
+						}
+					}
+				}
+
+				// 1面だけの衝突なら通常の壁ずり計算
+				if (!isCorner)
+				{
+					float dot = remainingMove.Dot(normal);
+					if (dot < 0.0f)
+					{
+						remainingMove -= normal * dot;
+					}
+				}
+
+				hitNormals.push_back(normal);
+			}
+			else
+			{
+				moveDest += remainingMove;
+				break;
+			}
+		}
 	}
 
 	// クランプ
