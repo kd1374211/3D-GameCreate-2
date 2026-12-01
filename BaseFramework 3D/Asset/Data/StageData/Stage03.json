@@ -1346,6 +1346,47 @@
                             ]
                         }
                     ]
+                },
+                {
+                    "goalPos": [
+                        10.5,
+                        0.0,
+                        0.0
+                    ],
+                    "modelPath": "Asset/Models/Terrain/StageGimmicks/MovingWall1/MovingWall1.gltf",
+                    "movePattern": 0,
+                    "moveSpeed": 20.0,
+                    "position": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "startPos": [
+                        10.0,
+                        0.0,
+                        0.0
+                    ],
+                    "stopTime": 0.0,
+                    "type": "MovingTerrain",
+                    "wayPoints": [
+                        {
+                            "position": [
+                                10.5,
+                                0.0,
+                                0.5
+                            ]
+                        }
+                    ]
                 }
             ],
             "islandModelPath": "Asset/Models/Terrain/Island/GrassIsland/GrassIsland.gltf",

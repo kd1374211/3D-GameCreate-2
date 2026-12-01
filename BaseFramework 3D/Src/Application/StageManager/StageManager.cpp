@@ -572,7 +572,7 @@ void StageManager::BuildGimmicks(int laneNumber)
 		case GimmickType::MovingTerrain:
 			if (auto* param = std::get_if<MovingParams>(&gimmickData.m_param))
 			{
-				gimmickObj = std::make_shared<MovingTerrain>(gimmickData.m_data.m_position, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, *param);
+				gimmickObj = std::make_shared<MovingTerrain>(param->m_startPos, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, *param);
 				isValidType = true;
 			}
 			break;

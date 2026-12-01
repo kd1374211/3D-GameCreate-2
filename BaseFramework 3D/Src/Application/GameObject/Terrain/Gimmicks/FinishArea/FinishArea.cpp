@@ -111,9 +111,6 @@ void FinishArea::DrawUnLit()
 		// rectスタートを進める
 		uvRect += Math::Vector2(totalTexSize.x * m_trailFaceProgress[i], 0.0f);
 	}
-
-	// 置いておく
-	//KdShaderManager::Instance().ChangeDepthStencilState(KdDepthStencilState::ZEnable);
 }
 
 float FinishArea::CalcTrailStart()

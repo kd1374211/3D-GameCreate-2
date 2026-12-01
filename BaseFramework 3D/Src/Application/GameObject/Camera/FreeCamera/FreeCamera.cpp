@@ -121,7 +121,7 @@ void FreeCamera::PostUpdate()
 		for (int iteration = 0; iteration < 3; ++iteration)
 		{
 			float moveLength = remainingMove.Length();
-			// 【重要】デッドゾーン：移動量が0.1mm未満になったら計算を打ち切る（微小振動の防止）
+			// 移動量が0.1mm未満になったら計算を打ち切る（微小振動の防止）
 			if (moveLength < 0.0001f) break;
 
 			JPH::RMat44 startTrans = JPH::RMat44::sTranslation(JPH::RVec3(moveDest.x, moveDest.y, moveDest.z));

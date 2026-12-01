@@ -935,7 +935,7 @@ bool StageEditor::UpdateGimmickSetting(StageLaneData& frameData)
 				}
 
 				// 移動速度（リアルタイム反映）
-				if (ImGui::DragFloat("Mouse_Move Speed", &mov->m_speed, 0.05f, -100.0f, 100.0f))
+				if (ImGui::DragFloat("Move Speed", &mov->m_speed, 0.05f, -100.0f, 100.0f))
 				{
 					isGimmickChanged = true;
 				}
