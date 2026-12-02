@@ -84,7 +84,7 @@ void FinishArea::DrawUnLit()
 	// 初期位置
 	float trailStart = CalcTrailStart();
 
-	KdDebugGUI::Instance().AddLog("TrailStart : %.2f\n", trailStart);
+	KdDebugGUI::Instance().Watch(LogSheet::General, "FinAreaTrailStart", "%.2f", trailStart);
 
 	// 画像UV縦
 	Math::Vector2 totalTexSize = Math::Vector2(m_lineLength, m_scale.y) / FinishAreaConsts::TexLoopSize;

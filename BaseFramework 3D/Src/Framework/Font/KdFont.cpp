@@ -250,7 +250,7 @@ void KdFontSprite::CreateFontTexture(HDC hdc, const std::string& text, int antiA
 			if (pFontDataArray)
 			{
 				(*pFontDataArray)[code] = data;
-				KdDebugGUI::Instance().AddLog("Size : %d\n", code);
+				KdDebugGUI::Instance().Watch(LogSheet::General, "FontDataSize", "%d", code);
 			}
 
 		}

@@ -49,7 +49,7 @@ void KdAudioManager::Update()
 	}
 
 	// DEBUG
-	KdDebugGUI::Instance().AddLog("Active Sound Inst : %d\n", m_playList.size());
+	KdDebugGUI::Instance().Watch(LogSheet::General, "Active Sound Inst", "%d", m_playList.size());
 }
 
 // ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////

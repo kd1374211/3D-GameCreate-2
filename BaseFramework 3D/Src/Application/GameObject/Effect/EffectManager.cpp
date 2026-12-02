@@ -18,7 +18,7 @@ void EffectManager::PreUpdate()
 	CleanActiveList();
 
 	// DEBUG
-	KdDebugGUI::Instance().AddLog("EffectListSize : %d\n", m_wpEffectList.size());
+	KdDebugGUI::Instance().Watch(LogSheet::General, "EffectListSize", "%d", m_wpEffectList.size());
 }
 
 std::shared_ptr<EffectBase> EffectManager::SpawnEffect(const Math::Vector3& pos, const Math::Vector3& rot, float scaleMulti, EffectType type)

@@ -250,6 +250,12 @@
     <Filter Include="Src\Application\GameObject\Camera\FreeCamera">
       <UniqueIdentifier>{4bcc8d55-8a4e-44b5-85fd-09d095b7f123}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\Component\ThrowFlowHandler">
+      <UniqueIdentifier>{076537f5-932c-490a-b563-16b9ada965db}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Src\Application\Component\ThrowEndEvaluator">
+      <UniqueIdentifier>{a7d4b0b7-55b0-4dca-8c40-8f6bddb53ed9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -1725,6 +1731,12 @@
     <ClInclude Include="Src\Application\GameObject\Camera\FreeCamera\FreeCamera.h">
       <Filter>Src\Application\GameObject\Camera\FreeCamera</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\Component\ThrowEndEvaluator\ThrowEndEvaluator.h">
+      <Filter>Src\Application\Component\ThrowEndEvaluator</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.h">
+      <Filter>Src\Application\Component\ThrowFlowHandler</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -2491,6 +2503,12 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\Camera\FreeCamera\FreeCamera.cpp">
       <Filter>Src\Application\GameObject\Camera\FreeCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\Component\ThrowEndEvaluator\ThrowEndEvaluator.cpp">
+      <Filter>Src\Application\Component\ThrowEndEvaluator</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.cpp">
+      <Filter>Src\Application\Component\ThrowFlowHandler</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

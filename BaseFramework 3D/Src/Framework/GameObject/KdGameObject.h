@@ -23,6 +23,8 @@ public:
 
 	virtual void PreUpdate() {}
 	virtual void Update() {}
+	virtual void JoltUpdate(float fixedDt) {}
+	virtual void PostJoltUpdate() {}
 	virtual void PostUpdate() {}
 
 	// それぞれの状況で描画する関数

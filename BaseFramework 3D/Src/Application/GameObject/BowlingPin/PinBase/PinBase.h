@@ -9,7 +9,8 @@ public:
 	PinBase() {}
 	~PinBase() {}
 
-	void Update()override;
+	void JoltUpdate(float fixedDeltaTime)override;
+	void PostJoltUpdate()override;
 	void PostUpdate()override;
 
 	void DrawLit()override;
@@ -48,8 +49,7 @@ public:
 	bool GetIsMoving()const { return m_isMoving; }
 
 	// 当たられたとき
-	void OnHitByPlayer(JPH::Vec3 vel);
-	void OnHitByPin(JPH::Vec3 vel);
+	void OnHit(JPH::Vec3 vel);
 
 	// 倒れ判定の確認をするか
 	void SetIsCheckFallen(bool flg) { m_isCheckFallen = flg; }
@@ -84,11 +84,10 @@ protected:
 	virtual void Init()override;
 
 	// 倒れたかを確認
-	bool CheckIsFallen();
-	bool CheckIsFallen_PostUpdate();
+	bool CheckIsFallen()const;
 
 	// 移動中かを確認
-	bool CheckIsMoving();
+	bool CheckIsMoving()const;
 
 	//物理コンポーネント
 	std::shared_ptr<PhysicsComponent> m_cPhysics;
@@ -104,8 +103,7 @@ protected:
 
 	// 使用状態か
 	bool m_isActive = false;
-	bool m_isBodyActive = false;
-
+	
 	// 描画をするか
 	bool m_isDraw = true;
 

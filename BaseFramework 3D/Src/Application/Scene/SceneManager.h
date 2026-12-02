@@ -19,6 +19,7 @@ public :
 
 	void PreUpdate();
 	void Update();
+	void JoltUpdate();
 	void PostUpdate();
 
 	void PreDraw();
@@ -59,6 +60,12 @@ public :
 	float GetGameSpeed()const { return m_gameSpeedMulti; }
 	float GetDeltaGameTime()const;
 
+	// 追加11/30
+	// FixedDeltaTimeに合わせたセッター・ゲッター
+	void ResetAccumulator() { m_stepThisFrame = 0, m_accumulator = 0.0f; }
+	int GetStepThisFrame()const { return m_stepThisFrame; }
+	float GetAccumulateTime()const { return m_accumulator; }
+	
 	//ステージ番号セッター・ゲッター
 	void SetStageNo(int No) { m_stageNo = No; }
 	int GetStageNo()const { return m_stageNo; }
@@ -89,6 +96,12 @@ private :
 	//追加8/20
 	//ゲーム速度
 	float m_gameSpeedMulti = 1.0f;
+
+	// 追加11/30
+	// 時間貯金
+	float m_accumulator = 0.0f;
+	// このフレームで進めるステップ数
+	int m_stepThisFrame = 0;
 
 	// 追加9/25
 	// リザルト一時保管

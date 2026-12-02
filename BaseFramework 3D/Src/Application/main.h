@@ -26,6 +26,7 @@ private:
 	void KdBeginUpdate();
 	void PreUpdate();
 	void Update();
+	void JoltUpdate();
 	void PostUpdate();
 	void KdPostUpdate();
 

@@ -96,7 +96,7 @@ void GameContactListener::OnContactAdded(const JPH::Body& inBody1, const JPH::Bo
 		{
 			// プレイヤーの現在速度を取得してピンに通知！
 			JPH::Vec3 playerVel = body1->GetLinearVelocity();
-			pin->OnHitByPlayer(playerVel);
+			pin->OnHit(playerVel);
 		}
 
 		// UserData から プレイヤーオブジェクトのポインタを復元
@@ -111,26 +111,29 @@ void GameContactListener::OnContactAdded(const JPH::Body& inBody1, const JPH::Bo
 	if (layer1 == Layers::BOWLINGPIN && layer2 == Layers::BOWLINGPIN)
 	{
 		// UserData から ピンオブジェクトのポインタを復元
-		auto* pin = dynamic_cast<PinBase*>(gameObj1);
+		auto* pin1 = dynamic_cast<PinBase*>(gameObj1);
 		auto* pin2 = dynamic_cast<PinBase*>(gameObj2);
 
 		// どちらもあることを確認
-		if (pin && pin2)
+		if (pin1 && pin2)
 		{
-			// ピン１が既に当てられているならピン２の吹っ飛びを呼ぶ
-			if (pin->GetIsHit())
-			{
-				// プレイヤーの現在速度を取得してピンに通知！
-				JPH::Vec3 pinVel = body1->GetLinearVelocity();
-				pin2->OnHitByPin(pinVel);
-			}
+			const JPH::Vec3 vel1 = body1->GetLinearVelocity();
+			const JPH::Vec3 vel2 = body2->GetLinearVelocity();
+			const JPH::Vec3 relVel = vel1 - vel2;
 
-			// ピン２が既に当てられているならピン１の吹っ飛びを呼ぶ
-			if (pin2->GetIsHit())
+			// 一定以上の相対速度で衝突した場合のみ連鎖ヒットさせる
+			constexpr float MinPinChainSpeedSq = 0.5f;
+			if (relVel.LengthSq() > MinPinChainSpeedSq)
 			{
-				// プレイヤーの現在速度を取得してピンに通知！
-				JPH::Vec3 pinVel = body2->GetLinearVelocity();
-				pin->OnHitByPin(pinVel);
+				// 速く動いている側の速度を基準に、双方に通知（既に m_isHit == true の方は自動で return される）
+				if (vel1.LengthSq() > vel2.LengthSq())
+				{
+					pin2->OnHit(vel1);
+				}
+				else
+				{
+					pin1->OnHit(vel2);
+				}
 			}
 		}
 	}
@@ -220,52 +223,52 @@ void GameContactListener::OnContactPersisted(const JPH::Body& inBody1, const JPH
 		}
 	}
 
-	// Player & Pin
-	if (layer1 == Layers::BOWLINGBALL && layer2 == Layers::BOWLINGPIN)
-	{
-		// UserData から ピンオブジェクトのポインタを復元
-		if (auto* pin = dynamic_cast<PinBase*>(gameObj2))
-		{
-			// プレイヤーの現在速度を取得してピンに通知！
-			JPH::Vec3 playerVel = body1->GetLinearVelocity();
-			pin->OnHitByPlayer(playerVel);
-		}
+	//// Player & Pin
+	//if (layer1 == Layers::BOWLINGBALL && layer2 == Layers::BOWLINGPIN)
+	//{
+	//	// UserData から ピンオブジェクトのポインタを復元
+	//	if (auto* pin = dynamic_cast<PinBase*>(gameObj2))
+	//	{
+	//		// プレイヤーの現在速度を取得してピンに通知！
+	//		JPH::Vec3 playerVel = body1->GetLinearVelocity();
+	//		pin->OnHit(playerVel);
+	//	}
 
-		// UserData から プレイヤーオブジェクトのポインタを復元
-		if (auto* ball = dynamic_cast<BowlingBall*>(gameObj1))
-		{
-			// ピンに当たったことを通知
-			ball->OnHitPin();
-		}
-	}
+	//	// UserData から プレイヤーオブジェクトのポインタを復元
+	//	if (auto* ball = dynamic_cast<BowlingBall*>(gameObj1))
+	//	{
+	//		// ピンに当たったことを通知
+	//		ball->OnHitPin();
+	//	}
+	//}
 
-	// Pin & Pin
-	if (layer1 == Layers::BOWLINGPIN && layer2 == Layers::BOWLINGPIN)
-	{
-		// UserData から ピンオブジェクトのポインタを復元
-		auto* pin = dynamic_cast<PinBase*>(gameObj1);
-		auto* pin2 = dynamic_cast<PinBase*>(gameObj2);
+	//// Pin & Pin
+	//if (layer1 == Layers::BOWLINGPIN && layer2 == Layers::BOWLINGPIN)
+	//{
+	//	// UserData から ピンオブジェクトのポインタを復元
+	//	auto* pin = dynamic_cast<PinBase*>(gameObj1);
+	//	auto* pin2 = dynamic_cast<PinBase*>(gameObj2);
 
-		// どちらもあることを確認
-		if (pin && pin2)
-		{
-			// ピン１が既に当てられているならピン２の吹っ飛びを呼ぶ
-			if (pin->GetIsHit())
-			{
-				// プレイヤーの現在速度を取得してピンに通知！
-				JPH::Vec3 pinVel = body1->GetLinearVelocity();
-				pin2->OnHitByPin(pinVel);
-			}
+	//	// どちらもあることを確認
+	//	if (pin && pin2)
+	//	{
+	//		// ピン１が既に当てられているならピン２の吹っ飛びを呼ぶ
+	//		if (pin->GetIsHit())
+	//		{
+	//			// プレイヤーの現在速度を取得してピンに通知！
+	//			JPH::Vec3 pinVel = body1->GetLinearVelocity();
+	//			pin2->OnHit(pinVel);
+	//		}
 
-			// ピン２が既に当てられているならピン１の吹っ飛びを呼ぶ
-			if (pin2->GetIsHit())
-			{
-				// プレイヤーの現在速度を取得してピンに通知！
-				JPH::Vec3 pinVel = body2->GetLinearVelocity();
-				pin->OnHitByPin(pinVel);
-			}
-		}
-	}
+	//		// ピン２が既に当てられているならピン１の吹っ飛びを呼ぶ
+	//		if (pin2->GetIsHit())
+	//		{
+	//			// プレイヤーの現在速度を取得してピンに通知！
+	//			JPH::Vec3 pinVel = body2->GetLinearVelocity();
+	//			pin->OnHit(pinVel);
+	//		}
+	//	}
+	//}
 }
 
 JPH::ValidateResult GameContactListener::OnContactValidate(const JPH::Body& inBody1, const JPH::Body& inBody2, JPH::RVec3Arg inBaseOffset, const JPH::CollideShapeResult& inCollisionResult)

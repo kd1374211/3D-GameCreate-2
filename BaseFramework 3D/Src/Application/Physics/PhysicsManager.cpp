@@ -32,7 +32,7 @@ void PhysicsManager::Init()
 	// 6. スレッドプールの作成（全ワールドで共有する）
 	int num_threads = std::max(1u, std::thread::hardware_concurrency() - 1);
 	m_jobSystem = new JPH::JobSystemThreadPool(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers, num_threads);
-
+	
 	// メインワールドの初期化
 	m_mainWorld.Init(false);
 }

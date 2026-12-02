@@ -1,5 +1,11 @@
 ﻿#pragma once
 
+struct PhysicsConsts
+{
+	static constexpr int StepPerSecond = 60;	// 1秒あたりのステップ数
+	static constexpr float PhysicsStepRate = static_cast<float>(1.0f / StepPerSecond);	// 物理更新の基準レート（60Hz）
+};
+
 struct BowlingSystemConsts
 {
 	// ピン数

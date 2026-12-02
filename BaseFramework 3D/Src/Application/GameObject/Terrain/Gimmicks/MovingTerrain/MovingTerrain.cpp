@@ -47,6 +47,9 @@ MovingTerrain::MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3
 	m_currentPointIndex = 0;
 	m_distToNextPoint = CalcDistToNextPoint();
 
+	// 全体の時間を計算
+	CalcTotalCycleTime();
+
 	// モデルの中心点を取得
 	m_modelCenterPos = m_model->FindNode("ModelCenterPoint")->m_worldTransform.Translation();
 
@@ -59,54 +62,95 @@ MovingTerrain::MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3
 	RegistToCamera(true);
 }
 
-void MovingTerrain::Update()
+void MovingTerrain::JoltUpdate(float fixedDeltaTime)
 {
-	// ゲームタイム取得
-	float gameDt = SCENEMGR.GetDeltaGameTime();
-
-	// 待機時間中の処理
-	if (m_isWait)
+	// 合計サイクル時間が極端に短ければ実行しない
+	if (m_totalCycleTime < 0.01f)
 	{
-		m_waitTime -= gameDt;
-		m_cPhysics->SetLinearVelocity(JPH::Vec3::sZero());
-
-		if (m_waitTime <= 0.0f)
-		{
-			m_isWait = false;
-		}
+		m_cPhysics->SetLinearVelocity(JPH::RVec3::sZero());
 		return;
 	}
 
-	// 1. タイマー進行度の更新 (0.0 ～ 1.0)
-	m_progress += m_param.m_speed * gameDt / m_distToNextPoint;
-	if (m_progress >= 1.0f)
-	{
-		m_progress = 0.0f;
-		// 次の方向に移動
-		UpdatePoints();
+	// 進行時間を保持
+	float advanceTime = fixedDeltaTime;
 
-		m_isWait = true;
-		m_waitTime = m_param.m_stopTime;
+	// 合計サイクル時間を超えている分は無駄なので破棄
+	while (advanceTime > m_totalCycleTime) advanceTime -= m_totalCycleTime;
+
+	// このフレームの最終目標地点（初期値は現在の物理位置）
+	JPH::RVec3 currentPos = m_cPhysics->GetPosition();
+	Math::Vector3 currentPosVec3(currentPos.GetX(), currentPos.GetY(), currentPos.GetZ());
+	Math::Vector3 finalTargetPos = currentPosVec3;
+
+	// 残り時間がある限りループ
+	while (advanceTime > 1e-6f)
+	{
+		// -------------------------------------------------
+		// 待機時間中の処理
+		// -------------------------------------------------
+		if (m_isWait)
+		{
+			float useTime = std::min(advanceTime, m_waitTime);
+			advanceTime -= useTime;
+			m_waitTime -= useTime;
+
+			if (m_waitTime <= 0.0f)
+			{
+				// 待機終了：次の区間の準備をしてループ継続（残り時間で移動開始）
+				UpdatePoints();
+				m_isWait = false;
+			}
+			// 待機中は目標地点を変えない（現在の停止位置を維持）
+			continue;
+		}
+
+		// 移動処理
+		// 距離が短すぎる場合は即座にゴールとする
+		if (m_distToNextPoint <= 1e-5f)
+		{
+			m_progress = 0.0f;
+			m_isWait = true;
+			m_waitTime = m_param.m_stopTime;
+			continue;
+		}
+	
+		// 1. 次の点までの残り時間を計算
+		float timeToNextPoint = (1.0f - m_progress) * m_distToNextPoint / m_param.m_speed;
+
+		// 最大 advanceTime 分の時間を進める
+		float useTime = std::min(advanceTime, timeToNextPoint);
+		m_progress += (m_param.m_speed * useTime) / m_distToNextPoint;
+		advanceTime -= useTime;
+
+		// 誤差で 1.0f をわずかに超えた場合や、残り時間がほぼ0なら到達とみなす
+		bool reachedGoal = (m_progress >= 1.0f - 1e-5f);
+		if (reachedGoal)
+		{
+			m_progress = 1.0f;
+		}
+
+		// 2. イージング適用
+		float fixedProgress = m_progress;
+		if (m_param.m_movePattern == MovingParams::MovePattern::Easing)
+		{
+			fixedProgress = 0.5f * (1.0f - static_cast<float>(std::cos(m_progress * M_PI)));
+		}
+
+		// 3. この時点での目標位置を更新
+		finalTargetPos = m_combinedWayPoints[m_currentPointIndex] + (CalcVecToNextPoint() * fixedProgress);
+
+		// 4. ゴール到達時の切り替え
+		if (reachedGoal)
+		{
+			m_progress = 0.0f;
+			m_isWait = true;
+			m_waitTime = m_param.m_stopTime;
+			// ここで advanceTime がまだ残っていれば、次のループで待機時間が消費される
+		}
 	}
 
-	// イージングなら進行パターンを調整する
-	float fixedProgress = m_progress;
-	if (m_param.m_movePattern == MovingParams::MovePattern::Easing)
-	{
-		// 2. イージング処理 (Ease-InOut-Sine)
-		// t: 0.0 -> 1.0 / easedT: 0.0 -> 1.0
-		fixedProgress = 0.5f * (1.0f - std::cos(m_progress * M_PI));
-	}
-
-	// 3. 現在目標とする位置の算出
-	Math::Vector3 targetPos_v = m_combinedWayPoints[m_currentPointIndex] + (CalcVecToNextPoint() * fixedProgress);
-	JPH::RVec3 targetPos = JPH::Vec3(targetPos_v.x, targetPos_v.y, targetPos_v.z);
-
-	// 4. Jolt Physics: 現在位置から目標位置へ動かすための速度（LinearVelocity）を計算して設定
-	JPH::RVec3 currentPos = m_cPhysics->GetPos();
-	JPH::Vec3 requiredVelocity = JPH::Vec3(targetPos - currentPos) / gameDt;
-
-	m_cPhysics->SetLinearVelocity(requiredVelocity);
+	Math::Vector3 requiredVelocity = (finalTargetPos - currentPosVec3) / fixedDeltaTime;
+	m_cPhysics->SetLinearVelocity(JPH::Vec3(requiredVelocity.x, requiredVelocity.y, requiredVelocity.z));
 }
 
 void MovingTerrain::PostUpdate()
@@ -163,5 +207,41 @@ void MovingTerrain::UpdatePoints()
 	m_currentPointIndex++;
 	m_currentPointIndex %= m_totalStopPoint; // ループした
 	m_distToNextPoint = CalcDistToNextPoint();	// 距離の更新
+}
+
+void MovingTerrain::CalcTotalCycleTime()
+{
+	// 速度が極端に遅い場合は0とみなす
+	if (m_param.m_speed <= 1e-5f)
+	{
+		m_totalCycleTime = 0.0f;
+		return;
+	}
+
+	// 合計サイクル時間
+	float totalCycleTime = 0.0f;
+	// 合計距離
+	float totalMoveDist = 0.0f;
+
+	// 1周するまでの距離を合計
+	int startPointIndex = m_currentPointIndex;
+	do
+	{
+		// 次点までの距離を追加
+		totalMoveDist += CalcDistToNextPoint();
+		
+		// 次点に移動
+		m_currentPointIndex++;
+		m_currentPointIndex %= m_totalStopPoint;
+	} while (m_currentPointIndex != startPointIndex);
+
+	// 合計距離/速度で合計移動時間を求める
+	totalCycleTime += totalMoveDist / m_param.m_speed;
+
+	// 途中点*待機時間を追加する
+	totalCycleTime += m_param.m_stopTime * m_totalStopPoint;
+
+	// 合計サイクル時間
+	m_totalCycleTime = totalCycleTime;
 }
 	

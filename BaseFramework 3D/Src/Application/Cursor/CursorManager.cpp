@@ -27,7 +27,7 @@ void CursorManager::Update()
 	}
 
 	// DEBUG
-	KdDebugGUI::Instance().AddLog("CursorPos : %.2f,%.2f\n", (float)m_cursorPos.x, (float)m_cursorPos.y);
+	KdDebugGUI::Instance().Watch(LogSheet::General, "CursorPos", "%.2f,%.2f", (float)m_cursorPos.x, (float)m_cursorPos.y);
 }
 
 void CursorManager::DrawCursor()

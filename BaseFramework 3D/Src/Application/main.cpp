@@ -79,6 +79,11 @@ void Application::Update()
 	SceneManager::Instance().Update();
 }
 
+void Application::JoltUpdate()
+{
+	SceneManager::Instance().JoltUpdate();
+}
+
 // ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////
 // アプリケーション更新の後処理
 // ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// ///// /////
@@ -322,6 +327,8 @@ void Application::Execute()
 			PreUpdate();
 
 			Update();
+
+			JoltUpdate();
 
 			PostUpdate();
 		}

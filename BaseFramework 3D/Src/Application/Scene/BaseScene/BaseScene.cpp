@@ -1,4 +1,5 @@
 ﻿#include "BaseScene.h"
+#include "../SceneManager.h"
 
 void BaseScene::PreUpdate()
 {
@@ -37,6 +38,27 @@ void BaseScene::Update()
 	{
 		obj->Update();
 	}
+}
+
+void BaseScene::JoltUpdate()
+{
+	// KdGameObjectを継承した全てのオブジェクトの更新 (ポリモーフィズム)
+	for (auto& obj : m_objList)
+	{
+		obj->JoltUpdate(PhysicsConsts::PhysicsStepRate);
+	}
+}
+
+void BaseScene::PostJoltUpdate()
+{
+	// KdGameObjectを継承した全てのオブジェクトの更新 (ポリモーフィズム)
+	for (auto& obj : m_objList)
+	{
+		obj->PostJoltUpdate();
+	}
+
+	// シーン毎のイベント処理
+	PostJoltEvent();
 }
 
 void BaseScene::PostUpdate()

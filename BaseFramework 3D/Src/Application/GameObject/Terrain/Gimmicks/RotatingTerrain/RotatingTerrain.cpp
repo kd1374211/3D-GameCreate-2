@@ -69,19 +69,16 @@ RotatingTerrain::RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vec
 	RegistToCamera(true);
 }
 
-void RotatingTerrain::Update()
+void RotatingTerrain::JoltUpdate(float fixedDeltaTime)
 {
 	// 円モードならスキップ
 	if (!m_isBounceMode)return;
-
-	// gdt取得
-	float gameDt = SCENEMGR.GetDeltaGameTime();
 
 	// 進行前のプログレスを保持
 	float prevProg = m_bounceProg;
 
 	// プログレス進行
-	m_bounceProg += gameDt * m_progSpeed * m_progSpeedMulti;
+	m_bounceProg += fixedDeltaTime * m_progSpeed * m_progSpeedMulti;
 
 	// 1.0を超えている・0.0を下回っている分プログレスを折り返す
 	while (m_bounceProg > 1.0f || m_bounceProg < 0.0f)
@@ -97,9 +94,7 @@ void RotatingTerrain::Update()
 	}
 
 	// 現在の回転との差を確認して回転速度を設定
-	m_cPhysics->SetAngularVelocity(JPH::Vec3(0, DirectX::XMConvertToRadians((m_bounceDeg * (m_bounceProg - prevProg)) / gameDt), 0));
-
-	KdDebugGUI::Instance().AddLog("Bounce Prog : %.2f\n", m_bounceProg);
+	m_cPhysics->SetAngularVelocity(JPH::Vec3(0, DirectX::XMConvertToRadians((m_bounceDeg * (m_bounceProg - prevProg)) / fixedDeltaTime), 0));
 }
 
 void RotatingTerrain::PostUpdate()

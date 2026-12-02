@@ -1,7 +1,8 @@
 ﻿#include "GameScene.h"
-#include"../SceneManager.h"
+#include "../SceneManager.h"
 #include "../../main.h"
 
+#include "../../Const/DeviceAndKey.h"
 #include "../../StageManager/StageManager.h"
 #include "../../GameObject/Camera/TPSCamera/TPSCamera.h"
 #include "../../GameObject/Camera/LookingDownCamera/LookingDownCamera.h"
@@ -16,7 +17,7 @@
 #include "../../Cursor/CursorManager.h"
 #include "../../GameObject/Effect/EffectManager.h"
 #include "../../Sound/SoundManager.h"
-#include "../../Component/ThrowEndChecker/ThrowEndChecker.h"
+#include "../../Component/ThrowFlowHandler/ThrowFlowHandler.h"
 #include "../../GameObject/Camera/FreeCamera/FreeCamera.h"
 
 void GameScene::Event()
@@ -42,6 +43,21 @@ void GameScene::Event()
 	}
 }
 
+void GameScene::PostJoltEvent()
+{
+	// ★エディットモード中は処理しない
+	if (STAGEMGR.IsEditMode()) return;
+
+	// ★Playing中かつ余韻カウントダウンに入る前だけ、物理ステップ単位で投球フローを進行
+	if (m_currentSceneState == SceneState::Playing && !m_isRollEndWaiting)
+	{
+		if (m_cThrowFlowHandler)
+		{
+			m_cThrowFlowHandler->FixedUpdate();
+		}
+	}
+}
+
 void GameScene::SetUpLane()
 {
 	// ステージ生成
@@ -52,12 +68,9 @@ void GameScene::SetUpLane()
 	{
 		spGameCam->SetPivotToCurrentTarget();
 	}
-}
 
-void GameScene::ReadyThrow()
-{
-	// ボールの投球可能フラグを有効化
-	m_cCharaHandler->StartThrow();
+	// Accumulateリセット
+	SCENEMGR.ResetAccumulator();
 }
 
 void GameScene::Reset()
@@ -70,6 +83,12 @@ void GameScene::Reset()
 	m_isFrameChangeReady = false;
 
 	m_countdownTimer = 0.0f;
+
+	// ★投球フローハンドラーを Idle 状態にリセット
+	if (m_cThrowFlowHandler)
+	{
+		m_cThrowFlowHandler->Reset();
+	}
 }
 
 void GameScene::UpdateWaiting()
@@ -92,8 +111,11 @@ void GameScene::UpdatePlaying()
 	// 投球開始テキストの消滅確認
 	if (m_isThrowStartTextEnd)
 	{
-		// 準備
-		ReadyThrow();
+		// ★ReadyThrow() の代わりに投球フローを開始（Ready 状態にして入力有効化）
+		if (m_cThrowFlowHandler)
+		{
+			m_cThrowFlowHandler->BeginThrow();
+		}
 
 		// 次呼ばれないように
 		m_isThrowStartTextEnd = false;
@@ -130,6 +152,9 @@ void GameScene::UpdatePlaying()
 			{
 				m_cScoreHandler->SetCurrentFrame(i - 1);
 			}
+
+			// ★デバッグでフレームを強制切り替えした際もフローをリセットしておく
+			Reset();
 
 			// セットアップしなおし
 			// フェードイン召喚
@@ -181,44 +206,31 @@ void GameScene::UpdatePlaying()
 			return;
 		}
 	}
-	else
+	else if (m_cThrowFlowHandler)
 	{
-		// 投球後かの確認
-		if (m_cCharaHandler->IsBallThrown())
+		// ★右クリックで強制終了（ThrowFlowHandler が Rolling 中のときのみ有効）
+		if (KdInputManager::Instance().IsPress(GetKeyRegistName(VK_RBUTTON)))
 		{
-			// 全ピンが倒れたかの確認
-			if (m_cPinHandler->CheckIsAllPinsFallen())
-			{
-				// 投球終了待ちフラグ
-				m_isRollEndWaiting = true;
-
-				// カウントダウン設定
-				m_countdownTimer = GameSceneConsts::CountDownOnRollEnd_Strike;
-			}
-			// 全ピンが倒れていない場合はチェッカーで終了チェック
-			else
-			{
-				if (m_cThrowEndChecker->CheckThrowEnd())
-				{
-					// 投球終了待ちフラグ
-					m_isRollEndWaiting = true;
-
-					// カウントダウン設定
-					m_countdownTimer = GameSceneConsts::CountDownOnRollEnd;
-				}
-			}
+			m_cThrowFlowHandler->ForceFinish();
 		}
-		else
+
+		// ★PostJoltEvent() 側で投球終了が確定していたら、余韻カウントダウンへ移行
+		if (m_cThrowFlowHandler->IsFinished())
 		{
-			// 投球スタートチェック
-			m_cCharaHandler->CheckBallThrow();
+			// 投球終了待ちフラグ
+			m_isRollEndWaiting = true;
+
+			// カウントダウン設定（ストライク・スペア終了か通常終了かで時間を分岐）
+			m_countdownTimer = m_cThrowFlowHandler->IsStrikeFinish()
+				? GameSceneConsts::CountDownOnRollEnd_Strike
+				: GameSceneConsts::CountDownOnRollEnd;
 		}
 	}
 }
 
 void GameScene::UpdateCheckAndClean()
 {
-	// リセット
+	// リセット（内部で m_cThrowFlowHandler->Reset() も呼ばれる）
 	Reset();
 
 	// UIのリザルトが消滅するまで待機
@@ -426,12 +438,13 @@ void GameScene::Init()
 	m_cCharaHandler = std::make_shared<CharaHandler>();
 	m_cCharaHandler->Init();
 
-	// 投球終了チェッカー生成
-	m_cThrowEndChecker = std::make_shared<ThrowEndChecker>();
+	// ★投球フローハンドラー生成（ThrowEndChecker から差し替え）
+	m_cThrowFlowHandler = std::make_shared<ThrowFlowHandler>();
+	m_cThrowFlowHandler->Init();
 
-	// チェッカーにハンドラーを設定
-	m_cThrowEndChecker->RegistCharaHandler(m_cCharaHandler);
-	m_cThrowEndChecker->RegistPinHandler(m_cPinHandler);
+	// ★ハンドラーを設定
+	m_cThrowFlowHandler->RegistCharaHandler(m_cCharaHandler);
+	m_cThrowFlowHandler->RegistPinHandler(m_cPinHandler);
 
 	// ステージマネージャーにハンドラー設定
 	STAGEMGR.RegistPinHandler(m_cPinHandler);
@@ -453,7 +466,7 @@ void GameScene::Init()
 	AddObject(freeCamera);
 
 	//マネージャーに追加
-	CAMERAMGR.SetCamera(CameraType::Game_Normal,camera);
+	CAMERAMGR.SetCamera(CameraType::Game_Normal, camera);
 	CAMERAMGR.SetCamera(CameraType::Game_LookingDown, ldCamera);
 	CAMERAMGR.SetCamera(CameraType::Game_FreeCam, freeCamera);
 
@@ -479,7 +492,7 @@ void GameScene::Init()
 
 	// レーン生成
 	SetUpLane();
-	
+
 	//UI
 	std::shared_ptr<GameUIObjects> UIObj = std::make_shared<GameUIObjects>();
 	m_wpUI = UIObj;

@@ -119,7 +119,7 @@ void PinHandler::CheckAndResetRemainingPins(const std::vector<LanePinData>& pins
 bool PinHandler::CheckIsAllPinsFallen() const
 {
 	// デバッグ
-	KdDebugGUI::Instance().AddLog("PinCount : %d\n", m_activePins.size());
+	KdDebugGUI::Instance().Watch(LogSheet::General, "PinCount", "%d", m_activePins.size());
 
 	// 現在のピンをめぐる
 	for (const auto& pin : m_activePins)

@@ -666,6 +666,11 @@ void PhysicsComponent::DeactivateBody()
 	bodyInterface.DeactivateBody(m_bodyID);
 }
 
+bool PhysicsComponent::IsActive() const
+{
+	return PHYSICSMGR.GetBodyInterface().IsActive(m_bodyID);
+}
+
 void PhysicsComponent::RemoveBody()const
 {
 	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
@@ -734,7 +739,7 @@ float PhysicsComponent::GetMass() const
 	return 1.0f; // デフォルト値
 }
 
-const JPH::Vec3& PhysicsComponent::GetPos() const
+const JPH::Vec3& PhysicsComponent::GetPosition() const
 {
 	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 

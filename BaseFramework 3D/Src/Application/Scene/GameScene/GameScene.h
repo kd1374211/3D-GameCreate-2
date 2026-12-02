@@ -7,7 +7,7 @@ class GameUIObjects;
 class PinHandler;
 class ScoreHandler;
 class CharaHandler;
-class ThrowEndChecker;
+class ThrowFlowHandler;
 
 //シーン状況
 enum class SceneState
@@ -45,12 +45,10 @@ public :
 private:
 
 	void Event() override;
+	void PostJoltEvent() override;
 
 	// レーンの準備
 	void SetUpLane();
-
-	// 投球準備
-	void ReadyThrow();
 
 	// フラグのリセット
 	void Reset();
@@ -98,6 +96,6 @@ private:
 	// プレイヤー制御用
 	std::shared_ptr<CharaHandler> m_cCharaHandler = nullptr;
 
-	// 投球終了確認用
-	std::shared_ptr<ThrowEndChecker> m_cThrowEndChecker = nullptr;
+	// 投球フロー管理用
+	std::shared_ptr<ThrowFlowHandler> m_cThrowFlowHandler;
 };

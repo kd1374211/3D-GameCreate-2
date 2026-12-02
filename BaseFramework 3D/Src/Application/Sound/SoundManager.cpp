@@ -44,7 +44,7 @@ void SoundManager::Update()
 	else isMuteKey = false;
 
 	// DEBUG
-	KdDebugGUI::Instance().AddLog("IsMute : %d\n", m_isMute);
+	KdDebugGUI::Instance().Watch(LogSheet::General, "IsMute", "%d", m_isMute);
 }
 
 std::weak_ptr<KdSoundInstance> SoundManager::PlayAndGetInst(SoundType type, float volumeMulti)

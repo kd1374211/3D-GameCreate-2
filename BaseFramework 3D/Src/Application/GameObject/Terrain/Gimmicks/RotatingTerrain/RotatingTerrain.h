@@ -9,7 +9,7 @@ public:
 	RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, RotatingParams param);
 	~RotatingTerrain()override {}
 
-	void Update()override;
+	void JoltUpdate(float fixedDeltaTime)override;
 	void PostUpdate()override;
 	void DrawUnLit()override;
 

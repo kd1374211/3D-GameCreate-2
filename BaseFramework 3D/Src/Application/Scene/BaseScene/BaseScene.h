@@ -12,6 +12,8 @@ public :
 
 	void PreUpdate();
 	void Update();
+	void JoltUpdate();
+	void PostJoltUpdate();
 	void PostUpdate();
 
 	void PreDraw();
@@ -37,6 +39,7 @@ protected :
 
 	// 継承先シーンで必要ならオーバーライドする
 	virtual void Event();
+	virtual void PostJoltEvent() {};
 
 	// 全オブジェクトのアドレスをリストで管理
 	std::list<std::shared_ptr<KdGameObject>> m_objList;

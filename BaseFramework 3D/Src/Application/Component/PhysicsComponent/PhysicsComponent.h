@@ -78,6 +78,7 @@ public:
 	// Jolt世界の処理
 	void ActivateBody();																	// 活性化
 	void DeactivateBody();																	// 非活性化
+	bool IsActive()const;																	// 活性化しているか
 	// 当たり判定ごと操作したい時
 	void RemoveBody()const;																	// 世界から削除
 	void AddBody()const;																	// 世界に再追加
@@ -86,7 +87,7 @@ public:
 
 	//ゲッター達
 	float GetMass()const;																	// 重量
-	const JPH::Vec3& GetPos()const;																// 座標
+	const JPH::Vec3& GetPosition()const;																// 座標
 	const JPH::Quat& GetRotation()const;															// 回転
 	const JPH::Vec3& GetLinearVelocity()const;														// 線形速度
 	const JPH::Vec3& GetAngularVelocity()const;													// 角速度

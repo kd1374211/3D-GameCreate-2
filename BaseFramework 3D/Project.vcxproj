@@ -647,6 +647,8 @@
     <ClInclude Include="Src\Application\Component\PinHandler\PinHandler.h" />
     <ClInclude Include="Src\Application\Component\ScoreHandler\ScoreHandler.h" />
     <ClInclude Include="Src\Application\Component\ThrowEndChecker\ThrowEndChecker.h" />
+    <ClInclude Include="Src\Application\Component\ThrowEndEvaluator\ThrowEndEvaluator.h" />
+    <ClInclude Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.h" />
     <ClInclude Include="Src\Application\Const\BowlingSystemConst.h" />
     <ClInclude Include="Src\Application\Const\DeviceAndKey.h" />
     <ClInclude Include="Src\Application\Const\Function.h" />
@@ -919,6 +921,8 @@
     <ClCompile Include="Src\Application\Component\PinHandler\PinHandler.cpp" />
     <ClCompile Include="Src\Application\Component\ScoreHandler\ScoreHandler.cpp" />
     <ClCompile Include="Src\Application\Component\ThrowEndChecker\ThrowEndChecker.cpp" />
+    <ClCompile Include="Src\Application\Component\ThrowEndEvaluator\ThrowEndEvaluator.cpp" />
+    <ClCompile Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.cpp" />
     <ClCompile Include="Src\Application\Cursor\CursorManager.cpp" />
     <ClCompile Include="Src\Application\FadeManager\FadeManager.cpp" />
     <ClCompile Include="Src\Application\GameObject\BowlingBall\BowlingBall.cpp" />

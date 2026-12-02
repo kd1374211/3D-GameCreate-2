@@ -41,7 +41,7 @@ void ConfettiSpawner::Update()
 	}
 
 	// DEBUG
-	KdDebugGUI::Instance().AddLog("ConfettiCnt : %d\n", m_confettiObjects.size());
+	KdDebugGUI::Instance().Watch(LogSheet::General, "ConfettiCnt", "%d", m_confettiObjects.size());
 }
 
 void ConfettiSpawner::PreDraw()

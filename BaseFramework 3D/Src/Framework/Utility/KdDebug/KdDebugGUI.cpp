@@ -23,7 +23,7 @@ KdDebugGUI::~KdDebugGUI()
 void KdDebugGUI::GuiInit(int w, int h)
 {
 	// 初期化済みなら動作させない
-	if (m_uqLog) return;
+	if (m_uqLogs[0]) return;
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -42,13 +42,18 @@ void KdDebugGUI::GuiInit(int w, int h)
 	io.Fonts->AddFontDefault();
 	// 日本語対応
 	io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\msgothic.ttc", 13.0f, &config, glyphRangesJapanese);
-	m_uqLog = std::make_unique<ImGuiAppLog>();
+
+	// 全シート分のログバッファを生成
+	for (auto& log : m_uqLogs)
+	{
+		log = std::make_unique<ImGuiAppLog>();
+	}
 }
 
 void KdDebugGUI::GuiProcess()
 {
 	// 初期化されてないなら動作させない
-	if (!m_uqLog) return;
+	if (!m_uqLogs[0]) return;
 
 	//===========================================================
 	// ImGui開始
@@ -61,25 +66,10 @@ void KdDebugGUI::GuiProcess()
 	// 以下にImGui描画処理を記述
 	//===========================================================
 
-	static bool isScoreGUI = false;
+	// デバッグキー関連の更新
+	UpdateDebugKeys();
 
-	if (!ImGui::GetIO().WantCaptureKeyboard)
-	{
-		// スコアボード
-		static bool isRKey = true;
-
-		if (GetAsyncKeyState('R') & 0x8000 && GetAsyncKeyState(VK_RSHIFT) & 0x8000)
-		{
-			if (!isRKey)
-			{
-				isScoreGUI = !isScoreGUI;
-				isRKey = true;
-			}
-		}
-		else isRKey = false;
-	}
-
-	if (isScoreGUI)KdDebugGUI::Instance().DrawDebugScoreGUI();
+	if (m_isScoreWindowOpen)KdDebugGUI::Instance().DrawDebugScoreGUI();
 
 	static bool isEditWindow = false;
 	static bool isEditWindowKey = false;
@@ -160,40 +150,6 @@ void KdDebugGUI::GuiProcess()
 //	}
 //	ImGui::End();
 
-	static bool isLog = false;
-	static bool isCursor = false;
-
-	if (!ImGui::GetIO().WantCaptureKeyboard)
-	{
-		// ログウィンドウ
-		static bool isLogKey = true;
-		if (GetAsyncKeyState('W') & 0x8000 && GetAsyncKeyState(VK_RSHIFT) & 0x8000)
-		{
-			if (!isLogKey)
-			{
-				isLog = !isLog;
-			}
-
-			isLogKey = true;
-		}
-		else isLogKey = false;
-		if (isLog)m_uqLog->Draw("Log Window");
-
-		static bool isCursorKey = true;
-		if (GetAsyncKeyState('E') & 0x8000 && GetAsyncKeyState(VK_RSHIFT) & 0x8000)
-		{
-			if (!isCursorKey)
-			{
-				isCursor = !isCursor;
-
-				ShowCursor(isCursor);
-			}
-
-			isCursorKey = true;
-		}
-		else isCursorKey = false;
-	}
-
 	//=====================================================
 	// ログ出力 ・・・ AddLog("～") で追加
 	//=====================================================
@@ -209,29 +165,80 @@ void KdDebugGUI::GuiProcess()
 	//===========================================================
 	// ここより上にImGuiの描画はする事
 	//===========================================================
+
+	// ログウィンドウ描画
+	if (m_isLogWindowOpen)DrawLogWindow();
+
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+	// 毎フレーム変動する監視データをここで全リセット（次フレームに持ち越さない）
+	for (auto& sheetWatches : m_watchEntries)
+	{
+		sheetWatches.clear();
+	}
 }
 
 void KdDebugGUI::AddLog(const char* fmt,...)
 {
-	// 初期化されてないなら動作させない
-	if (!m_uqLog) return;
+	if (!m_uqLogs[0]) return;
 
-	char tmpStr[128] = {};
 	va_list args;
 	va_start(args, fmt);
-	vsprintf_s(tmpStr, fmt, args);
-	m_uqLog->AddLog(tmpStr);
+	AddLogV(LogSheet::General, false, fmt, args);
+	va_end(args);
+}
+
+void KdDebugGUI::AddLog(LogSheet sheet, const char* fmt, ...)
+{
+	if (!m_uqLogs[0]) return;
+
+	va_list args;
+	va_start(args, fmt);
+	// 指定シートに出力しつつ、General にも併記する（不要なら第2引数を false に）
+	AddLogV(sheet, true, fmt, args);
+	va_end(args);
+}
+
+void KdDebugGUI::Watch(const char* label, const char* fmt, ...)
+{
+	if (!m_uqLogs[0]) return;
+
+	va_list args;
+	va_start(args, fmt);
+	WatchV(LogSheet::General, label, fmt, args);
+	va_end(args);
+}
+
+void KdDebugGUI::Watch(LogSheet sheet, const char* label, const char* fmt, ...)
+{
+	if (!m_uqLogs[0]) return;
+
+	va_list args;
+	va_start(args, fmt);
+	WatchV(sheet, label, fmt, args);
 	va_end(args);
 }
 
 void KdDebugGUI::ClearLog()
 {
-	// 初期化されてないなら動作させない
-	if (!m_uqLog) return;
+	if (!m_uqLogs[0]) return;
 
-	m_uqLog->Clear();
+	for (auto& log : m_uqLogs)
+	{
+		if (log) log->Clear();
+	}
+}
+
+void KdDebugGUI::ClearLog(LogSheet sheet)
+{
+	if (!m_uqLogs[0]) return;
+
+	const size_t idx = static_cast<size_t>(sheet);
+	if (idx < m_uqLogs.size() && m_uqLogs[idx])
+	{
+		m_uqLogs[idx]->Clear();
+	}
 }
 
 void KdDebugGUI::ToggleStageEditor(int& currentStageNo, int& currentLaneNo)
@@ -520,11 +527,197 @@ void KdDebugGUI::InitStageEditor()
 void KdDebugGUI::GuiRelease()
 {
 	// 初期化されてないなら動作させない
-	if (!m_uqLog) return;
+	if (!m_uqLogs[0]) return;
 
-	m_uqLog = nullptr;
+	for (auto& log : m_uqLogs)
+	{
+		log.reset();
+	}
+	for (auto& watches : m_watchEntries)
+	{
+		watches.clear();
+	}
 
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
+}
+
+void KdDebugGUI::UpdateDebugKeys()
+{
+	if (ImGui::GetIO().WantTextInput) return;
+
+	const bool rShiftDown = (GetAsyncKeyState(VK_RSHIFT) & 0x8000);
+	const bool wDown = (GetAsyncKeyState('W') & 0x8000);
+	const bool rDown = (GetAsyncKeyState('R') & 0x8000);
+	const bool eDown = (GetAsyncKeyState('E') & 0x8000);
+	const bool cDown = (GetAsyncKeyState('C') & 0x8000);
+
+	// --- RShift + W : ログウィンドウ開閉 ---
+	static bool prevLogCombo = false;
+	const bool logCombo = rShiftDown && wDown;
+	if (logCombo && !prevLogCombo)
+	{
+		m_isLogWindowOpen = !m_isLogWindowOpen;
+	}
+	prevLogCombo = logCombo;
+
+	// --- RShift + R : スコアボード開閉 ---
+	static bool prevScoreCombo = false;
+	const bool scoreCombo = rShiftDown && rDown;
+	if (scoreCombo && !prevScoreCombo)
+	{
+		m_isScoreWindowOpen = !m_isScoreWindowOpen;
+	}
+	prevScoreCombo = scoreCombo;
+
+	// --- RShift + E : カーソル表示切替 ---
+	static bool prevCursorCombo = false;
+	const bool cursorCombo = rShiftDown && eDown;
+	if (cursorCombo && !prevCursorCombo)
+	{
+		m_isDebugCursorShow = !m_isDebugCursorShow;
+		ShowCursor(m_isDebugCursorShow);
+	}
+	prevCursorCombo = cursorCombo;
+
+	// --- RShift + C : 現在のログシートをクリア ---
+	static bool prevClearCombo = false;
+	const bool clearCombo = rShiftDown && cDown;
+	if (clearCombo && !prevClearCombo)
+	{
+		if (m_isLogWindowOpen)
+		{
+			ClearLog(static_cast<LogSheet>(m_activeLogSheet));
+		}
+	}
+	prevClearCombo = clearCombo;
+
+	// --- RShift 単押し（離した瞬間）：ログウィンドウのシートを次へ切り替え ---
+	static bool prevRShift = false;
+	static bool usedAsModifier = false;
+
+	if (rShiftDown)
+	{
+		// RShift押下中に他のショートカットキーが押されたら修飾キー扱いにする
+		if (wDown || rDown || eDown)
+		{
+			usedAsModifier = true;
+		}
+	}
+	else if (prevRShift)
+	{
+		// RShiftを離した瞬間、他のキーと組み合わせていなければページ切り替え
+		if (!usedAsModifier && m_isLogWindowOpen)
+		{
+			m_activeLogSheet = (m_activeLogSheet + 1) % static_cast<size_t>(LogSheet::Count);
+			m_requestTabSelect = true;
+		}
+		usedAsModifier = false;
+	}
+	prevRShift = rShiftDown;
+}
+
+void KdDebugGUI::DrawLogWindow()
+{
+	if (!ImGui::Begin("Log Window"))
+	{
+		ImGui::End();
+		return;
+	}
+
+	static constexpr const char* SheetNames[static_cast<size_t>(LogSheet::Count)] =
+	{
+		"General",
+		"Physics",
+		"Simulation",
+		"System"
+	};
+
+	ImGui::TextDisabled("[RShift] Next  |  [RShift+C] Clear  |  [RShift+W] Close");
+
+	if (ImGui::BeginTabBar("LogSheetTabs", ImGuiTabBarFlags_None))
+	{
+		for (size_t i = 0; i < static_cast<size_t>(LogSheet::Count); ++i)
+		{
+			// RShift でページが切り替わったフレームだけ SetSelected フラグを立てる
+			ImGuiTabItemFlags flags = ImGuiTabItemFlags_None;
+			if (m_requestTabSelect && m_activeLogSheet == i)
+			{
+				flags |= ImGuiTabItemFlags_SetSelected;
+			}
+
+			if (ImGui::BeginTabItem(SheetNames[i], nullptr, flags))
+			{
+				// マウスクリックで直接タブを選んだ場合もインデックスを同期
+				if (!m_requestTabSelect)
+				{
+					m_activeLogSheet = i;
+				}
+
+				ImGui::PushID(static_cast<int>(i));
+
+				// 1. 毎フレーム変動・リセットされるライブ監視値の表示エリア
+				const auto& watches = m_watchEntries[i];
+				if (!watches.empty())
+				{
+					if (ImGui::BeginTable("WatchTable", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit))
+					{
+						for (const auto& entry : watches)
+						{
+							ImGui::TableNextRow();
+							ImGui::TableSetColumnIndex(0);
+							ImGui::TextUnformatted(entry.label.c_str());
+							ImGui::TableSetColumnIndex(1);
+							ImGui::TextUnformatted(entry.value.c_str());
+						}
+						ImGui::EndTable();
+					}
+					ImGui::Separator();
+				}
+
+				// 2. 下に流れていく履歴ログの表示エリア
+				if (m_uqLogs[i])
+				{
+					m_uqLogs[i]->DrawContents();
+				}
+
+				ImGui::PopID();
+				ImGui::EndTabItem();
+			}
+		}
+		ImGui::EndTabBar();
+	}
+
+	m_requestTabSelect = false;
+	ImGui::End();
+}
+
+void KdDebugGUI::AddLogV(LogSheet sheet, bool alsoGeneral, const char* fmt, va_list args)
+{
+	char tmpStr[512] = {};
+	vsnprintf_s(tmpStr, sizeof(tmpStr), _TRUNCATE, fmt, args);
+
+	const size_t idx = static_cast<size_t>(sheet);
+	if (idx < m_uqLogs.size() && m_uqLogs[idx])
+	{
+		m_uqLogs[idx]->AddLog(tmpStr);
+	}
+
+	if (alsoGeneral && sheet != LogSheet::General)
+	{
+		m_uqLogs[static_cast<size_t>(LogSheet::General)]->AddLog(tmpStr);
+	}
+}
+
+void KdDebugGUI::WatchV(LogSheet sheet, const char* label, const char* fmt, va_list args)
+{
+	char tmpStr[256] = {};
+	vsnprintf_s(tmpStr, sizeof(tmpStr), _TRUNCATE, fmt, args);
+
+	const size_t idx = static_cast<size_t>(sheet);
+	if (idx < m_watchEntries.size())
+	{
+		m_watchEntries[idx].push_back({ label, tmpStr });
+	}
 }

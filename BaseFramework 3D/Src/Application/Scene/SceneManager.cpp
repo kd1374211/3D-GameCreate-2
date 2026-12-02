@@ -18,9 +18,6 @@
 
 void SceneManager::PreUpdate()
 {
-	//デバッグ
-	KdDebugGUI::Instance().ClearLog();
-
 	// 最初にマウス位置更新
 	CURSOR.Update();
 
@@ -29,6 +26,21 @@ void SceneManager::PreUpdate()
 
 	// エフェクト消滅確認
 	EFFECTMGR.PreUpdate();
+	
+	// 前のフレームでのステップカウントを破棄
+	m_stepThisFrame = 0;
+
+	// デルタ貯金計算
+	// 貯金追加
+	m_accumulator += GetDeltaGameTime();
+	while (m_accumulator > PhysicsConsts::PhysicsStepRate)
+	{
+		// ステップ数を増加
+		m_stepThisFrame++;
+
+		// 貯金を減らす
+		m_accumulator -= PhysicsConsts::PhysicsStepRate;
+	}
 
 	// シーン切替
 	if (m_currentSceneType != m_nextSceneType)
@@ -51,22 +63,39 @@ void SceneManager::Update()
 	m_currentScene->Update();
 }
 
-void SceneManager::PostUpdate()
+void SceneManager::JoltUpdate()
 {
 	// エディットモード中は物理シミュレーションの更新ステップをスキップ
-	float advanceDt = 0.0f;
-	if (!(STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()))
+	// ボディ解放のため0フレーム進める
+	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop())
 	{
-		advanceDt = GetDeltaGameTime();
+		PHYSICSMGR.Update(0.0f);
 	}
-	PHYSICSMGR.Update(advanceDt);
+	else
+	{
+		for (int adv = 0; adv < GetStepThisFrame(); adv++)
+		{
+			// 各オブジェクトのJoltPhysics関連の更新
+			m_currentScene->JoltUpdate();
 
-	m_currentScene->PostUpdate();
+			// JoltPhysicsを1ステップ進める
+			PHYSICSMGR.Update(PhysicsConsts::PhysicsStepRate);
+
+			// 各オブジェクトのJoltPhysics関連の更新（PostUpdate）
+			m_currentScene->PostJoltUpdate();
+		}
+	}
 
 	//追加8/10
-	KdDebugGUI::Instance().AddLog("Object Count: %d\n", m_currentScene->GetObjList().size());
-	// DEBUG
-	KdDebugGUI::Instance().AddLog("CurrentBodyNum : %d\n", PHYSICSMGR.GetSystem().GetNumBodies());
+	KdDebugGUI::Instance().Watch(LogSheet::General,"Object Count", "%d", m_currentScene->GetObjList().size());
+	KdDebugGUI::Instance().Watch(LogSheet::Physics,"Current Body Num", "%d", PHYSICSMGR.GetSystem().GetNumBodies());
+	KdDebugGUI::Instance().Watch(LogSheet::Physics,"Advanced Steps", "%d", GetStepThisFrame());
+	KdDebugGUI::Instance().Watch(LogSheet::Physics,"Accumulate Time", "%.2f", GetAccumulateTime());
+}
+
+void SceneManager::PostUpdate()
+{
+	m_currentScene->PostUpdate();
 }
 
 void SceneManager::PreDraw()

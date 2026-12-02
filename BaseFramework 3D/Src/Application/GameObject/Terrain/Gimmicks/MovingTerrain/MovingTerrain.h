@@ -9,7 +9,7 @@ public:
 	MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, MovingParams param);
 	~MovingTerrain()override {}
 
-	void Update()override;
+	void JoltUpdate(float fixedDeltaTime)override;
 	void PostUpdate()override;
 	void DrawUnLit()override;
 
@@ -27,6 +27,9 @@ private:
 	// 現在点と次の点の位置を更新
 	void UpdatePoints();
 
+	// 全体の距離を計算
+	void CalcTotalCycleTime();
+
 	// パラメータ
 	MovingParams m_param;
 
@@ -40,6 +43,8 @@ private:
 	int m_currentPointIndex = 0;
 	// チェックポイントをまとめる
 	std::vector<Math::Vector3> m_combinedWayPoints;
+	// このオブジェクト全体で使う時間
+	float m_totalCycleTime = 0.0f;
 
 	// プログレッション
 	float m_progress = 0.0f;

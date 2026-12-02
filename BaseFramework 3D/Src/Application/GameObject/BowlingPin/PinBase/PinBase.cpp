@@ -4,7 +4,7 @@
 #include "../../Effect/EffectManager.h"
 #include "../../../Sound/SoundManager.h"
 
-void PinBase::Update()
+void PinBase::JoltUpdate(float fixedDeltaTime)
 {
 	// 非活性状態ならリターン
 	if (!m_isActive) return;
@@ -25,15 +25,38 @@ void PinBase::Update()
 		// 次呼ばれないように
 		m_isHitPending = false;
 	}
+}
 
-	// 倒れチェック
-	m_isFallen = CheckIsFallen();
+void PinBase::PostJoltUpdate()
+{
+	// 非活性状態ならリターン
+	if (!m_isActive) return;
+	// エディットモード中もリターン
+	if (STAGEMGR.IsEditMode())return;
+	// 物理コンポーネントおよび BodyID の生存確認
+	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid()) return;
+
+	// 1. 1ステップ前の確定座標を保持（ステップ単位の移動量計算用）
+	m_prevPos = m_pos;
+
+	// 2. Step直後の最新の「確定」座標・回転をメンバに反映
+	m_cPhysics->Sync(m_pos, m_rot);
+
+	// 3. 倒れチェック（角度判定 + 落下・移動距離判定をStep直後の確定値で一括実行）
+	if (!m_isFallen)
+	{
+		m_isFallen = CheckIsFallen();
+	}
+
+	// 4. 移動中かの判定（固定ステップ時間基準で判定）
+	m_isMoving = CheckIsMoving();
 }
 
 void PinBase::PostUpdate()
 {
 	// DEBUG 
-	KdDebugGUI::Instance().AddLog("Pin ID : %d, IsFallen : %d, IsMoving : %d\n", m_pinIndex, m_isFallen, m_isMoving);
+	KdDebugGUI::Instance().Watch(LogSheet::General, "PinID,IsFallen,IsMoving", "%d,%d,%d", m_pinIndex, m_isFallen, m_isMoving);
+	KdDebugGUI::Instance().Watch(LogSheet::Physics, "PinID,IsPhysicsActive", "%d,%d", m_pinIndex, PHYSICSMGR.GetBodyInterface().IsActive(m_cPhysics->GetBodyID()));
 
 	// 非活性状態ならリターン
 	if (!m_isActive) return;
@@ -41,22 +64,55 @@ void PinBase::PostUpdate()
 	// 物理コンポーネントおよび BodyID の生存確認
 	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid()) return;
 
-	// 今の座標を記録
-	m_prevPos = m_pos;
+	// 描画用の基準座標・回転（m_pos / m_rot は PostJoltUpdate() の確定値のまま保持）
+	Math::Vector3 drawPos = m_pos;
+	Math::Quaternion drawRot = m_rot;
 
-	//同期
-	m_cPhysics->Sync(m_pos, m_rot);
+	// Accumulate（端数時間）を使った未来の予想位置・回転の算出
+	// ※エディットモード中や、Jolt上でボディがスリープ（静止）している場合は予測しない
+	if (!STAGEMGR.IsEditMode() && PHYSICSMGR.GetBodyInterface().IsActive(m_cPhysics->GetBodyID()))
+	{
+		float remainTime = SCENEMGR.GetAccumulateTime();
 
-	// ここで位置関連の倒れチェック
-	m_isFallen = CheckIsFallen_PostUpdate();
+		if (remainTime > 0.0f)
+		{
+			// --- 位置の予測 ---
+			JPH::Vec3 joltVel = m_cPhysics->GetLinearVelocity();
+			Math::Vector3 vel(joltVel.GetX(), joltVel.GetY(), joltVel.GetZ());
 
-	// 移動中かの判定
-	m_isMoving = CheckIsMoving();
+			if (vel.LengthSquared() > 1e-6f)
+			{
+				drawPos += vel * remainTime;
+			}
 
-	// Matrix更新
-	Math::Matrix trans = Math::Matrix::CreateTranslation(m_pos);
-	Math::Matrix rotMat = Math::Matrix::CreateFromQuaternion(m_rot);
-	m_mWorld = rotMat * trans; // ワールド行列を更新
+			// 吹っ飛んで空中に浮いている場合などのために重力を加算
+			if (std::abs(vel.y) > 0.01f)
+			{
+				JPH::Vec3 gravity = PHYSICSMGR.GetSystem().GetGravity();
+				Math::Vector3 gravVec(gravity.GetX(), gravity.GetY(), gravity.GetZ());
+				drawPos += 0.5f * gravVec * (remainTime * remainTime);
+			}
+
+			// --- 回転の予測（ピンが倒れる・弾け飛ぶ回転を滑らかにする） ---
+			JPH::Vec3 joltAngVel = m_cPhysics->GetAngularVelocity();
+			Math::Vector3 angVel(joltAngVel.GetX(), joltAngVel.GetY(), joltAngVel.GetZ());
+			float angSpeed = angVel.Length();
+
+			if (angSpeed > 1e-5f)
+			{
+				Math::Vector3 axis = angVel / angSpeed;
+				float angle = angSpeed * remainTime;
+				Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(axis, angle);
+				drawRot = m_rot * deltaRot;
+				drawRot.Normalize();
+			}
+		}
+	}
+
+	// Matrix更新（描画用の drawPos / drawRot のみを使用）
+	Math::Matrix trans = Math::Matrix::CreateTranslation(drawPos);
+	Math::Matrix rotMat = Math::Matrix::CreateFromQuaternion(drawRot);
+	m_mWorld = rotMat * trans;
 }
 
 void PinBase::DrawLit()
@@ -93,14 +149,14 @@ void PinBase::GenerateDepthMapFromLight()
 
 void PinBase::ActivateBody()
 {
+	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid()||m_cPhysics->IsActive()) return;
 	m_cPhysics->ActivateBody();
-	m_isBodyActive = true;
 }
 
 void PinBase::DeactivateBody()
 {
+	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid() || !m_cPhysics->IsActive()) return;
 	m_cPhysics->DeactivateBody();
-	m_isBodyActive = false;
 }
 
 void PinBase::Reset()
@@ -123,26 +179,25 @@ void PinBase::Reset()
 
 void PinBase::Spawn(Math::Vector3 pos, Math::Quaternion rot, int index)
 {
-	// もし活性化状態ならリターン
-	if (m_isActive)return;
+	// 既に活性化状態ならリターン
+	if (m_isActive) return;
 
-	// 1.位置と回転の設定
-	SetPos(pos);
-	SetRot(rot);
-	// 召喚時の座標を保持
-	m_spawnPos = pos;
-
-	// 2.リセット
+	// 1. 状態・速度のリセット
 	Reset();
 
-	// 3.使用状態を活性化にする
+	// 2. 位置と回転の設定
+	SetPos(pos);
+	SetRot(rot);
+	m_spawnPos = pos;
+	m_prevPos = pos;
+
+	// 3. 物理ボディを非活性化
+	DeactivateBody();
+
+	// 4. 使用状態・判定・管理番号の設定
 	m_isActive = true;
 	m_isDraw = true;
-
-	// 4.倒れ確認判定をオンにする
 	m_isCheckFallen = true;
-
-	// 5.ピンに管理番号を付与
 	m_pinIndex = index;
 }
 
@@ -187,7 +242,7 @@ void PinBase::SetRot(const Math::Quaternion rot)
 	m_cPhysics->SetRotation(JPH::Quat(rot.x, rot.y, rot.z, rot.w));
 }
 
-void PinBase::OnHitByPlayer(JPH::Vec3 vel)
+void PinBase::OnHit(JPH::Vec3 vel)
 {
 	// もう当たっているならリターン
 	if (m_isHit)return;
@@ -197,46 +252,24 @@ void PinBase::OnHitByPlayer(JPH::Vec3 vel)
 	m_isHit = true;
 	m_pendingVelocity = vel * PinBaseConsts::OnHitVelocityMulti;
 
-	// 召喚位置を取得
+	// エフェクト召喚位置の算出
 	Math::Vector3 effectSpawnPos = m_pos;
-	const auto& node = m_model->FindNode("EffectSpawnPos");
-
-	if (node)
+	if (m_model)
 	{
-		// 取得した位置を追加
-		effectSpawnPos += node->m_worldTransform.Translation();
+		if (const auto& node = m_model->FindNode("EffectSpawnPos"))
+		{
+			effectSpawnPos += node->m_worldTransform.Translation();
+		}
 	}
 
-	// インパクト召喚
-	int randIdx = KdRandom::GetInt(1, PinBaseConsts::PinHitEffectScaleRandNum) - 1;
-	EFFECTMGR.SpawnEffect(effectSpawnPos, Math::Vector3(KdRandom::GetFloat(-0.6f, 0.6f), KdRandom::GetFloat(-0.6f, 0.6f), KdRandom::GetFloat(-0.6f, 0.6f)), PinBaseConsts::PinHitEffectScaleMulti[randIdx], EffectType::HitImpact);
-	// 音召喚
-	SOUNDMGR.Play(SoundType::SE_HitPin);
-}
+	const int randIdx = KdRandom::GetInt(1, PinBaseConsts::PinHitEffectScaleRandNum) - 1;
+	const Math::Vector3 randRot(
+		KdRandom::GetFloat(-0.6f, 0.6f),
+		KdRandom::GetFloat(-0.6f, 0.6f),
+		KdRandom::GetFloat(-0.6f, 0.6f)
+	);
 
-void PinBase::OnHitByPin(JPH::Vec3 vel)
-{
-	// もう当たっているならリターン
-	if (m_isHit)return;
-	// 吹っ飛び待機
-	m_isHitPending = true;
-	m_isHit = true;
-	m_pendingVelocity = vel * PinBaseConsts::OnHitVelocityMulti;
-
-	// 召喚位置を取得
-	Math::Vector3 effectSpawnPos = m_pos;
-	const auto& node = m_model->FindNode("EffectSpawnPos");
-
-	if (node)
-	{
-		// 取得した位置を追加
-		effectSpawnPos += node->m_worldTransform.Translation();
-	}
-
-	// インパクト召喚
-	int randIdx = KdRandom::GetInt(1, PinBaseConsts::PinHitEffectScaleRandNum) - 1;
-	EFFECTMGR.SpawnEffect(effectSpawnPos, Math::Vector3(KdRandom::GetFloat(-0.6f, 0.6f), KdRandom::GetFloat(-0.6f, 0.6f), KdRandom::GetFloat(-0.6f, 0.6f)), PinBaseConsts::PinHitEffectScaleMulti[randIdx], EffectType::HitImpact);
-	// 音召喚
+	EFFECTMGR.SpawnEffect(effectSpawnPos, randRot, PinBaseConsts::PinHitEffectScaleMulti[randIdx], EffectType::HitImpact);
 	SOUNDMGR.Play(SoundType::SE_HitPin);
 }
 
@@ -247,7 +280,7 @@ void PinBase::Init()
 	DeactivateBody();
 }
 
-bool PinBase::CheckIsFallen()
+bool PinBase::CheckIsFallen()const
 {
 	// 既に倒れていると判定済みなら更新しない
 	if (m_isFallen) return true;
@@ -277,21 +310,6 @@ bool PinBase::CheckIsFallen()
 		return true;
 	}
 
-	// 4. 上の条件を満たさなければ倒れていない
-	return false;
-}
-
-bool PinBase::CheckIsFallen_PostUpdate()
-{
-	// 既に倒れていると判定済みなら更新しない
-	if (m_isFallen) return true;
-
-	// 非アクティブ（画面上に存在しない等）なら判定しない
-	if (!m_isActive) return false;
-
-	// 倒れ確認を行わない場合もスキップ(現在の値を返す)
-	if (!m_isCheckFallen) return m_isFallen;
-
 	// 落下チェック
 	if (m_pos.y < STAGEMGR.GetStageInfo()->m_fallOutLine)
 	{
@@ -304,11 +322,11 @@ bool PinBase::CheckIsFallen_PostUpdate()
 		return true;
 	}
 
-	// 上の条件を満たさなければ倒れていない
+	// 4. 上の条件を満たさなければ倒れていない
 	return false;
 }
 
-bool PinBase::CheckIsMoving()
+bool PinBase::CheckIsMoving()const
 {
 	// 非アクティブ（画面上に存在しない等）なら判定しない
 	if (!m_isActive) return false;
@@ -319,21 +337,14 @@ bool PinBase::CheckIsMoving()
 		return false;
 	}
 
-	// gdt取得
-	float gdt = SCENEMGR.GetDeltaGameTime();
-
-	// 前のフレームの位置との差分を計算
+	// 1物理ステップ前の確定位置との差分を固定ステップ時間で割る（FPS非依存）
 	Math::Vector3 deltaPos = m_pos - m_prevPos;
+	float distancePerSecond = deltaPos.Length() / PhysicsConsts::PhysicsStepRate;
 
-	// 1秒換算の移動距離を計算
-	float distancePerSecond = deltaPos.Length() / gdt;
-
-	// 移動距離が一定以上なら移動中と判定
 	if (distancePerSecond > PinBaseConsts::MovingDistanceBorder)
 	{
 		return true;
 	}
 
-	// 上の条件を満たさなければ移動していない
 	return false;
 }
