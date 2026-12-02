@@ -6,10 +6,10 @@ class CharaHandler
 {
 public:
 
-	CharaHandler() {}
-	~CharaHandler() {}
+	CharaHandler() = default;
+	~CharaHandler() = default;
 
-	// 初期化
+	// 初期化（ボールを生成してシーンに追加）
 	void Init();
 
 	// 次の投球を開始（リセット＆位置・方向設定）
@@ -25,7 +25,7 @@ public:
 
 	// プレイヤー取得
 	std::shared_ptr<BowlingBall> GetPlayerBall() { return m_playerBall; }
-	// BodyID取得
+	// BodyID取得（ボール未生成の場合は無効な ID を返す）
 	const JPH::BodyID& GetBodyID()const;
 
 	// ボール投球後か
@@ -40,13 +40,6 @@ private:
 	{
 		static constexpr float BowlingBallRadius = 0.1f;
 	};
-
-	// プレイヤー召喚
-	void InitPlayerBall();
-	// リセット
-	void ResetPlayerBall();
-	// リスポーン
-	void RespawnPlayerBall(const Math::Vector3& pos, const Math::Vector3& rot);
 
 	// ボール保持
 	std::shared_ptr<BowlingBall> m_playerBall;

@@ -1,19 +1,22 @@
 ﻿#include "CharaHandler.h"
 #include "../../Scene/SceneManager.h"
 #include "../../GameObject/BowlingBall/BowlingBall.h"
-#include "../../GameObject/Camera/CameraBase.h"
-#include "../../GameObject/Camera/CameraManager.h"
 
 void CharaHandler::Init()
 {
-	// プレイヤーの用意
-	InitPlayerBall();
+	// ボール召喚
+	m_playerBall = std::make_shared<BowlingBall>();
+	m_playerBall->Init(CharaHandlerConsts::BowlingBallRadius);
+	SCENEMGR.AddObject(m_playerBall);
 }
 
 void CharaHandler::SetNextThrow(const Math::Vector3& pos, const Math::Vector3& rot)
 {
-	// ボールリスポーン
-	RespawnPlayerBall(pos, rot);
+	// ボールリスポーン（内部でリセットも行われる）
+	if (m_playerBall)
+	{
+		m_playerBall->Respawn(pos, rot);
+	}
 
 	// 投球後フラグをリセット
 	m_isBallThrown = false;
@@ -21,53 +24,39 @@ void CharaHandler::SetNextThrow(const Math::Vector3& pos, const Math::Vector3& r
 
 void CharaHandler::CheckBallThrow()
 {
-	// 投球後フラグがオンならリターン
-	if (m_isBallThrown)return;
+	// 投球後フラグがオンなら何もしない
+	if (m_isBallThrown || !m_playerBall) return;
 
-	// ボールが投げられたかを確認
-	if (m_playerBall->IsThrown())
-	{
-		// 投球後フラグをオンにする
-		m_isBallThrown = true;
-	}
-}
-
-void CharaHandler::ResetPlayerBall()
-{
-	m_playerBall->Reset();
-}
-
-void CharaHandler::RespawnPlayerBall(const Math::Vector3& pos, const Math::Vector3& rot)
-{
-	m_playerBall->Respawn(pos, rot);
-}
-
-bool CharaHandler::IsBallRolling() const
-{
-	return m_playerBall->IsRolling();
+	// ボールが投げられたら、投球後フラグをオンにする
+	m_isBallThrown = m_playerBall->IsThrown();
 }
 
 void CharaHandler::StartThrow()
 {
 	// プレイヤーを投球可能に
-	m_playerBall->SetIsInputEnabled(true);
+	if (m_playerBall)
+	{
+		m_playerBall->SetIsInputEnabled(true);
+	}
 }
 
 void CharaHandler::EndThrow()
 {
 	// 終了時処理(音を止める)
-	m_playerBall->EndThrow();
+	if (m_playerBall)
+	{
+		m_playerBall->EndThrow();
+	}
 }
 
 const JPH::BodyID& CharaHandler::GetBodyID() const
 {
-	return m_playerBall->GetBodyID();
+	// ボール未生成の場合は無効な BodyID（デフォルト構築）を返す
+	static const JPH::BodyID invalidBodyID;
+	return m_playerBall ? m_playerBall->GetBodyID() : invalidBodyID;
 }
 
-void CharaHandler::InitPlayerBall()
+bool CharaHandler::IsBallRolling() const
 {
-	// ボール召喚
-	m_playerBall = std::make_shared<BowlingBall>();
-	m_playerBall->Init(CharaHandlerConsts::BowlingBallRadius);
-	SCENEMGR.AddObject(m_playerBall);
+	return m_playerBall && m_playerBall->IsRolling();
 }

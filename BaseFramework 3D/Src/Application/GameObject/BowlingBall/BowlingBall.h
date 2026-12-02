@@ -28,20 +28,20 @@ public:
 	void EndThrow();
 	void Reset();
 	void Respawn(const Math::Vector3& pos, const Math::Vector3& rot);
-	bool IsThrown() const { return m_isThrown; }		
+
+	// 状態取得
+	bool IsThrown() const { return m_isThrown; }
 	bool IsRolling() const { return m_isRolling; }
-
-	// 物理・衝突関連
-	void OnContactAdded(JPH::ObjectLayer layer, const std::string& matName, JPH::Vec3 velocity, JPH::Vec3 pos, JPH::Vec3 normal);
-	void OnContactPersisted(JPH::ObjectLayer layer, const std::string& matName);
-
-	void OnHitPin() { m_isHitPin = true; }
 	bool GetIsHitPin()const { return m_isHitPin; }
-
-	void UpdateRollingResistance(float resistPower);
 	const JPH::BodyID& GetBodyID()const { return m_cPhysics->GetBodyID(); }
 
-	// カメラ・UI・操作
+	// 接触・ギミックからの通知
+	void OnContactAdded(JPH::ObjectLayer layer, const std::string& matName, JPH::Vec3 velocity, JPH::Vec3 pos, JPH::Vec3 normal);
+	void OnContactPersisted(JPH::ObjectLayer layer, const std::string& matName);
+	void OnHitPin() { m_isHitPin = true; }
+	void UpdateRollingResistance(float resistPower);
+
+	// カメラ・UI・操作の設定
 	void SetIsInputEnabled(bool flg) { m_isInputEnabled = flg; }
 	void SetCamera(const std::shared_ptr<TPSCamera>& camera) { m_wpCamera = camera; }
 	void SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI) { m_wpGameUI = gameUI; }
@@ -54,7 +54,6 @@ private:
 		// 物理・質量
 		static constexpr float BallMass = 7.0f;
 		static constexpr float StopCheckBorder = 0.01f;
-		static constexpr float RollEndTime = 1.5f;
 		static constexpr float DisappearPosY = -20.0f;
 
 		// 投球・チャージ入力
@@ -63,7 +62,6 @@ private:
 		static constexpr float ThrowSpeedMax = 1.0f;
 		static constexpr float ThrowSpeedMin = 0.1f;
 		static constexpr float AverageCalcTime = 0.1f;
-		static constexpr float ShootMinSpeed = 0.1f;
 		static constexpr float CameraUnlockTimeAfterThrow = 1.0f;
 
 		// 矢印UIスケール
@@ -92,73 +90,53 @@ private:
 		static constexpr float WallHitEffectScaleMax = 1.0f;
 	};
 
-	// 物理制御・物理更新
+	// --- Jolt 関連（JoltUpdate / PostJoltUpdate から呼ぶ） ---
+	void ApplyPhysicsRequests();
+	void ExecuteThrow();
+	void CheckRollingResistance(float deltaTime);
+	void CheckSpeedUpArea(float deltaTime);
+	void AlignAngularVelocityToMoveDir();
+	void UpdateThrownState();
+	void CheckIsRolling();
+	void StopRolling();
+	void CachePhysicsState();
 	void ActivateBody();
 	void DeactivateBody();
 
-	void ExecuteThrow();
-	void CheckIsRolling();
-	void CheckRollingResistance(float deltaTime);
-	void CheckSpeedUpArea(float deltaTime);
-
-	// 接触通知
+	// --- 接触通知 ---
 	void HitFinishArea();
 	void HitSpeedUpArea();
 	void HitGround(const std::string& matName, float velocityY, JPH::Vec3 pos, JPH::Vec3 normal);
 	void HitWall(const std::string& matName, float velocity, JPH::Vec3 pos, JPH::Vec3 normal);
 	void OnGround() { m_isOnGroundThisFrame = true; }
 
-	// カメラ・UI・操作
+	// --- 描画用の更新（PostUpdate から呼ぶ） ---
+	void WatchDebugInfo() const;
+	void InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot) const;
+	void UpdateAirTimeAndSmoke(const Math::Vector3& drawPos);
+	void UpdateArrow(const Math::Vector3& drawPos);
+	void UpdatePowerBarVisibility();
+
+	// --- 投球入力 ---
 	void UpdatePreThrowInput(const float gameDt);
-	void UpdateCursorAndCamera(const float gameDt);
-	void ToggleFreeCamMode();
+	void BeginCharge();
+	void PushSpeedSample(float gameDt, float moveDist);
+	void TrimSpeedSamples();
+	void UpdateCharge(float gameDt, float cursorY);
+	void ReleaseCharge(float gameDt, float cursorY);
 	float CalcAvgMoveSpeed()const;
 
-	// サウンド・エフェクト
+	// --- カメラ・UI ---
+	void UpdateCursorAndCamera(const float gameDt);
+	void ToggleFreeCamMode();
+
+	// --- サウンド・エフェクト ---
 	void StartRollingSound();
 	void UpdateRollingSound();
 	void SpawnImpactEffectAndSound(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound);
 
-	// ユーティリティ
-	
-	// Quaternion から facingAngle（度数法: Deg）を求める
-	float GetFacingAngleFromQuaternion(const Math::Quaternion& rot)
-	{
-		// 1. Z+ 方向の単位ベクトルをクォータニオンで回転させる
-		Math::Vector3 forward = Math::Vector3::Transform(Math::Vector3::UnitZ, rot);
+	// ===== メンバ変数 =====
 
-		// 2. atan2(x, z) を使って Z+ 基準の Y軸回転角（ラジアン）を算出
-		float angleRad = std::atan2(forward.x, forward.z);
-
-		// 3. ラジアン から 度数法（Deg）に変換
-		constexpr float RadToDeg = 180.0f / M_PI;
-		float facingAngleDeg = angleRad * RadToDeg;
-
-		// 4.もしマイナスだった場合360を足してプラスにする
-		if (facingAngleDeg < 0.0f)
-		{
-			facingAngleDeg += 360.0f;
-		}
-
-		return facingAngleDeg;
-	}
-
-	// facingAngle (0〜360度, deg) から 単位方向ベクトル (Math::Vector3) を計算
-	Math::Vector3 GetForwardVectorFromFacingAngle(float facingAngleDeg)
-	{
-		// 1. 度数法（Deg）からラジアン（Rad）に変換
-		constexpr float DegToRad = M_PI / 180.0f;
-		float angleRad = facingAngleDeg * DegToRad;
-
-		// 2. sin / cos で XZ 平面上の単位ベクトルを算出
-		Math::Vector3 dir;
-		dir.x = std::sin(angleRad);
-		dir.y = 0.0f;
-		dir.z = std::cos(angleRad);
-
-		return dir; // 長さ 1 の単位ベクトル
-	}
-	
 	// モデル・行列・描画
 	std::shared_ptr<KdModelData> m_model;
 	std::shared_ptr<KdModelData> m_arrowModel = nullptr;
@@ -177,16 +155,26 @@ private:
 	bool m_isCheckRolling = false;
 	bool m_canRoll = false;
 	bool m_isHitPin = false;
-	
-	// 投球リクエスト
+
+	// 物理リクエスト（Update 側で受け付け、JoltUpdate で実行する）
 	bool m_isThrowPending = false;
 	Math::Vector3 m_pendingThrowDir = Math::Vector3::Backward;
 	float m_pendingThrowPower = 0.0f;
 
+	bool m_isPhysicsResetPending = false;	// 速度のゼロ化
+	bool m_isRespawnPending = false;		// 位置・回転の再設定
+	Math::Vector3 m_pendingRespawnPos = Math::Vector3::Zero;
+	Math::Quaternion m_pendingRespawnRot = Math::Quaternion::Identity;
+
+	// PostJoltUpdate で保存する物理状態（PostUpdate の補間・煙で使用）
+	Math::Vector3 m_cachedLinearVel = Math::Vector3::Zero;
+	Math::Vector3 m_cachedAngularVel = Math::Vector3::Zero;
+	bool m_isPhysicsActive = false;
+
 	// 接地・ギミック接触
 	bool m_isOnGroundThisFrame = false;
 	float m_notGroundedTime = 0.0f;
-	float  m_rollingResistance = 0.0f;
+	float m_rollingResistance = 0.0f;
 	bool m_isHitSpeedUpAreaLastFrame = false;
 	bool m_isHitSpeedUpAreaThisStep = false;
 
@@ -216,7 +204,7 @@ private:
 	enum class RollingSoundState { None, Throw, Roll };
 	RollingSoundState m_soundState = RollingSoundState::None;
 	std::weak_ptr<KdSoundInstance> m_wpStoredSound;
-	
+
 	bool m_isSmokeSpawn = false;
 	float m_distToSpawnSmoke = 0.0f;
 };
