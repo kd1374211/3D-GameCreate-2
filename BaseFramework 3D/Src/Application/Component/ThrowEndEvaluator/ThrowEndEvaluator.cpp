@@ -18,8 +18,7 @@ bool ThrowEndEvaluator::Step(const ThrowStepState& state)
 	// 1. 全ピン倒壊チェック（ストライク・スペア確定）
 	if (state.isAllPinsFallen)
 	{
-		m_isFinished = true;
-		m_isStrikeFinish = true;
+		Finish(true);
 		return true;
 	}
 
@@ -28,22 +27,16 @@ bool ThrowEndEvaluator::Step(const ThrowStepState& state)
 	{
 		m_stopCheckSteps = 0;
 	}
-	else
+	else if (++m_stopCheckSteps >= ThrowEndConsts::StopConfirmSteps)
 	{
-		++m_stopCheckSteps;
-		if (m_stopCheckSteps >= ThrowEndConsts::StopConfirmSteps)
-		{
-			m_isFinished = true;
-			m_isStrikeFinish = false;
-			return true;
-		}
+		Finish(false);
+		return true;
 	}
 
 	// 3. 安全装置（最大ステップ数到達で強制終了）
 	if (m_totalThrowSteps >= ThrowEndConsts::MaxThrowSteps)
 	{
-		m_isFinished = true;
-		m_isStrikeFinish = false;
+		Finish(false);
 		return true;
 	}
 
@@ -54,7 +47,12 @@ void ThrowEndEvaluator::ForceFinish()
 {
 	if (!m_isFinished)
 	{
-		m_isFinished = true;
-		m_isStrikeFinish = false;
+		Finish(false);
 	}
+}
+
+void ThrowEndEvaluator::Finish(bool isStrike)
+{
+	m_isFinished = true;
+	m_isStrikeFinish = isStrike;
 }

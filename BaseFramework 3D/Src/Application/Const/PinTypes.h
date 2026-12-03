@@ -7,34 +7,26 @@ enum class PinType
 	Error = 999
 };
 
-// 共通のインライン関数（またはヘッダー専用関数）として定義
+// 文字列 → ピンの種類（未登録なら Error）
 inline PinType ConvertStringToPinType(const std::string& typeStr)
 {
-	static const std::unordered_map<std::string, PinType> typeMap = {
-		{ "Normal",    PinType::NormalPin },
+	static const std::unordered_map<std::string, PinType> typeMap =
+	{
+		{ "Normal", PinType::NormalPin },
 	};
 
-	auto it = typeMap.find(typeStr);
-	if (it != typeMap.end())
-	{
-		return it->second;
-	}
-
-	return PinType::Error;
+	const auto it = typeMap.find(typeStr);
+	return (it != typeMap.end()) ? it->second : PinType::Error;
 }
 
-// 共通のインライン関数（またはヘッダー専用関数）として定義
+// ピンの種類 → 文字列（未登録なら "Error"）
 inline std::string ConvertPinTypeToString(PinType type)
 {
-	static const std::unordered_map < PinType, std::string > typeMap = {
-		{ PinType::NormalPin,"Normal" },
+	static const std::unordered_map<PinType, std::string> typeMap =
+	{
+		{ PinType::NormalPin, "Normal" },
 	};
 
-	auto it = typeMap.find(type);
-	if (it != typeMap.end())
-	{
-		return it->second;
-	}
-
-	return "Error";
+	const auto it = typeMap.find(type);
+	return (it != typeMap.end()) ? it->second : "Error";
 }

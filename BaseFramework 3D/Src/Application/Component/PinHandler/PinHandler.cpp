@@ -1,14 +1,70 @@
 ﻿#include "PinHandler.h"
+
+// ゲームオブジェクト
+#include "../../GameObject/BowlingPin/NormalPin/NormalPin.h"
+
+// マネージャー
 #include "../../Scene/SceneManager.h"
 #include "../../StageManager/StageManager.h"
-#include "../../GameObject/BowlingPin/NormalPin/NormalPin.h"
+
+// ============================================================
+// 内部ヘルパー
+// ============================================================
+namespace
+{
+	using PinList = std::vector<std::weak_ptr<PinBase>>;
+
+	// 生きているピンそれぞれに func を実行する
+	template<typename Func>
+	void ForEachPin(const PinList& pins, Func&& func)
+	{
+		for (const auto& wpPin : pins)
+		{
+			if (const auto spPin = wpPin.lock())
+			{
+				func(*spPin);
+			}
+		}
+	}
+
+	// 条件を満たす生きているピンが1つでもあるか
+	template<typename Pred>
+	bool AnyPin(const PinList& pins, Pred&& pred)
+	{
+		for (const auto& wpPin : pins)
+		{
+			const auto spPin = wpPin.lock();
+			if (spPin && pred(*spPin))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// ピンの種類からピンを生成する。無効なタイプなら nullptr
+	std::shared_ptr<PinBase> CreatePin(PinType type)
+	{
+		switch (type)
+		{
+		case PinType::NormalPin:
+			return std::make_shared<NormalPin>(Math::Vector3::Zero, Math::Quaternion::Identity);
+		default:
+			return nullptr;
+		}
+	}
+}
+
+// ============================================================
+// 初期化・ピンプール
+// ============================================================
 
 void PinHandler::Init()
 {
 	// 各種リストのクリア
-	for (size_t i = 0; i < (size_t)PinType::Number; i++)
+	for (auto& pool : m_pinPool)
 	{
-		m_pinPool[i].clear();
+		pool.clear();
 	}
 	m_activePins.clear();
 }
@@ -18,40 +74,22 @@ void PinHandler::CreatePinPool(PinType type, size_t amount)
 	// ピンのプールへの追加とシーンへの追加
 	for (size_t i = 0; i < amount; i++)
 	{
-		std::shared_ptr<PinBase> pin;
+		const std::shared_ptr<PinBase> pin = CreatePin(type);
+		if (!pin) return;	// 無効なタイプ
 
-		switch (type)
-		{
-		case PinType::NormalPin:
-			pin = std::make_shared<NormalPin>(Math::Vector3::Zero, Math::Quaternion::Identity);
-			break;
-		default:	// 無効なタイプ
-			return;
-		}
 		m_pinPool[static_cast<size_t>(type)].push_back(pin);
 		SCENEMGR.AddObject(pin);
 	}
 }
 
-void PinHandler::DespawnAllPins()
-{
-	// 全てのアクティブなピンを見てデスポーン
-	for (const auto& wpPin : m_activePins)
-	{
-		auto pin = wpPin.lock();
-		if (pin)
-		{
-			pin->Despawn();
-		}
-	}
-
-	// 現在アクティブなピンのリストもクリア
-	m_activePins.clear();
-}
+// ============================================================
+// ピンの召喚・非活性化
+// ============================================================
 
 void PinHandler::SpawnPinsForThisFrame(const std::vector<LanePinData>& pinsToSpawn)
 {
-	DespawnAllPins(); // まず全てのピンを非活性化
+	// まず全てのピンを非活性化
+	DespawnAllPins();
 
 	// 今回のフレームで必要なピンを召喚
 	for (const auto& pinData : pinsToSpawn)
@@ -60,172 +98,153 @@ void PinHandler::SpawnPinsForThisFrame(const std::vector<LanePinData>& pinsToSpa
 	}
 }
 
-int PinHandler::GetFallenPinCount()
-{
-	// 倒れたピンの数をカウントする
-	int fallenPinCnt = 0;
-
-	// アクティブなピンのリストを走査
-	for (const auto& wpPin : m_activePins)
-	{
-		auto pin = wpPin.lock();
-
-		// あることを確認
-		if (pin)
-		{
-			// もし倒れていたら
-			if (pin->GetIsActive() && pin->GetIsFallen())
-			{
-				// 数える 
-				fallenPinCnt++;
-			}
-		}
-	}
-
-	return fallenPinCnt;
-}
-
 void PinHandler::CheckAndResetRemainingPins(const std::vector<LanePinData>& pinsToSpawn)
 {
-	// ピンリストを回って倒れていないピンの番号を取得
+	// 倒れていないピンの番号を取得
 	std::vector<int> remainingPinIndex;
-
-	for (const auto& wpPin : m_activePins)
-	{
-		auto pin = wpPin.lock();
-
-		if (pin)
+	ForEachPin(m_activePins, [&](PinBase& pin)
 		{
-			if (!pin->GetIsFallen() && pin->GetIsActive())
+			if (pin.GetIsActive() && !pin.GetIsFallen())
 			{
-				remainingPinIndex.push_back(pin->GetPinIndex());
+				remainingPinIndex.push_back(pin.GetPinIndex());
 			}
-		}
-	}
+		});
 
 	// 一度ピンを全消去
 	DespawnAllPins();
 
-	// 残ったピン番号からデータを取得する
-	for (int index : remainingPinIndex)
+	// 残ったピン番号からデータを取得して再生成
+	for (const int index : remainingPinIndex)
 	{
-		const auto& pinData = pinsToSpawn[index];
+		// 範囲外の番号は無視
+		if (index < 0 || index >= static_cast<int>(pinsToSpawn.size())) continue;
 
-		// 取得したピンを生成
+		const auto& pinData = pinsToSpawn[index];
 		SpawnPin(pinData.m_type, pinData.m_data.m_position, pinData.m_index);
 	}
+}
+
+void PinHandler::DespawnAllPins()
+{
+	// 全てのアクティブなピンをデスポーン
+	ForEachPin(m_activePins, [](PinBase& pin)
+		{
+			pin.Despawn();
+		});
+
+	// 現在アクティブなピンのリストもクリア
+	m_activePins.clear();
+}
+
+// ============================================================
+// ピンの状態確認
+// ============================================================
+
+int PinHandler::GetFallenPinCount() const
+{
+	// 有効で、倒れているピンを数える
+	int fallenPinCnt = 0;
+	ForEachPin(m_activePins, [&](PinBase& pin)
+		{
+			if (pin.GetIsActive() && pin.GetIsFallen())
+			{
+				fallenPinCnt++;
+			}
+		});
+
+	return fallenPinCnt;
 }
 
 bool PinHandler::CheckIsAllPinsFallen() const
 {
 	// デバッグ
-	KdDebugGUI::Instance().Watch(LogSheet::General, "PinCount", "%d", m_activePins.size());
+	KdDebugGUI::Instance().Watch(LogSheet::General, "PinCount", "%d", static_cast<int>(m_activePins.size()));
 
-	// 現在のピンをめぐる
-	for (const auto& pin : m_activePins)
-	{
-		// shared_ptr に変換
-		if (auto spPin = pin.lock())
+	// 有効で、まだ倒れていない（立っている）ピンが1つでもあれば false
+	return !AnyPin(m_activePins, [](PinBase& pin)
 		{
-			// 有効（アクティブ）で、かつ「まだ倒れていない（立っている）」ピンが見つかったら false
-			if (spPin->GetIsActive() && !spPin->GetIsFallen()) // ★ !（否定）が必要
-			{
-				return false;
-			}
-		}
-	}
-
-	// 見つからずにループを抜けたらtrue
-	return true;
+			return pin.GetIsActive() && !pin.GetIsFallen();
+		});
 }
 
 bool PinHandler::CheckIsAnyPinMoving() const
 {
-	// 現在のピンをめぐる
-	for (const auto& pin : m_activePins)
-	{
-		// shared_ptr に変換
-		if (auto spPin = pin.lock())
+	// 有効で、動いているピンが1つでもあれば true
+	return AnyPin(m_activePins, [](PinBase& pin)
 		{
-			// 有効かつ動いているピンが見つかったらtrue
-			if (spPin->GetIsActive() && spPin->GetIsMoving()) 
-			{
-				return true;
-			}
-		}
-	}
-
-	// 見つからずにループを抜けたらfalse
-	return false;
+			return pin.GetIsActive() && pin.GetIsMoving();
+		});
 }
 
-void PinHandler::ActivateBody()
-{
-	// 全てのアクティブなピンを見て物理をオンに
-	for (const auto& wpPin : m_activePins)
-	{
-		auto pin = wpPin.lock();
-		if (pin)
-		{
-			pin->ActivateBody();
-		}
-	}
-}
+// ============================================================
+// ピンの操作
+// ============================================================
+
+//void PinHandler::ActivateBody()
+//{
+//	// 全てのアクティブなピンの物理をオンに
+//	ForEachPin(m_activePins, [](PinBase& pin)
+//		{
+//			pin.ActivateBody();
+//		});
+//}
 
 void PinHandler::SetIsCheckFallen(bool flg)
 {
 	// 各ピンに倒れ判定を行うかどうかのフラグを通知
-	for (const auto& wpPin : m_activePins)
-	{
-		auto pin = wpPin.lock();
-		if (pin)
+	ForEachPin(m_activePins, [flg](PinBase& pin)
 		{
-			pin->SetIsCheckFallen(flg);
-		}
-	}
+			pin.SetIsCheckFallen(flg);
+		});
 }
 
-const JPH::BodyID& PinHandler::GetBodyID(int index)const
+// ============================================================
+// 取得
+// ============================================================
+
+const JPH::BodyID& PinHandler::GetBodyID(int index) const
 {
-	// オブジェクト取得
-	if (const auto& spPin = m_activePins[index].lock())
+	// 見つからなかった場合に返す、無効な BodyID（デフォルト構築）
+	static const JPH::BodyID invalidBodyID;
+
+	if (index < 0 || index >= static_cast<int>(m_activePins.size())) return invalidBodyID;
+
+	if (const auto spPin = m_activePins[index].lock())
 	{
 		return spPin->GetBodyID();
 	}
 
-	// 見つからなかった
-	return JPH::BodyID();
+	return invalidBodyID;
 }
+
+// ============================================================
+// 内部処理
+// ============================================================
 
 void PinHandler::SpawnPin(PinType type, Math::Vector3 startPos, int pinIndex)
 {
-	std::shared_ptr<PinBase> pin = GetUnusedPin(type);
-	if (pin)
-	{
-		// 見つかったピンを召喚
-		pin->Spawn(startPos, Math::Quaternion::Identity, pinIndex);
+	// 未使用のピンが足りない場合は召喚しない（プールの追加が必要なら、ここで CreatePinPool を呼ぶ）
+	const std::shared_ptr<PinBase> pin = GetUnusedPin(type);
+	if (!pin) return;
 
-		// 召喚したピンをアクティブなピンのリストに追加
-		m_activePins.push_back(pin);
-	}
-	else
-	{
-		// 未使用のピンが見つからなかった場合の処理（必要に応じてログ出力など）
-		//CreatePinPool(type, 1);
-	}
+	// 見つかったピンを召喚し、アクティブなピンのリストに追加
+	pin->Spawn(startPos, Math::Quaternion::Identity, pinIndex);
+	m_activePins.push_back(pin);
 }
 
 std::shared_ptr<PinBase> PinHandler::GetUnusedPin(PinType type)
 {
-	size_t index = static_cast<size_t>(type);
+	const size_t index = static_cast<size_t>(type);
+	if (index >= m_pinPool.size()) return nullptr;
 
+	// 最初に見つかった未使用のピンを返す
 	for (const auto& pin : m_pinPool[index])
 	{
 		if (pin && !pin->GetIsActive())
 		{
-			return pin; // 見つかったら即座に返して終了
+			return pin;
 		}
 	}
 
-	return nullptr; // 見つからなければ nullptr
+	return nullptr;
 }

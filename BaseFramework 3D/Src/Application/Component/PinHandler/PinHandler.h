@@ -8,42 +8,30 @@ class PinHandler
 {
 public:
 
-	PinHandler() {}
-	~PinHandler() {}
+	PinHandler() = default;
+	~PinHandler() = default;
 
-	// 初期化
-	void Init();
+	// --- 初期化・ピンプール ---
+	void Init();															// 初期化
+	void CreatePinPool(PinType type, size_t amount);						// ピンプールに必要な量だけ追加
 
-	// ピンプールに必要な量だけ追加
-	void CreatePinPool(PinType type, size_t amount);
+	// --- ピンの召喚・非活性化 ---
+	void SpawnPinsForThisFrame(const std::vector<LanePinData>& pinsToSpawn);		// このフレームのピンを召喚
+	void CheckAndResetRemainingPins(const std::vector<LanePinData>& pinsToSpawn);	// 残ったピンを再配置＆倒れたピンをリストから除外
+	void DespawnAllPins();															// 現在アクティブなピンを全て非活性化
 
-	// 現在アクティブなピンを全て非活性化
-	void DespawnAllPins();
+	// --- ピンの状態確認 ---
+	int GetFallenPinCount() const;			// 倒れたピン数を取得
+	bool CheckIsAllPinsFallen() const;		// 全部のピンが倒れたかを確認
+	bool CheckIsAnyPinMoving() const;		// 動いているピンがあるかの確認
 
-	// このフレームのピンを召喚
-	void SpawnPinsForThisFrame(const std::vector<LanePinData>& pinsToSpawn);
+	// --- ピンの操作 ---
+	//void ActivateBody();					// 現在使用中のピンの物理挙動をオン
+	void SetIsCheckFallen(bool flg);		// 各ピンの倒れチェックフラグ切り替え
 
-	// 倒れたピン数を取得
-	int GetFallenPinCount();
-
-	// 残ったピンを再配置＆倒れたピンをリストから除外
-	void CheckAndResetRemainingPins(const std::vector<LanePinData>& pinsToSpawn);
-
-	// 全部のピンが倒れたかを確認
-	bool CheckIsAllPinsFallen()const;
-
-	// 動いているピンがあるかの確認
-	bool CheckIsAnyPinMoving()const;
-
-	// 現在使用中のピンの物理挙動をオン
-	void ActivateBody();
-
-	// 各ピンの倒れチェックフラグ切り替え
-	void SetIsCheckFallen(bool flg);
-
-	// BodyID取得
-	const JPH::BodyID& GetBodyID(int index)const;
-	const std::vector<std::weak_ptr<PinBase>> GetActivePins()const { return m_activePins; }
+	// --- 取得 ---
+	const JPH::BodyID& GetBodyID(int index) const;	// BodyID取得（無効な場合は無効な BodyID を返す）
+	std::vector<std::weak_ptr<PinBase>> GetActivePins() const { return m_activePins; }
 
 private:
 

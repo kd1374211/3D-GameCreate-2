@@ -12,15 +12,20 @@ enum class ModelMaterialType
 	Number
 };
 
+// マテリアル種の数（以下の配列は全て ModelMaterialType の並び順）
+inline constexpr size_t ModelMaterialTypeCount = static_cast<size_t>(ModelMaterialType::Number);
+
 // マテリアル毎の物理ステータス
+//                                                                   NormalGround, NormalWall, GutterGround, GutterWall, IslandGround, IslandWall
 struct MatPhysicsConst
 {
-	static constexpr float Friction[(size_t)ModelMaterialType::Number] = { 0.05f,0.0f,0.8f,0.0f,2.4f,0.0f };
-	static constexpr float Restitution[(size_t)ModelMaterialType::Number] = { 0.0f,1.0f,0.0f,0.0f,0.0f,0.0f };
-	static constexpr float RollingResistance[(size_t)ModelMaterialType::Number] = { -1.0f,-1.0f,6.0f,6.0f,6.0f,6.0f };
+	static constexpr float Friction[ModelMaterialTypeCount] = { 0.05f,         0.0f,       0.8f,         0.0f,       2.4f,         0.0f };
+	static constexpr float Restitution[ModelMaterialTypeCount] = { 0.0f,          1.0f,       0.0f,         0.0f,       0.0f,         0.0f };
+	static constexpr float RollingResistance[ModelMaterialTypeCount] = { -1.0f,         -1.0f,      6.0f,         6.0f,       6.0f,         6.0f };
 };
 
-static std::string PhysicMaterialName[(size_t)ModelMaterialType::Number] =
+// マテリアル名（Jolt のマテリアル名・コンタクト判定で使用）
+inline const std::string PhysicMaterialName[ModelMaterialTypeCount] =
 {
 	"NormalGround",
 	"NormalWall",
@@ -30,7 +35,8 @@ static std::string PhysicMaterialName[(size_t)ModelMaterialType::Number] =
 	"IslandWall"
 };
 
-static std::string PhysicMaterialKeyWord[(size_t)ModelMaterialType::Number] =
+// モデルのマテリアル名から種類を判定するキーワード（小文字）
+inline const std::string PhysicMaterialKeyWord[ModelMaterialTypeCount] =
 {
 	"normalground",
 	"normalwall",
@@ -40,52 +46,59 @@ static std::string PhysicMaterialKeyWord[(size_t)ModelMaterialType::Number] =
 	"islandwall"
 };
 
+// マテリアル名による判定
 struct MaterialNameCheck
 {
-	// 種類を取得
-	static inline const ModelMaterialType GetMaterialType(const std::string& name)
+	// 種類を取得（見つからなければ通常地面）
+	static ModelMaterialType GetMaterialType(const std::string& name)
 	{
-		// 全部を見て合った種類を返す
-		for (size_t type = 0; type < (size_t)ModelMaterialType::Number; type++)
+		for (size_t type = 0; type < ModelMaterialTypeCount; type++)
 		{
 			if (name == PhysicMaterialName[type])
 			{
-				return (ModelMaterialType)type;
+				return static_cast<ModelMaterialType>(type);
 			}
 		}
 
-		// 見つからなかったら通常地面を返す
 		return ModelMaterialType::NormalGround;
 	}
 
 	// 島チェック
-	static inline const bool IsIsland(const std::string& name)
+	static bool IsIsland(const std::string& name)
 	{
-		return name == PhysicMaterialName[(size_t)ModelMaterialType::IslandGround]
-			|| name == PhysicMaterialName[(size_t)ModelMaterialType::IslandWall];
+		return IsType(name, ModelMaterialType::IslandGround)
+			|| IsType(name, ModelMaterialType::IslandWall);
 	}
 
 	// 地面チェック
- 	static inline const bool IsGround(const std::string& name)
+	static bool IsGround(const std::string& name)
 	{
-		return name == PhysicMaterialName[(size_t)ModelMaterialType::NormalGround]
-			|| name == PhysicMaterialName[(size_t)ModelMaterialType::GutterGround]
-			|| name == PhysicMaterialName[(size_t)ModelMaterialType::IslandGround];
+		return IsType(name, ModelMaterialType::NormalGround)
+			|| IsType(name, ModelMaterialType::GutterGround)
+			|| IsType(name, ModelMaterialType::IslandGround);
 	}
 
 	// 壁チェック
-	static inline const bool IsWall(const std::string& name)
+	static bool IsWall(const std::string& name)
 	{
-		return name == PhysicMaterialName[(size_t)ModelMaterialType::NormalWall]
-			|| name == PhysicMaterialName[(size_t)ModelMaterialType::GutterWall];
+		return IsType(name, ModelMaterialType::NormalWall)
+			|| IsType(name, ModelMaterialType::GutterWall)
+			|| IsType(name, ModelMaterialType::IslandWall);
 	}
 
 	// 衝突音が鳴るかチェック
-	static inline const bool IsImpactSound(const std::string& name)
+	static bool IsImpactSound(const std::string& name)
 	{
-		return name == PhysicMaterialName[(size_t)ModelMaterialType::NormalGround]
-			|| name == PhysicMaterialName[(size_t)ModelMaterialType::NormalWall]
-			|| name == PhysicMaterialName[(size_t)ModelMaterialType::IslandGround];
+		return IsType(name, ModelMaterialType::NormalGround)
+			|| IsType(name, ModelMaterialType::NormalWall)
+			|| IsType(name, ModelMaterialType::IslandGround);
+	}
+
+private:
+
+	// 名前が指定の種類のマテリアル名と一致するか
+	static bool IsType(const std::string& name, ModelMaterialType type)
+	{
+		return name == PhysicMaterialName[static_cast<size_t>(type)];
 	}
 };
-

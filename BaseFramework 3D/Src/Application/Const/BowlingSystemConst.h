@@ -1,11 +1,13 @@
 ﻿#pragma once
 
+// 物理更新
 struct PhysicsConsts
 {
-	static constexpr int StepPerSecond = 60;	// 1秒あたりのステップ数
-	static constexpr float PhysicsStepRate = static_cast<float>(1.0f / StepPerSecond);	// 物理更新の基準レート（60Hz）
+	static constexpr int StepPerSecond = 60;							// 1秒あたりのステップ数
+	static constexpr float PhysicsStepRate = 1.0f / StepPerSecond;		// 物理更新の基準レート（60Hz）
 };
 
+// ボウリングのルール
 struct BowlingSystemConsts
 {
 	// ピン数
@@ -14,17 +16,15 @@ struct BowlingSystemConsts
 	// フレーム数
 	static constexpr int FrameCount = 10;
 	static constexpr int StartFrame = 0;
-	static constexpr int LastFrame = 9;
+	static constexpr int LastFrame = FrameCount - 1;	// 最終フレームの番号（0始まり）
 
 	// 投球数
-	static constexpr int MaxThrowCount = 3;
-	static constexpr int MaxThrowCount_LastFrame = 3;
 	static constexpr int MaxThrowCount_NotLastFrame = 2;
-
-
+	static constexpr int MaxThrowCount_LastFrame = 3;	// 最終フレームはボーナス投球がある
+	static constexpr int MaxThrowCount = std::max(MaxThrowCount_LastFrame, MaxThrowCount_NotLastFrame);	// 1フレームの最大投球数
 };
 
-// フレームマーク
+// フレームマーク（並びを変えると整数値が変わるので注意）
 enum class FrameMark
 {
 	Strike,
@@ -40,13 +40,13 @@ struct ScoreDatas
 	{
 		std::vector<std::string> m_throwRecord;		// 各投球データ
 		std::string m_totalScore;					// このフレームまでの合計
-		int m_frameNumber;							// フレーム番号
+		int m_frameNumber = 0;						// フレーム番号
 	};
 
 	// ゲーム全体のデータ
 	struct GameResult
 	{
-		std::array<FrameScoreData, BowlingSystemConsts::FrameCount> m_frameResult;		// 各フレームのリザルト
-		int m_totalScore;																// ステージ全体の合計スコア
+		std::array<FrameScoreData, BowlingSystemConsts::FrameCount> m_frameResult;	// 各フレームのリザルト
+		int m_totalScore = 0;														// ステージ全体の合計スコア
 	};
 };

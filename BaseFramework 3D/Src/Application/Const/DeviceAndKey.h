@@ -5,30 +5,25 @@ struct DeviceAndKeyConsts
 	// メイン登録デバイス名
 	static inline const std::string DeviceRegistName = "MainDevice";
 
-	// キー登録名
+	// キー登録名（仮想キーコード → 登録名）
 	static inline const std::unordered_map<int, std::string> KeyRegistNames =
 	{
-		{ VK_SPACE,"SpaceKey" },
-		{ VK_CONTROL,"CtrlKey" },
-		{ VK_LBUTTON,"Mouse_LeftClick" },
-		{ VK_RBUTTON,"Mouse_RightClick" },
-		{ 'W',"WKey" },
-		{ 'A',"AKey" },
-		{ 'S',"SKey" },
-		{ 'D',"DKey" }
+		{ VK_SPACE,   "SpaceKey" },
+		{ VK_CONTROL, "CtrlKey" },
+		{ VK_LBUTTON, "Mouse_LeftClick" },
+		{ VK_RBUTTON, "Mouse_RightClick" },
+		{ 'W',        "WKey" },
+		{ 'A',        "AKey" },
+		{ 'S',        "SKey" },
+		{ 'D',        "DKey" }
 	};
 };
 
-// キー登録名取得関数
-inline std::string GetKeyRegistName(int key)
+// キー登録名取得関数（未登録のキーは "Error" を返す）
+inline const std::string& GetKeyRegistName(int key)
 {
-	// 見つかったら
-	auto name = DeviceAndKeyConsts::KeyRegistNames.find(key);
-	if (name != DeviceAndKeyConsts::KeyRegistNames.end())
-	{
-		return name->second;
-	}
+	static const std::string unregisteredName = "Error";
 
-	// 見つからなかったら
-	return "Error";
+	const auto it = DeviceAndKeyConsts::KeyRegistNames.find(key);
+	return (it != DeviceAndKeyConsts::KeyRegistNames.end()) ? it->second : unregisteredName;
 }

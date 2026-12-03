@@ -1,40 +1,41 @@
 ﻿#pragma once
 
-inline Math::Quaternion ConvertEulerVec3ToQuat(Math::Vector3 vec3)
+// オイラー角（度数法: X=Pitch, Y=Yaw, Z=Roll）から Quaternion に変換する
+inline Math::Quaternion ConvertEulerVec3ToQuat(const Math::Vector3& eulerDeg)
 {
-	// Radian変換
-	float radX = DirectX::XMConvertToRadians(vec3.x);
-	float radY = DirectX::XMConvertToRadians(vec3.y);
-	float radZ = DirectX::XMConvertToRadians(vec3.z);
+	// ラジアン変換
+	const float radX = DirectX::XMConvertToRadians(eulerDeg.x);
+	const float radY = DirectX::XMConvertToRadians(eulerDeg.y);
+	const float radZ = DirectX::XMConvertToRadians(eulerDeg.z);
 
-	// Quat変換
-	Math::Quaternion Quat = Math::Quaternion::CreateFromYawPitchRoll(radY, radX, radZ);
-	Quat.Normalize();
+	// Quaternion 変換
+	Math::Quaternion quat = Math::Quaternion::CreateFromYawPitchRoll(radY, radX, radZ);
+	quat.Normalize();
 
-	// リターン
-	return Quat;
+	return quat;
 }
 
-// UTF-8 の std::string を Shift-JIS (ANSI) の std::string に変換する関数
+// UTF-8 の std::string を Shift-JIS (ANSI) の std::string に変換する。変換できなければ空文字列を返す
 inline std::string Utf8ToMultiByte(const std::string& utf8Str)
 {
+	constexpr UINT kCodePageShiftJIS = 932;
+
 	if (utf8Str.empty()) return "";
+	const int utf8Len = static_cast<int>(utf8Str.size());
 
-	// 1. UTF-8 -> ワイド文字列 (UTF-16) へ変換
-	int wideLen = MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, nullptr, 0);
-	std::wstring wstr(wideLen, 0);
-	MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, &wstr[0], wideLen);
+	// 1. UTF-8 -> ワイド文字列 (UTF-16)
+	const int wideLen = MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), utf8Len, nullptr, 0);
+	if (wideLen <= 0) return "";
 
-	// 2. ワイド文字列 (UTF-16) -> Shift-JIS (CP932) へ変換
-	int ansiLen = WideCharToMultiByte(932, 0, wstr.c_str(), -1, nullptr, 0, nullptr, nullptr);
-	std::string ansiStr(ansiLen, 0);
-	WideCharToMultiByte(932, 0, wstr.c_str(), -1, &ansiStr[0], ansiLen, nullptr, nullptr);
+	std::wstring wideStr(wideLen, L'\0');
+	MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), utf8Len, wideStr.data(), wideLen);
 
-	// 末尾のヌル文字を除外して返す
-	if (!ansiStr.empty() && ansiStr.back() == '\0') {
-		ansiStr.pop_back();
-	}
+	// 2. ワイド文字列 (UTF-16) -> Shift-JIS (CP932)
+	const int ansiLen = WideCharToMultiByte(kCodePageShiftJIS, 0, wideStr.c_str(), wideLen, nullptr, 0, nullptr, nullptr);
+	if (ansiLen <= 0) return "";
+
+	std::string ansiStr(ansiLen, '\0');
+	WideCharToMultiByte(kCodePageShiftJIS, 0, wideStr.c_str(), wideLen, ansiStr.data(), ansiLen, nullptr, nullptr);
 
 	return ansiStr;
 }
-

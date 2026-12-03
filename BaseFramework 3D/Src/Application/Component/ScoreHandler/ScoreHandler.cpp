@@ -1,5 +1,22 @@
 ﻿#include "ScoreHandler.h"
 
+namespace
+{
+	bool IsValidFrameNo(int frameNo)
+	{
+		return frameNo >= 0 && frameNo < static_cast<int>(BowlingSystemConsts::FrameCount);
+	}
+
+	bool IsValidThrowNo(int throwNo)
+	{
+		return throwNo >= 0 && throwNo < static_cast<int>(BowlingSystemConsts::MaxThrowCount);
+	}
+}
+
+// ============================================================
+// 初期化・リセット
+// ============================================================
+
 void ScoreHandler::Init()
 {
 	Reset();
@@ -8,16 +25,9 @@ void ScoreHandler::Init()
 void ScoreHandler::Reset()
 {
 	// フレームデータ初期化
-	for (size_t frameCnt = 0; frameCnt < BowlingSystemConsts::FrameCount; frameCnt++)
+	for (auto& frameData : m_frameData)
 	{
-		for (size_t throwCnt = 0; throwCnt < BowlingSystemConsts::MaxThrowCount; throwCnt++)
-		{
-			m_frameData[frameCnt].m_recordID[throwCnt] = ScoreHandlerConsts::EmptyDataID;
-		}
-		m_frameData[frameCnt].m_mark = FrameMark::None;
-		m_frameData[frameCnt].m_frameTotalScore = 0;
-		m_frameData[frameCnt].m_isCalcEnd = false;
-		m_frameData[frameCnt].m_lastThrowID = ScoreHandlerConsts::EmptyDataID;
+		frameData.Clear();
 	}
 
 	// 投球記録削除
@@ -36,47 +46,35 @@ void ScoreHandler::Reset()
 	m_nextAction = NextActions::None;
 }
 
+// ============================================================
+// 投球の記録・進行制御
+// ============================================================
+
 FrameMark ScoreHandler::RecordThrow(int fallenPins)
 {
-	// データ取得
-	FrameData* frameData = &m_frameData[m_currentFrame];
-	
-	// 戻り値用マーク
-	FrameMark mark = FrameMark::None;
+	// ゲーム終了後は記録しない
+	if (m_currentFrame > BowlingSystemConsts::LastFrame || m_currentThrow >= static_cast<int>(BowlingSystemConsts::MaxThrowCount))
+	{
+		return FrameMark::None;
+	}
 
-	// 1. ピン数の記録
-	// 記録登録前のサイズをIDとして取得
-	int ID = m_throwRecord.size();
+	FrameData& frameData = m_frameData[m_currentFrame];
+
+	// 1. ピン数の記録（記録登録前のサイズをIDとして使う）
+	const int recordID = static_cast<int>(m_throwRecord.size());
 	m_throwRecord.push_back(fallenPins);
 
-	// IDをデータに追加
-	frameData->m_recordID[m_currentThrow] = ID;
-	// このフレーム最後のIDを更新
-	frameData->m_lastThrowID = ID;
-	// 全体の最後のIDを更新
-	m_lastThrowRecID = ID;
+	frameData.m_recordID[m_currentThrow] = recordID;	// IDをデータに追加
+	frameData.m_lastThrowID = recordID;					// このフレーム最後のIDを更新
+	m_lastThrowRecID = recordID;						// 全体の最後のIDを更新
 
 	m_currentPinFallen += fallenPins;
 
 	// 2. マークの判定
-	if (m_currentThrow == ScoreHandlerConsts::FirstThrow)
+	const FrameMark mark = JudgeMark(frameData, fallenPins);
+	if (mark != FrameMark::None)
 	{
-		// 1投目で10本倒したら無条件でストライク
-		if (fallenPins >= BowlingSystemConsts::PinCount)
-		{
-			frameData->m_mark = FrameMark::Strike;
-			mark = FrameMark::Strike;
-		}
-	}
-	else if (m_currentThrow == ScoreHandlerConsts::SecondThrow)
-	{
-		// 2投目は「1投目でストライクを取っていない」かつ「2投目までの合計が10本」ならスペア
-		if (frameData->m_mark != FrameMark::Strike &&
-			m_currentPinFallen >= BowlingSystemConsts::PinCount)
-		{
-			frameData->m_mark = FrameMark::Spare;
-			mark = FrameMark::Spare;
-		}
+		frameData.m_mark = mark;
 	}
 
 	// 3. 次のアクション確認＆状態更新
@@ -89,193 +87,314 @@ FrameMark ScoreHandler::RecordThrow(int fallenPins)
 	return mark;
 }
 
-void ScoreHandler::CreateGameResult(ScoreDatas::GameResult& result)
+FrameMark ScoreHandler::JudgeMark(const FrameData& frameData, int fallenPins) const
 {
-	// 各フレーム
-	for (int i = 0; i < BowlingSystemConsts::FrameCount; i++)
+	if (m_currentThrow == ScoreHandlerConsts::FirstThrow)
 	{
-		ScoreDatas::FrameScoreData data = {};
-
-		// フレーム番号
-		data.m_frameNumber = i;
-		
-		// スペア確認用
-		int totalFallenPin = 0;
-
-		// ストライクかの確認
-		bool isStrike = true;
-
-		// j回繰り返し
-		for (int j = 0; j < (i == BowlingSystemConsts::LastFrame ? BowlingSystemConsts::MaxThrowCount_LastFrame : BowlingSystemConsts::MaxThrowCount_NotLastFrame); j++)
+		// 1投目で10本倒したら無条件でストライク
+		if (fallenPins >= BowlingSystemConsts::PinCount)
 		{
-			// フレームiのj番目の記録を取得
-			int fallenPin = GetScoreInt(i, j);
+			return FrameMark::Strike;
+		}
+	}
+	else if (m_currentThrow == ScoreHandlerConsts::SecondThrow)
+	{
+		// 2投目は「1投目でストライクを取っていない」かつ「2投目までの合計が10本」ならスペア
+		if (frameData.m_mark != FrameMark::Strike && m_currentPinFallen >= BowlingSystemConsts::PinCount)
+		{
+			return FrameMark::Spare;
+		}
+	}
 
-			// 無効値でないか確認
-			if (fallenPin != ScoreHandlerConsts::EmptyDataID)
-			{
-				// 10本かどうか
-				if (fallenPin == BowlingSystemConsts::PinCount)
-				{
-					// ストライクフラグを確認
-					if (isStrike)
-					{
-						data.m_throwRecord.push_back("X");
-					}
-					else
-					{
-						data.m_throwRecord.push_back("/");
-					}
+	return FrameMark::None;
+}
 
-					// 一応合計本数リセット
-					totalFallenPin = 0;
+void ScoreHandler::UpdateScore()
+{
+	// 終了したフレームまで
+	for (int checkFrame = BowlingSystemConsts::StartFrame; checkFrame < m_currentFrame; checkFrame++)
+	{
+		FrameData& currentData = m_frameData[checkFrame];
 
-					// ストライクフラグ回復
-					isStrike = true;
-				}
-				else
-				{
-					// 合計本数追加
-					totalFallenPin += fallenPin;
+		// 計算済みならスキップ
+		if (currentData.m_isCalcEnd) continue;
 
-					// ストライクではない
-					isStrike = false;
+		// ここまでの点数
+		// 最初のフレームでないなら、1つ前のフレームの得点計算が終わっているか確認する。
+		// 終わっていなければ、これ以降も計算できないので打ち切る
+		int totalScore = 0;
+		if (checkFrame > BowlingSystemConsts::StartFrame)
+		{
+			const FrameData& pastData = m_frameData[checkFrame - 1];
+			if (!pastData.m_isCalcEnd) return;
 
-					// 合計本数が10を超えたらスペア
-					if (totalFallenPin >= 10)
-					{
-						data.m_throwRecord.push_back("/");
-
-						// 合計本数リセット
-						totalFallenPin = 0;
-
-						// ストライクフラグ回復
-						isStrike = true;
-					}
-					// でないなら倒した本数そのまま
-					else
-					{
-						data.m_throwRecord.push_back(std::to_string(fallenPin));
-					}
-				}
-			}
-			else
-			{
-				// 無効値なら-を入力
-				data.m_throwRecord.push_back("-");
-			}
+			totalScore += pastData.m_frameTotalScore;
 		}
 
-		// 合計得点
-		int totalScore = GetTotalScoreInt(i);
-
-		// 有効チェック
-		if (totalScore != ScoreHandlerConsts::EmptyDataID)
+		// このフレームのピン数を追加（未投球のIDが出たら、これより後は投げていない）
+		for (const int recordID : currentData.m_recordID)
 		{
-			data.m_totalScore = std::to_string(totalScore);
+			if (recordID == ScoreHandlerConsts::EmptyDataID) break;
+
+			totalScore += m_throwRecord[recordID];
+		}
+
+		// 最後のフレームは、ボーナス加算なしで計算終了
+		if (checkFrame == BowlingSystemConsts::LastFrame)
+		{
+			currentData.m_frameTotalScore = totalScore;
+			currentData.m_isCalcEnd = true;
+			return;
+		}
+
+		// マークに応じて、何投先までの得点を加えるか
+		int bonusCount = 0;
+		switch (currentData.m_mark)
+		{
+		case FrameMark::Strike:
+			bonusCount = ScoreHandlerConsts::NextScoreAdd_Strike;
+			break;
+		case FrameMark::Spare:
+			bonusCount = ScoreHandlerConsts::NextScoreAdd_Spare;
+			break;
+		default:
+			break;
+		}
+
+		// データが足りない場合は、これ以降も計算できないので打ち切る
+		if (bonusCount > 0 && currentData.m_lastThrowID + bonusCount > m_lastThrowRecID) return;
+
+		// このフレーム最後の投球の、次の投球から加算
+		for (int offset = 1; offset <= bonusCount; offset++)
+		{
+			totalScore += m_throwRecord[currentData.m_lastThrowID + offset];
+		}
+
+		// 計算後の得点を格納し、計算完了フラグオン
+		currentData.m_frameTotalScore = totalScore;
+		currentData.m_isCalcEnd = true;
+	}
+}
+
+void ScoreHandler::CheckNextAction()
+{
+	// ストライクorスペアか（この後の状態遷移で現在フレームが変わるので、先に確認しておく）
+	const bool hasMark = (m_frameData[m_currentFrame].m_mark != FrameMark::None);
+
+	// ストライクorスペア、かつ現在がボーナスでないとき
+	if (hasMark && !m_isBonusThrow)
+	{
+		if (m_currentFrame == BowlingSystemConsts::LastFrame)
+		{
+			// 最終フレームならボーナス投球
+			BonusThrow();
+			m_isBonusThrow = true;
 		}
 		else
 		{
-			// 無効なら-返す
-			data.m_totalScore = "-";
+			// でないなら次のフレームに移行
+			NextFrame();
 		}
+		return;
+	}
 
-		// リザルトに追加
-		result.m_frameResult[i] = data;
+	// 現在の投球番号で分岐
+	switch (m_currentThrow)
+	{
+	case ScoreHandlerConsts::FirstThrow:
+		// 1投目は次の投球に進む
+		NextThrow();
+		break;
 
-		// 最後のフレームなら合計点にも追加
-		if (i == BowlingSystemConsts::LastFrame)
+	case ScoreHandlerConsts::SecondThrow:
+		// 2投目：最終フレームでなければ次のフレーム、最終フレームならボーナスの有無で分岐
+		if (m_currentFrame != BowlingSystemConsts::LastFrame)
 		{
-			result.m_totalScore = totalScore;
+			NextFrame();
 		}
-	}
-}
-
-std::string ScoreHandler::GetScore(int frameNo, int throwNo)
-{
-	int ID = m_frameData[frameNo].m_recordID[throwNo];
-	FrameData data = m_frameData[frameNo];
-
-	// データが空ではない
-	if (ID != ScoreHandlerConsts::EmptyDataID)
-	{
-		// 投球番号確認
-		switch (throwNo)
+		else if (m_isBonusThrow)
 		{
-		case 0:
-			// ストライク確認
-			if (data.m_mark == FrameMark::Strike)
+			BonusThrow();
+		}
+		else
+		{
+			GameEnd();
+		}
+		break;
+
+	case ScoreHandlerConsts::BonusThrow:
+		// 3投目はゲーム終了確定
+		GameEnd();
+		break;
+	}
+}
+
+// ============================================================
+// 進行状態の遷移
+// ============================================================
+
+void ScoreHandler::NextThrow()
+{
+	m_nextAction = NextActions::NextThrow;
+	m_currentThrow++;
+}
+
+void ScoreHandler::NextFrame()
+{
+	m_nextAction = NextActions::NextFrame;
+	m_currentFrame++;
+	m_currentThrow = 0;
+	m_currentPinFallen = 0;
+}
+
+void ScoreHandler::BonusThrow()
+{
+	m_nextAction = NextActions::BonusThrow;
+	m_currentThrow++;
+	m_currentPinFallen = 0;
+}
+
+void ScoreHandler::GameEnd()
+{
+	// 現在フレームを進めることで、最終フレームも得点計算の対象になる
+	m_nextAction = NextActions::GameEnd;
+	m_currentFrame++;
+}
+
+// ============================================================
+// スコアの取得
+// ============================================================
+
+int ScoreHandler::GetScoreInt(int frameNo, int throwNo) const
+{
+	if (!IsValidFrameNo(frameNo) || !IsValidThrowNo(throwNo)) return ScoreHandlerConsts::EmptyDataID;
+
+	// データが空なら無効値、あるなら本数を返す
+	const int ID = m_frameData[frameNo].m_recordID[throwNo];
+	return (ID != ScoreHandlerConsts::EmptyDataID) ? m_throwRecord[ID] : ScoreHandlerConsts::EmptyDataID;
+}
+
+int ScoreHandler::GetTotalScoreInt(int frameNo) const
+{
+	if (!IsValidFrameNo(frameNo)) return ScoreHandlerConsts::EmptyDataID;
+
+	// 計算済みなら計算結果、でなければ無効値
+	const FrameData& data = m_frameData[frameNo];
+	return data.m_isCalcEnd ? data.m_frameTotalScore : ScoreHandlerConsts::EmptyDataID;
+}
+
+void ScoreHandler::CreateGameResult(ScoreDatas::GameResult& result) const
+{
+	// 各フレーム
+	for (int i = 0; i < static_cast<int>(BowlingSystemConsts::FrameCount); i++)
+	{
+		result.m_frameResult[i] = CreateFrameScoreData(i);
+	}
+
+	// 最後のフレームの合計点が、最終的な合計点
+	result.m_totalScore = GetTotalScoreInt(BowlingSystemConsts::LastFrame);
+}
+
+ScoreDatas::FrameScoreData ScoreHandler::CreateFrameScoreData(int frameNo) const
+{
+	ScoreDatas::FrameScoreData data = {};
+
+	// フレーム番号
+	data.m_frameNumber = frameNo;
+
+	// このフレームの投球数
+	const int throwCount = (frameNo == BowlingSystemConsts::LastFrame)
+		? BowlingSystemConsts::MaxThrowCount_LastFrame
+		: BowlingSystemConsts::MaxThrowCount_NotLastFrame;
+
+	int totalFallenPin = 0;		// スペア確認用の合計本数
+	bool isStrike = true;		// 10本倒した投球が、ストライク（"X"）か、スペア（"/"）か
+
+	for (int throwNo = 0; throwNo < throwCount; throwNo++)
+	{
+		// フレームの throwNo 番目の記録を取得
+		const int fallenPin = GetScoreInt(frameNo, throwNo);
+
+		// 無効値なら - を入力
+		if (fallenPin == ScoreHandlerConsts::EmptyDataID)
+		{
+			data.m_throwRecord.push_back("-");
+			continue;
+		}
+
+		if (fallenPin == BowlingSystemConsts::PinCount)
+		{
+			// 10本倒した
+			data.m_throwRecord.push_back(isStrike ? "X" : "/");
+
+			totalFallenPin = 0;
+			isStrike = true;
+		}
+		else
+		{
+			// 合計本数を追加（ストライクではない）
+			totalFallenPin += fallenPin;
+			isStrike = false;
+
+			if (totalFallenPin >= BowlingSystemConsts::PinCount)
 			{
-				return "X";
+				// 合計本数が10本に達したらスペア
+				data.m_throwRecord.push_back("/");
+
+				totalFallenPin = 0;
+				isStrike = true;
 			}
-			else return std::to_string(m_throwRecord[ID]);
-		case 1:
-			// スペア確認
-			if (data.m_mark == FrameMark::Spare)
+			else
 			{
-				return "/";
+				// でないなら倒した本数そのまま
+				data.m_throwRecord.push_back(std::to_string(fallenPin));
 			}
-			else return std::to_string(m_throwRecord[ID]);
-		case 2:
-			return std::to_string(m_throwRecord[ID]);
 		}
 	}
-	// データが空なら-を返す
-	else return "-";
+
+	// 合計得点（未計算なら - ）
+	const int totalScore = GetTotalScoreInt(frameNo);
+	data.m_totalScore = (totalScore != ScoreHandlerConsts::EmptyDataID) ? std::to_string(totalScore) : "-";
+
+	return data;
 }
 
-std::string ScoreHandler::GetTotalScore(int frameNo)
+// ============================================================
+// デバッグ用
+// ============================================================
+
+std::string ScoreHandler::GetScore(int frameNo, int throwNo) const
 {
-	// 計算済みなら計算結果
-	if (m_frameData[frameNo].m_isCalcEnd)
-	{
-		return std::to_string(m_frameData[frameNo].m_frameTotalScore);
-	}
-	// でなければ-
-	else return "-";
+	if (!IsValidFrameNo(frameNo) || !IsValidThrowNo(throwNo)) return "-";
+
+	const FrameData& data = m_frameData[frameNo];
+	const int ID = data.m_recordID[throwNo];
+
+	// データが空なら - を返す
+	if (ID == ScoreHandlerConsts::EmptyDataID) return "-";
+
+	// 1投目のストライク、2投目のスペアは記号で表す
+	if (throwNo == ScoreHandlerConsts::FirstThrow && data.m_mark == FrameMark::Strike) return "X";
+	if (throwNo == ScoreHandlerConsts::SecondThrow && data.m_mark == FrameMark::Spare) return "/";
+
+	return std::to_string(m_throwRecord[ID]);
 }
 
-int ScoreHandler::GetScoreInt(int frameNo, int throwNo)
+std::string ScoreHandler::GetTotalScore(int frameNo) const
 {
-	int ID = m_frameData[frameNo].m_recordID[throwNo];
-	FrameData data = m_frameData[frameNo];
-
-	// データが空ではないなら数値を返す
-	if (ID != ScoreHandlerConsts::EmptyDataID)
-	{
-		return m_throwRecord[ID];
-	}
-	// データが空なら-を返す
-	else return ScoreHandlerConsts::EmptyDataID;
-}
-
-int ScoreHandler::GetTotalScoreInt(int frameNo)
-{
-	// 計算済みなら計算結果
-	if (m_frameData[frameNo].m_isCalcEnd)
-	{
-		return m_frameData[frameNo].m_frameTotalScore;
-	}
-	// でなければ-1
-	else return ScoreHandlerConsts::EmptyDataID;
+	// 計算済みなら計算結果、でなければ -
+	const int totalScore = GetTotalScoreInt(frameNo);
+	return (totalScore != ScoreHandlerConsts::EmptyDataID) ? std::to_string(totalScore) : "-";
 }
 
 void ScoreHandler::EndCurrentFrame(bool isRandom)
 {
-	while (1)
+	// このフレームが終わるまでスコアを送信
+	while (true)
 	{
-		// このフレームが終わるまでスコアを送信
-		// ランダムスコアフラグ
-		if (isRandom)
-		{
-			RecordThrow(KdRandom::GetInt(0, BowlingSystemConsts::PinCount - m_currentPinFallen));
-		}
-		else
-		{
-			RecordThrow(0);
-		}
+		RecordAutoThrow(isRandom);
 
-		if (!(GetNextAction() == NextActions::NextThrow || GetNextAction() == NextActions::BonusThrow))
+		if (m_nextAction != NextActions::NextThrow && m_nextAction != NextActions::BonusThrow)
 		{
 			return;
 		}
@@ -284,226 +403,54 @@ void ScoreHandler::EndCurrentFrame(bool isRandom)
 
 void ScoreHandler::EndCurrentGame(bool isRandom)
 {
-	while (1)
+	// このゲームが終わるまでスコアを送信
+	while (true)
 	{
-		// このゲームが終わるまでスコアを送信
-		// ランダムスコアフラグ
-		if (isRandom)
-		{
-			RecordThrow(KdRandom::GetInt(0, BowlingSystemConsts::PinCount - m_currentPinFallen));
-		}
-		else
-		{
-			RecordThrow(0);
-		}
+		RecordAutoThrow(isRandom);
 
-		if (GetNextAction() == NextActions::GameEnd)
+		if (m_nextAction == NextActions::GameEnd)
 		{
 			return;
 		}
 	}
 }
 
+void ScoreHandler::RecordAutoThrow(bool isRandom)
+{
+	// ランダムスコアフラグ
+	RecordThrow(isRandom ? KdRandom::GetInt(0, BowlingSystemConsts::PinCount - m_currentPinFallen) : 0);
+}
+
 void ScoreHandler::SetCurrentFrame(int frameNo)
 {
 	// 有効かの確認
-	if (frameNo > BowlingSystemConsts::LastFrame || frameNo < BowlingSystemConsts::StartFrame)return;
+	if (frameNo > BowlingSystemConsts::LastFrame || frameNo < BowlingSystemConsts::StartFrame) return;
 
 	// 現在のフレーム番号を変更
 	m_currentFrame = frameNo;
 
-	// これ以降のフレームの記録を削除
+	// これ以降のフレームのデータを削除する。
+	// 投球記録は投げた順に並んでいるので、削除対象のフレームの最小の記録番号より後ろは、全て削除対象になる
+	int firstRemovedID = static_cast<int>(m_throwRecord.size());
 	for (int i = frameNo; i <= BowlingSystemConsts::LastFrame; i++)
 	{
-		// 記録があるなら
-		if (m_frameData[i].m_lastThrowID != ScoreHandlerConsts::EmptyDataID)
+		for (const int recordID : m_frameData[i].m_recordID)
 		{
-			// まずは記録削除
-			for (auto& throwRec : m_frameData[i].m_recordID)
+			if (recordID != ScoreHandlerConsts::EmptyDataID)
 			{
-				if (throwRec <= m_frameData[i].m_lastThrowID)
-				{
-					// 一時的に無効値に設定
-					m_throwRecord[throwRec] = 100;
-					throwRec = ScoreHandlerConsts::EmptyDataID;
-				}
+				firstRemovedID = std::min(firstRemovedID, recordID);
 			}
 		}
 
-		// その後残りを削除
-		m_frameData[i].m_frameTotalScore = 0;
-		m_frameData[i].m_lastThrowID = ScoreHandlerConsts::EmptyDataID;
-		m_frameData[i].m_isCalcEnd = false;
-		m_frameData[i].m_mark = FrameMark::None;
+		m_frameData[i].Clear();
 	}
 
-	// 無効値に設定された記録を破壊
-	for (int rec = 0; rec < m_throwRecord.size();)
-	{
-		if (m_throwRecord[rec] == 100)
-		{
-			m_throwRecord.erase(m_throwRecord.begin() + rec);
-		}
-		else
-		{
-			rec++;
-		}
-	}
+	// 投球記録を切り詰め、全体の最終番号をデータサイズ-1に
+	m_throwRecord.resize(static_cast<size_t>(firstRemovedID));
+	m_lastThrowRecID = static_cast<int>(m_throwRecord.size()) - 1;
 
-	// 全体の最終番号をデータサイズ-1に
-	m_lastThrowRecID = m_throwRecord.size() - 1;
-
-	// 投球番号リセット
+	// 投球番号・ピン数・ボーナスをリセット
 	m_currentThrow = 0;
-
-	// ピン数リセット
 	m_currentPinFallen = 0;
-}
-
-void ScoreHandler::UpdateScore()
-{
-	// 終了したフレームまで
-	for (size_t checkFrame = 0; checkFrame < m_currentFrame; checkFrame++)
-	{
-		// 現在フレームデータ
-		FrameData& currentData = m_frameData[checkFrame];
-
-		// 得点未計算か
-		if (!currentData.m_isCalcEnd)
-		{
-			// ここまでの点数
-			int totalScore = 0;
-
-			// 得点計算
-			// 最初のフレームでないなら１つ前のフレームの得点計算が終わっているか
-			// いなければこれ以上繰り返す必要がない（そもそも仕様上ここのreturnが呼ばれたらおかしい）
-			if (checkFrame > 0)
-			{
-				// 前フレームデータ
-				FrameData pastData = m_frameData[checkFrame - 1];
-
-				if (!pastData.m_isCalcEnd)return;
-				// 終わっているならそのスコアを取得
-				else
-				{
-					totalScore += pastData.m_frameTotalScore;
-				}
-			}
-
-			// このフレームのピン数を追加
-			for (size_t checkThrow = 0; checkThrow < BowlingSystemConsts::MaxThrowCount; checkThrow++)
-			{
-				// もしIDが-1の場合これより後は投げていないので飛ばす
-				if (currentData.m_recordID[checkThrow] == ScoreHandlerConsts::EmptyDataID)break;
-
-				totalScore += m_throwRecord[currentData.m_recordID[checkThrow]];
-			}
-
-			// これが最後のフレームなら計算終了
-			if (checkFrame == BowlingSystemConsts::LastFrame)
-			{
-				currentData.m_frameTotalScore = totalScore;
-				currentData.m_isCalcEnd = true;
-				return;
-			}
-
-			// スタート地点のIDを取得
-			size_t baseID = currentData.m_lastThrowID;
-			size_t checkID = baseID;
-
-			// このフレームのマークを確認
-			switch (currentData.m_mark)
-			{
-			// ストライクなら２つ先までのデータを確認する
-			case FrameMark::Strike:
-				// データが足りない場合はリターン
-				if (baseID + ScoreHandlerConsts::NextScoreAdd_Strike > m_lastThrowRecID)return;
-
-				// データ取得
-				for (size_t check = 0; check < ScoreHandlerConsts::NextScoreAdd_Strike; check++)
-				{
-					checkID++;
-					totalScore += m_throwRecord[checkID];
-				}
-
-				break;
-				// スペアなら次のデータを確認する
-			case FrameMark::Spare:
-				// データが足りない場合はリターン
-				if (baseID + ScoreHandlerConsts::NextScoreAdd_Spare > m_lastThrowRecID)return;
-
-				// データ取得
-				for (size_t check = 0; check < ScoreHandlerConsts::NextScoreAdd_Spare; check++)
-				{
-					checkID++;
-					totalScore += m_throwRecord[checkID];
-				}
-
-				break;
-			// マーク無しなら何もしない
-			case FrameMark::None:
-				break;
-			}
-
-			// 計算後の得点を格納し計算完了フラグオン
-			currentData.m_frameTotalScore = totalScore;
-			currentData.m_isCalcEnd = true;
-		}
-	}
-}
-
-void ScoreHandler::CheckNextAction()
-{
-	// ストライクorスペア確認
-	// かつ現在がボーナスでないとき
-	if (m_frameData[m_currentFrame].m_mark != FrameMark::None && !m_isBonusThrow)
-	{
-		// 最終フレームならボーナス投球
-		if (m_currentFrame == BowlingSystemConsts::LastFrame)
-		{
-			BonusThrow();
-			m_isBonusThrow = true;
-		}
-		// でないなら次のフレームに移行
-		else
-		{
-			NextFrame();
-		}
-	}
-	else
-	{
-		// 現在の投球番号を確認
-		switch (m_currentThrow)
-		{
-			// 1投目は次の投球に進む
-		case ScoreHandlerConsts::FirstThrow:
-			NextThrow();
-			break;
-			// 2投目はボーナスかを確認する
-		case ScoreHandlerConsts::SecondThrow:
-			// 最終フレームかどうかを確認
-			if (m_currentFrame == BowlingSystemConsts::LastFrame)
-			{
-				// 最終フレームならボーナス確認
-				if (m_isBonusThrow)
-				{
-					BonusThrow();
-				}
-				else
-				{
-					GameEnd();
-				}
-			}
-			// でないなら次のフレーム
-			else
-			{
-				NextFrame();
-			}
-			break;
-			// 3投目はゲーム終了確定
-		case ScoreHandlerConsts::BonusThrow:
-			GameEnd();
-			break;
-		}
-	}
+	m_isBonusThrow = false;
 }
