@@ -1,84 +1,86 @@
 ﻿#include "UserSaveManager.h"
+
+// マネージャー
 #include "../Scene/SceneManager.h"
+
+namespace
+{
+	// セーブデータのパス
+	constexpr const char* kSaveDataPath = "Asset/Data/StageData/StageSaveData.json";
+}
+
+// ============================================================
+// 初期化
+// ============================================================
 
 void UserSaveManager::Init()
 {
-	if (!LoadUserSaveData())
-	{
-		//ロード失敗時の処理があるなら書く
-	}
+	// ロードに失敗した場合は、セーブデータ無しとして扱う
+	LoadUserSaveData();
 }
+
+// ============================================================
+// セーブデータの更新
+// ============================================================
 
 bool UserSaveManager::UpdateSave(int score)
 {
-	// 更新確認
-	auto recordData = WorkUserSave();
+	// 有効なステージ番号でなければ保存しない（読み込み時と同じ条件）
+	const int stageNo = SCENEMGR.GetStageNo();
+	if (stageNo <= 0) return false;
 
-	// スコアが増えていたら
-	if (score > recordData->m_bestScore)
-	{
-		// スコア更新
-		recordData->m_bestScore = score;
+	// スコアが増えていなければ更新しない（セーブデータが無いステージは、0点からの更新として扱う）
+	const StageSaveData* current = GetUserSave(stageNo);
+	const int bestScore = current ? current->m_bestScore : 0;
+	if (score <= bestScore) return false;
 
-		// セーブ
-		SaveUserSaveData();
+	// スコア更新（セーブデータが無ければ新規作成）
+	StageSaveData& data = m_stageSave[stageNo];
+	data.m_stageNo = stageNo;
+	data.m_bestScore = score;
 
-		// 更新した
-		return true;
-	}
+	// セーブ
+	SaveUserSaveData();
 
-	// 更新していない
-	return false;
+	// 更新した
+	return true;
 }
+
+// ============================================================
+// セーブデータの取得
+// ============================================================
 
 const StageSaveData* UserSaveManager::GetUserSave(int stageNo) const
 {
-	auto it = m_stageSave.find(stageNo);
-	if (it != m_stageSave.end())
-	{
-		return &(it->second);
-	}
-	return nullptr;
+	const auto it = m_stageSave.find(stageNo);
+	return (it != m_stageSave.end()) ? &it->second : nullptr;
 }
 
 const StageSaveData* UserSaveManager::GetUserSave() const
 {
-	//現在のステージ番号を見る
+	// 現在のステージ番号を見る
 	return GetUserSave(SCENEMGR.GetStageNo());
 }
 
 StageSaveData* UserSaveManager::WorkUserSave()
 {
-	auto it = m_stageSave.find(SCENEMGR.GetStageNo());
-	if (it != m_stageSave.end())
-	{
-		return &(it->second);
-	}
-	return nullptr;
+	const auto it = m_stageSave.find(SCENEMGR.GetStageNo());
+	return (it != m_stageSave.end()) ? &it->second : nullptr;
 }
+
+// ============================================================
+// 読み込み・保存
+// ============================================================
 
 bool UserSaveManager::LoadUserSaveData()
 {
-	// パスはクラス内部に直書きで保持
-	const std::string masterJsonPath = "Asset/Data/StageData/StageSaveData.json";
+	// ファイルが開けない場合
+	std::ifstream file(kSaveDataPath);
+	if (!file.is_open()) return false;
 
-	std::ifstream file(masterJsonPath);
-	if (!file.is_open())
-	{
-		return false; // ファイルが開けない場合
-	}
-
-	nlohmann::json rootJson;
-	try
-	{
-		file >> rootJson;
-	}
-	catch (...)
-	{
-		file.close();
-		return false; // JSONの構文エラー等
-	}
-	file.close();
+	// JSONの構文エラー等、または配列でない場合
+	const nlohmann::json rootJson = nlohmann::json::parse(file, nullptr, false);
+	if (rootJson.is_discarded() || !rootJson.is_array()) return false;
 
 	// 既存データをクリア
 	m_stageSave.clear();
@@ -86,6 +88,8 @@ bool UserSaveManager::LoadUserSaveData()
 	// 配列要素を1つずつ走査して構造体に格納
 	for (const auto& item : rootJson)
 	{
+		if (!item.is_object()) continue;
+
 		StageSaveData data;
 
 		// .value("キー名", デフォルト値) を使うことで、キーが存在しなくても安全に取得可能
@@ -104,22 +108,23 @@ bool UserSaveManager::LoadUserSaveData()
 
 bool UserSaveManager::SaveUserSaveData()
 {
+	// ステージ番号順にセーブデータを並べる
 	nlohmann::json rootJson = nlohmann::json::array();
-
-	// 3. 配置オブジェクト一覧
-	for (const auto& obj : m_stageSave)
+	for (const auto& pair : m_stageSave)
 	{
 		nlohmann::json jObj;
-		jObj["stageNo"] = obj.second.m_stageNo;
-		jObj["bestScore"] = obj.second.m_bestScore;
+		jObj["stageNo"] = pair.second.m_stageNo;
+		jObj["bestScore"] = pair.second.m_bestScore;
 
 		rootJson.push_back(jObj);
 	}
 
-	std::ofstream outFile("Asset/Data/StageData/StageSaveData.json");
+	std::ofstream outFile(kSaveDataPath);
 	if (!outFile.is_open()) return false;
 
 	outFile << rootJson.dump(4);
 	outFile.close();
-	return true;
+
+	// 書き込みに失敗していないか
+	return !outFile.fail();
 }

@@ -1,6 +1,55 @@
 ﻿#include "CursorManager.h"
-#include "../main.h"
+
+// ゲームオブジェクト
 #include "../GameObject/UI/MouseCursor/MouseCursor.h"
+
+// 定数
+#include "../Const/WindowConsts.h"
+
+// アプリケーション
+#include "../main.h"
+
+namespace
+{
+	// ウィンドウ中央（クライアント座標）
+	constexpr POINT kCenterCursorPos =
+	{
+		static_cast<LONG>(WindowSizeConsts::WindowWidth / 2.0f),
+		static_cast<LONG>(WindowSizeConsts::WindowHeight / 2.0f)
+	};
+
+	// 自分のウィンドウがアクティブか
+	bool IsOwnWindowActive()
+	{
+		return GetForegroundWindow() == Application::Instance().GetWindowHandle();
+	}
+
+	// カーソル画像のパス（番号は1始まり）
+	std::string GetCursorTexPath(size_t index)
+	{
+		return "Asset/Textures/Cursor/Cursor" + std::to_string(index + 1) + ".png";
+	}
+
+	// スクリーン座標を、ウィンドウ中心を原点・Y上向きの座標に変換する
+	POINT FixCursorPos(POINT screenPos)
+	{
+		// クライアント座標に変換
+		ScreenToClient(Application::Instance().GetWindowHandle(), &screenPos);
+
+		// 中心を原点に
+		screenPos.x -= kCenterCursorPos.x;
+		screenPos.y -= kCenterCursorPos.y;
+
+		// Y反転
+		screenPos.y = -screenPos.y;
+
+		return screenPos;
+	}
+}
+
+// ============================================================
+// 初期化・更新・描画
+// ============================================================
 
 void CursorManager::Init()
 {
@@ -13,49 +62,72 @@ void CursorManager::Init()
 
 void CursorManager::Update()
 {
-	// カーソル位置取得
+	// カーソル位置を取得して、修正して格納（取得に失敗したら前のフレームの値を保つ）
 	POINT cursorPos;
-	GetCursorPos(&cursorPos);
+	if (GetCursorPos(&cursorPos))
+	{
+		m_cursorPos = FixCursorPos(cursorPos);
+	}
 
-	// 修正して格納
-	m_cursorPos = FixCursorPos(cursorPos);
-
-	// マウス固定ならカーソル位置を中央に
+	// マウス固定中：自分のウィンドウがアクティブなときだけ中央に戻す。
+	// 非アクティブなときは、他のウィンドウの操作を妨げず、移動量も 0 として扱う
 	if (m_isMouseLocked)
 	{
-		SetCursorPosToCenter();
+		if (IsOwnWindowActive())
+		{
+			SetCursorPosToCenter();
+		}
+		else
+		{
+			m_cursorPos = POINT{ 0, 0 };
+		}
 	}
 
 	// DEBUG
-	KdDebugGUI::Instance().Watch(LogSheet::General, "CursorPos", "%.2f,%.2f", (float)m_cursorPos.x, (float)m_cursorPos.y);
+	KdDebugGUI::Instance().Watch(LogSheet::General, "CursorPos", "%.2f,%.2f", static_cast<float>(m_cursorPos.x), static_cast<float>(m_cursorPos.y));
 }
 
 void CursorManager::DrawCursor()
 {
-	// 描画フラグオンなら描画
-	if (m_isShowCursor)
-	{
-		m_spCursor->DrawCursor(m_cursorTex[(size_t)m_currentTex], GetFixedCursorPosVec2());
-	}
+	// 表示フラグがオフ、またはカーソルが未生成なら描画しない
+	if (!m_isShowCursor || !m_spCursor) return;
+
+	m_spCursor->DrawCursor(m_cursorTex[static_cast<size_t>(m_currentTex)], GetFixedCursorPosVec2());
+}
+
+// ============================================================
+// 位置の設定
+// ============================================================
+
+void CursorManager::SetCursorPosToCenter()
+{
+	SetCursorToTargetPos(kCenterCursorPos);
 }
 
 void CursorManager::SetCursorToTargetPos(POINT pos)
 {
-	POINT _returnPos = pos;
-	ClientToScreen(Application::Instance().GetWindowHandle(), &_returnPos);
-	SetCursorPos(_returnPos.x, _returnPos.y);
+	// クライアント座標 → スクリーン座標
+	ClientToScreen(Application::Instance().GetWindowHandle(), &pos);
+	SetCursorPos(pos.x, pos.y);
 }
+
+// ============================================================
+// マウス固定のオンオフ
+// ============================================================
 
 void CursorManager::LockCursor()
 {
 	// マウス固定フラグオン
 	m_isMouseLocked = true;
 
-	// カーソル位置を中央に
-	SetCursorPosToCenter();
+	// カーソル位置を中央に（自分のウィンドウがアクティブなときだけ）
+	if (IsOwnWindowActive())
+	{
+		SetCursorPosToCenter();
+	}
 
-	// 変数を合わせる
-	m_cursorPos = FixCursorPos(CursorManagerConsts::CenterCursorPos);
+	// 変数を合わせる（中央からの移動量は 0）
+	m_cursorPos = POINT{ 0, 0 };
 }
 
 void CursorManager::UnlockCursor()
@@ -64,34 +136,15 @@ void CursorManager::UnlockCursor()
 	m_isMouseLocked = false;
 }
 
-void CursorManager::SetCursorPosToCenter()
-{
-	SetCursorToTargetPos(CursorManagerConsts::CenterCursorPos);
-}
+// ============================================================
+// 内部処理
+// ============================================================
 
 void CursorManager::LoadCursorTextures()
 {
-	for (size_t i = 0; i < (size_t)CursorTexType::Number; i++)
+	for (size_t i = 0; i < m_cursorTex.size(); i++)
 	{
-		// 生成
 		m_cursorTex[i] = std::make_shared<KdTexture>();
-		
-		// 事前に定めたマクロでロード
-		m_cursorTex[i]->Load(TEXPATH);
+		m_cursorTex[i]->Load(GetCursorTexPath(i));
 	}
-}
-
-POINT CursorManager::FixCursorPos(POINT cursorPos)
-{
-	// クライアント座標に変換
-	ScreenToClient(Application::Instance().GetWindowHandle(), &cursorPos);
-
-	// 中心に指定
-	cursorPos.x -= 640.0f;
-	cursorPos.y -= 360.0f;
-
-	// Y反転
-	cursorPos.y *= -1.0f;
-
-	return cursorPos;
 }

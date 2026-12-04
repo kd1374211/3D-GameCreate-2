@@ -1,31 +1,33 @@
 ﻿#pragma once
 
-// --- ① レイヤーの定義 ---
+// ============================================================
+// レイヤーの定義
+// ============================================================
 namespace Layers
 {
 	// オブジェクトレイヤー（細かな分類）
-	static constexpr JPH::ObjectLayer TERRAIN = 0;
-	static constexpr JPH::ObjectLayer FINISHAREA = 1;
-	static constexpr JPH::ObjectLayer SPEEDUPAREA = 2;
-	static constexpr JPH::ObjectLayer BOWLINGBALL = 3;
-	static constexpr JPH::ObjectLayer BOWLINGPIN = 4;
-	static constexpr JPH::ObjectLayer NUM_LAYERS = 5;
+	inline constexpr JPH::ObjectLayer TERRAIN = 0;
+	inline constexpr JPH::ObjectLayer FINISHAREA = 1;
+	inline constexpr JPH::ObjectLayer SPEEDUPAREA = 2;
+	inline constexpr JPH::ObjectLayer BOWLINGBALL = 3;
+	inline constexpr JPH::ObjectLayer BOWLINGPIN = 4;
+	inline constexpr JPH::ObjectLayer NUM_LAYERS = 5;
 
 	// ブロードフェーズレイヤー（大雑把な分類）
-	static constexpr JPH::BroadPhaseLayer BP_NON_MOVING(0);
-	static constexpr JPH::BroadPhaseLayer BP_MOVING(1);
-	static constexpr JPH::uint BP_NUM_LAYERS = 2;
-};
+	inline constexpr JPH::BroadPhaseLayer BP_NON_MOVING(0);
+	inline constexpr JPH::BroadPhaseLayer BP_MOVING(1);
+	inline constexpr JPH::uint BP_NUM_LAYERS = 2;
+}
 
-// -----------------------------------------------------------------
-// 汎用レイヤーフィルター定義（Jolt 用）
-// -----------------------------------------------------------------
+// ============================================================
+// 汎用レイヤーフィルター（Jolt 用。レイキャストなどで使う）
+// ============================================================
 
-/// @brief 歩行・接地判定用（TERRAIN や 将来の動く床のみを通す）
+// 歩行・接地判定用（TERRAIN や将来の動く床のみを通す）
 class GroundObjectFilter : public JPH::ObjectLayerFilter
 {
 public:
-	virtual bool ShouldCollide(JPH::ObjectLayer inLayer) const override
+	bool ShouldCollide(JPH::ObjectLayer inLayer) const override
 	{
 		// 地形判定に含めたいレイヤーを追加・管理する
 		return inLayer == Layers::TERRAIN;
@@ -37,137 +39,157 @@ public:
 class NonGroundObjectFilter : public JPH::ObjectLayerFilter
 {
 public:
-	virtual bool ShouldCollide(JPH::ObjectLayer inLayer) const override
+	bool ShouldCollide(JPH::ObjectLayer inLayer) const override
 	{
 		// 地形レイヤー以外のオブジェクト（ピン・ギミック・プレイヤー等）のみ true を返す
 		return inLayer != Layers::TERRAIN;
 	}
-
 };
 
-/// @brief 物理・ギミック用（センサーや不可視判定を除外したいレイキャスト用）
+// 物理・ギミック用（センサーや不可視判定を除外したいレイキャスト用）
 class SolidOnlyObjectFilter : public JPH::ObjectLayerFilter
 {
 public:
-	virtual bool ShouldCollide(JPH::ObjectLayer inLayer) const override
+	bool ShouldCollide(JPH::ObjectLayer inLayer) const override
 	{
 		return inLayer != Layers::FINISHAREA && inLayer != Layers::SPEEDUPAREA;
 	}
 };
 
-// ↓ボディーフィルタ
+// ============================================================
+// ボディフィルター
+// ============================================================
 
-// 追加型ボディーフィルタ
-class AdditionTypeBodyFilter :public JPH::BodyFilter
+// 追加型ボディフィルター（追加したボディだけ、または追加したボディ以外だけを対象にする）
+class AdditionTypeBodyFilter : public JPH::BodyFilter
 {
 public:
 
-	AdditionTypeBodyFilter(bool isCollide) { bIsCollide = isCollide; }
+	// isCollide が true なら追加したボディだけが対象、false なら追加したボディ以外が対象
+	explicit AdditionTypeBodyFilter(bool isCollide) : m_isCollide(isCollide) {}
 
-	void AddBody(const JPH::BodyID& id) { bodyIDList.push_back(id); }
-	virtual bool ShouldCollide(const JPH::BodyID& inBodyID) const override
-	{
-		// リストを見て見つかればフラグを返す
-		for (const auto& ID : bodyIDList)
-		{
-			if (ID == inBodyID)return bIsCollide;
-		}
-
-		// 見つからなければ反対
-		return !bIsCollide;
-	}
+	void AddBody(const JPH::BodyID& id) { m_bodyIDList.push_back(id); }
 
 	// 後から変更したいとき用
-	void SetIsCollide(bool isCollide) { bIsCollide = isCollide; }
+	void SetIsCollide(bool isCollide) { m_isCollide = isCollide; }
+
+	bool ShouldCollide(const JPH::BodyID& inBodyID) const override
+	{
+		// リストに見つかれば m_isCollide、見つからなければその反対
+		const bool isListed = std::find(m_bodyIDList.begin(), m_bodyIDList.end(), inBodyID) != m_bodyIDList.end();
+		return isListed ? m_isCollide : !m_isCollide;
+	}
 
 private:
 
-	bool bIsCollide;
-	std::vector<JPH::BodyID> bodyIDList;
-
+	bool m_isCollide;
+	std::vector<JPH::BodyID> m_bodyIDList;
 };
 
-// --- ② オブジェクトレイヤー同士の衝突判定フィルター ---
-// 「プレイヤー同士は当たるか？」「床と床は当たるか？」などを判定します。
+// ============================================================
+// オブジェクトレイヤー同士の衝突判定フィルター
+// 「プレイヤー同士は当たるか？」「床と床は当たるか？」などを判定する
+// ============================================================
 class ObjectLayerPairFilterImpl : public JPH::ObjectLayerPairFilter
 {
 public:
-	virtual bool ShouldCollide(JPH::ObjectLayer inObject1, JPH::ObjectLayer inObject2) const override
+
+	ObjectLayerPairFilterImpl()
 	{
-		switch (inObject1)
-		{
-		case Layers::TERRAIN:
-			return inObject2 == Layers::BOWLINGBALL||inObject2 == Layers::BOWLINGPIN; // 地形は動くものと当たる
-		case Layers::FINISHAREA:
-		case Layers::SPEEDUPAREA:
-			return inObject2 == Layers::BOWLINGBALL;
-		case Layers::BOWLINGBALL:
-			return true; // プレイヤーはそのまま
-		case Layers::BOWLINGPIN:
-			return inObject2 != Layers::FINISHAREA && inObject2 != Layers::SPEEDUPAREA;
-		default:
-			return false;
-		}
+		// 衝突する組み合わせを登録する（順序は問わない。登録した組み合わせは、左右どちらから判定しても同じ結果になる）
+		SetCollide(Layers::TERRAIN, Layers::BOWLINGBALL);		// 地形は動くものと当たる
+		SetCollide(Layers::TERRAIN, Layers::BOWLINGPIN);
+		SetCollide(Layers::FINISHAREA, Layers::BOWLINGBALL);	// エリアはボールとだけ当たる
+		SetCollide(Layers::SPEEDUPAREA, Layers::BOWLINGBALL);
+		SetCollide(Layers::BOWLINGBALL, Layers::BOWLINGBALL);
+		SetCollide(Layers::BOWLINGBALL, Layers::BOWLINGPIN);
+		SetCollide(Layers::BOWLINGPIN, Layers::BOWLINGPIN);
 	}
+
+	bool ShouldCollide(JPH::ObjectLayer inObject1, JPH::ObjectLayer inObject2) const override
+	{
+		// 未登録のレイヤーは当たらない
+		if (inObject1 >= Layers::NUM_LAYERS || inObject2 >= Layers::NUM_LAYERS) return false;
+
+		return m_collide[inObject1][inObject2];
+	}
+
+private:
+
+	void SetCollide(JPH::ObjectLayer layer1, JPH::ObjectLayer layer2)
+	{
+		m_collide[layer1][layer2] = true;
+		m_collide[layer2][layer1] = true;
+	}
+
+	bool m_collide[Layers::NUM_LAYERS][Layers::NUM_LAYERS] = {};
 };
 
-// --- ③ オブジェクトレイヤーとブロードフェーズの仲介役 ---
-// 「このオブジェクトレイヤーは、どっちの大雑把グループに属するか」をJoltに教えます。
+// ============================================================
+// オブジェクトレイヤーとブロードフェーズの仲介役
+// 「このオブジェクトレイヤーは、どっちの大雑把グループに属するか」を Jolt に教える
+// ============================================================
 class BPLayerInterfaceImpl : public JPH::BroadPhaseLayerInterface
 {
 public:
+
 	BPLayerInterfaceImpl()
 	{
-		// マッピングの登録
-		mObjectToBroadPhase[Layers::TERRAIN] = Layers::BP_NON_MOVING;
-		mObjectToBroadPhase[Layers::FINISHAREA] = Layers::BP_NON_MOVING;
-		mObjectToBroadPhase[Layers::SPEEDUPAREA] = Layers::BP_NON_MOVING;
-		mObjectToBroadPhase[Layers::BOWLINGBALL] = Layers::BP_MOVING;
-		mObjectToBroadPhase[Layers::BOWLINGPIN] = Layers::BP_MOVING;
+		// マッピングの登録（オブジェクトレイヤーを追加したら、ここにも登録する）
+		m_objectToBroadPhase[Layers::TERRAIN] = Layers::BP_NON_MOVING;
+		m_objectToBroadPhase[Layers::FINISHAREA] = Layers::BP_NON_MOVING;
+		m_objectToBroadPhase[Layers::SPEEDUPAREA] = Layers::BP_NON_MOVING;
+		m_objectToBroadPhase[Layers::BOWLINGBALL] = Layers::BP_MOVING;
+		m_objectToBroadPhase[Layers::BOWLINGPIN] = Layers::BP_MOVING;
 	}
 
-	virtual JPH::uint GetNumBroadPhaseLayers() const override
+	JPH::uint GetNumBroadPhaseLayers() const override
 	{
 		return Layers::BP_NUM_LAYERS;
 	}
 
-	virtual JPH::BroadPhaseLayer GetBroadPhaseLayer(JPH::ObjectLayer inLayer) const override
+	JPH::BroadPhaseLayer GetBroadPhaseLayer(JPH::ObjectLayer inLayer) const override
 	{
-		return mObjectToBroadPhase[inLayer];
+		JPH_ASSERT(inLayer < Layers::NUM_LAYERS);
+		return m_objectToBroadPhase[inLayer];
 	}
 
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
-	virtual const char* GetBroadPhaseLayerName(JPH::BroadPhaseLayer inLayer) const override
+	const char* GetBroadPhaseLayerName(JPH::BroadPhaseLayer inLayer) const override
 	{
 		switch ((JPH::BroadPhaseLayer::Type)inLayer)
 		{
 		case (JPH::BroadPhaseLayer::Type)Layers::BP_NON_MOVING:	return "NON_MOVING";
 		case (JPH::BroadPhaseLayer::Type)Layers::BP_MOVING:		return "MOVING";
-		default:                                                return "INVALID";
+		default:												return "INVALID";
 		}
 	}
 #endif
 
 private:
-	JPH::BroadPhaseLayer mObjectToBroadPhase[Layers::NUM_LAYERS];
+
+	JPH::BroadPhaseLayer m_objectToBroadPhase[Layers::NUM_LAYERS];
 };
 
-// --- ④ ブロードフェーズレイヤー同士の衝突判定フィルター ---
-// 高速化のため、大雑把グループ同士でそもそも衝突する可能性があるかを判定します。
+// ============================================================
+// オブジェクトレイヤーとブロードフェーズレイヤーの衝突判定フィルター
+// 高速化のため、大雑把グループ同士でそもそも衝突する可能性があるかを判定する
+// ============================================================
 class ObjectVsBroadPhaseLayerFilterImpl : public JPH::ObjectVsBroadPhaseLayerFilter
 {
 public:
-	virtual bool ShouldCollide(JPH::ObjectLayer inLayer1, JPH::BroadPhaseLayer inLayer2) const override
+
+	bool ShouldCollide(JPH::ObjectLayer inLayer1, JPH::BroadPhaseLayer inLayer2) const override
 	{
 		switch (inLayer1)
 		{
 		case Layers::TERRAIN:
 		case Layers::FINISHAREA:
 		case Layers::SPEEDUPAREA:
-			return inLayer2 == Layers::BP_MOVING; // 動かないグループは、動くグループとだけ衝突する
+			return inLayer2 == Layers::BP_MOVING;	// 動かないグループは、動くグループとだけ衝突する
 		case Layers::BOWLINGBALL:
 		case Layers::BOWLINGPIN:
-			return true; // 動くグループは、何とでも衝突する
+			return true;							// 動くグループは、何とでも衝突する
 		default:
 			return false;
 		}

@@ -1,25 +1,41 @@
 ﻿#include "PinBase.h"
-#include "../../../Scene/SceneManager.h"
-#include "../../../StageManager/StageManager.h"
+
+// ゲームオブジェクト
 #include "../../Effect/EffectManager.h"
+
+// 定数
+#include "../../../Const/BowlingSystemConst.h"
+
+// マネージャー
+#include "../../../Scene/SceneManager.h"
 #include "../../../Sound/SoundManager.h"
+#include "../../../StageManager/StageManager.h"
+
+namespace
+{
+	// JPH::Vec3 → Math::Vector3
+	Math::Vector3 ToVec3(const JPH::Vec3& v)
+	{
+		return Math::Vector3(v.GetX(), v.GetY(), v.GetZ());
+	}
+}
+
+// ============================================================
+// 基本サイクル
+// ============================================================
 
 void PinBase::JoltUpdate(float fixedDeltaTime)
 {
-	// 非活性状態ならリターン
-	if (!m_isActive) return;
+	// 溜まっている物理リクエストを実行（非活性に戻す処理もあるので、活性状態に関わらず先に行う）
+	ApplyPhysicsRequests();
 
-	if (STAGEMGR.IsEditMode())
-	{
-		// エディット中は物理ボディの位置を動かさず、
-		// STAGEMGR からもらった Position / Rotation をそのまま維持する
-		return;
-	}
+	// 非活性、またはエディットモード中は処理しない
+	// （エディット中は物理ボディの位置を動かさず、STAGEMGR からもらった Position / Rotation をそのまま維持する）
+	if (!m_isActive || STAGEMGR.IsEditMode()) return;
 
 	// 吹っ飛び待機があるなら実行
 	if (m_isHitPending)
 	{
-		// 待機力を強くして加える
 		m_cPhysics->AddImpulse(m_pendingVelocity);
 
 		// 次呼ばれないように
@@ -29,12 +45,8 @@ void PinBase::JoltUpdate(float fixedDeltaTime)
 
 void PinBase::PostJoltUpdate()
 {
-	// 非活性状態ならリターン
-	if (!m_isActive) return;
-	// エディットモード中もリターン
-	if (STAGEMGR.IsEditMode())return;
-	// 物理コンポーネントおよび BodyID の生存確認
-	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid()) return;
+	// 非活性、エディットモード中、物理ボディが無いときは処理しない
+	if (!m_isActive || STAGEMGR.IsEditMode() || !HasValidBody()) return;
 
 	// 1. 1ステップ前の確定座標を保持（ステップ単位の移動量計算用）
 	m_prevPos = m_pos;
@@ -50,77 +62,33 @@ void PinBase::PostJoltUpdate()
 
 	// 4. 移動中かの判定（固定ステップ時間基準で判定）
 	m_isMoving = CheckIsMoving();
+
+	// 5. PostUpdate の予測位置の計算で使う物理状態を保存
+	CachePhysicsState();
 }
 
 void PinBase::PostUpdate()
 {
-	// DEBUG 
-	KdDebugGUI::Instance().Watch(LogSheet::General, "PinID,IsFallen,IsMoving", "%d,%d,%d", m_pinIndex, m_isFallen, m_isMoving);
-	KdDebugGUI::Instance().Watch(LogSheet::Physics, "PinID,IsPhysicsActive", "%d,%d", m_pinIndex, PHYSICSMGR.GetBodyInterface().IsActive(m_cPhysics->GetBodyID()));
+	WatchDebugInfo();
 
-	// 非活性状態ならリターン
-	if (!m_isActive) return;
-
-	// 物理コンポーネントおよび BodyID の生存確認
-	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid()) return;
+	// 非活性、または物理ボディが無いときは処理しない
+	if (!m_isActive || !HasValidBody()) return;
 
 	// 描画用の基準座標・回転（m_pos / m_rot は PostJoltUpdate() の確定値のまま保持）
 	Math::Vector3 drawPos = m_pos;
 	Math::Quaternion drawRot = m_rot;
 
 	// Accumulate（端数時間）を使った未来の予想位置・回転の算出
-	// ※エディットモード中や、Jolt上でボディがスリープ（静止）している場合は予測しない
-	if (!STAGEMGR.IsEditMode() && PHYSICSMGR.GetBodyInterface().IsActive(m_cPhysics->GetBodyID()))
-	{
-		float remainTime = SCENEMGR.GetAccumulateTime();
-
-		if (remainTime > 0.0f)
-		{
-			// --- 位置の予測 ---
-			JPH::Vec3 joltVel = m_cPhysics->GetLinearVelocity();
-			Math::Vector3 vel(joltVel.GetX(), joltVel.GetY(), joltVel.GetZ());
-
-			if (vel.LengthSquared() > 1e-6f)
-			{
-				drawPos += vel * remainTime;
-			}
-
-			// 吹っ飛んで空中に浮いている場合などのために重力を加算
-			if (std::abs(vel.y) > 0.01f)
-			{
-				JPH::Vec3 gravity = PHYSICSMGR.GetSystem().GetGravity();
-				Math::Vector3 gravVec(gravity.GetX(), gravity.GetY(), gravity.GetZ());
-				drawPos += 0.5f * gravVec * (remainTime * remainTime);
-			}
-
-			// --- 回転の予測（ピンが倒れる・弾け飛ぶ回転を滑らかにする） ---
-			JPH::Vec3 joltAngVel = m_cPhysics->GetAngularVelocity();
-			Math::Vector3 angVel(joltAngVel.GetX(), joltAngVel.GetY(), joltAngVel.GetZ());
-			float angSpeed = angVel.Length();
-
-			if (angSpeed > 1e-5f)
-			{
-				Math::Vector3 axis = angVel / angSpeed;
-				float angle = angSpeed * remainTime;
-				Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(axis, angle);
-				drawRot = m_rot * deltaRot;
-				drawRot.Normalize();
-			}
-		}
-	}
+	InterpolateTransform(drawPos, drawRot);
 
 	// Matrix更新（描画用の drawPos / drawRot のみを使用）
-	Math::Matrix trans = Math::Matrix::CreateTranslation(drawPos);
-	Math::Matrix rotMat = Math::Matrix::CreateFromQuaternion(drawRot);
-	m_mWorld = rotMat * trans;
+	m_mWorld = Math::Matrix::CreateFromQuaternion(drawRot) * Math::Matrix::CreateTranslation(drawPos);
 }
 
 void PinBase::DrawLit()
 {
-	// 非活性状態ならリターン
-	if (!m_isActive) return;
-	// 描画しないならリターン
-	if (!m_isDraw) return;
+	// 非活性状態、描画しない、またはモデルが無いならリターン
+	if (!m_isActive || !m_isDraw || !m_model) return;
 
 	// トゥーン切り替え
 	KdShaderManager::Instance().m_StandardShader.SetToonEnable(true);
@@ -138,35 +106,70 @@ void PinBase::DrawLit()
 
 void PinBase::GenerateDepthMapFromLight()
 {
-	// 非活性状態ならリターン
-	if (!m_isActive) return;
-	// 描画しないならリターン
-	if (!m_isDraw) return;
+	// 非活性状態、描画しない、またはモデルが無いならリターン
+	if (!m_isActive || !m_isDraw || !m_model) return;
 
 	// 描画
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
 }
 
-void PinBase::ActivateBody()
+// ============================================================
+// 召喚・リセット
+// ============================================================
+
+void PinBase::Spawn(const Math::Vector3& pos, const Math::Quaternion& rot, int index)
 {
-	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid()||m_cPhysics->IsActive()) return;
-	m_cPhysics->ActivateBody();
+	// 既に活性化状態ならリターン
+	if (m_isActive) return;
+
+	// 1. 状態・速度のリセット
+	Reset();
+
+	// 2. 位置と回転の設定（物理への反映と非活性化は、JoltUpdate で行う）
+	m_pos = pos;
+	m_rot = rot;
+	m_spawnPos = pos;
+	m_prevPos = pos;
+	m_isPlacementPending = true;
+	m_isPhysicsActive = false;	// 反映されるまでは、予測位置の計算をしない
+
+	// 3. 使用状態・判定・管理番号の設定
+	m_isActive = true;
+	m_isDraw = true;
+	m_isCheckFallen = true;
+	m_pinIndex = index;
 }
 
-void PinBase::DeactivateBody()
+void PinBase::Despawn()
 {
-	if (!m_cPhysics || m_cPhysics->GetBodyID().IsInvalid() || !m_cPhysics->IsActive()) return;
-	m_cPhysics->DeactivateBody();
+	// もし非活性状態ならリターン
+	if (!m_isActive) return;
+
+	// 0. 一応当たらない位置に飛ばす（物理への反映と非活性化は、JoltUpdate で行う）
+	m_pos = PinBaseConsts::InactivePinPos;
+	m_isPlacementPending = true;
+	m_isPhysicsActive = false;
+
+	// 1. 念のためリセット
+	Reset();
+
+	// 2. 使用状態を非活性にする
+	m_isActive = false;
+	m_isDraw = false;
+
+	// 3. 倒れ確認判定を一応オフに
+	m_isCheckFallen = false;
+
+	// 4. ピンの管理番号を無効値に
+	m_pinIndex = -1;
 }
 
 void PinBase::Reset()
 {
-	// 物理コンポーネントのリセット
-	if (m_cPhysics)
-	{
-		m_cPhysics->SetLinearVelocity(JPH::Vec3::sZero());
-		m_cPhysics->SetAngularVelocity(JPH::Vec3::sZero());
-	}
+	// 物理（速度のゼロ化）は JoltUpdate で行う
+	m_isVelocityResetPending = true;
+	m_cachedLinearVel = Math::Vector3::Zero;
+	m_cachedAngularVel = Math::Vector3::Zero;
 
 	// 状態のリセット
 	m_isFallen = false;
@@ -177,75 +180,60 @@ void PinBase::Reset()
 	m_prevPos = Math::Vector3::Zero;
 }
 
-void PinBase::Spawn(Math::Vector3 pos, Math::Quaternion rot, int index)
+// ============================================================
+// 物理ボディの活性・非活性
+// ============================================================
+
+void PinBase::ActivateBody()
 {
-	// 既に活性化状態ならリターン
-	if (m_isActive) return;
+	if (!HasValidBody() || m_cPhysics->IsActive()) return;
 
-	// 1. 状態・速度のリセット
-	Reset();
-
-	// 2. 位置と回転の設定
-	SetPos(pos);
-	SetRot(rot);
-	m_spawnPos = pos;
-	m_prevPos = pos;
-
-	// 3. 物理ボディを非活性化
-	DeactivateBody();
-
-	// 4. 使用状態・判定・管理番号の設定
-	m_isActive = true;
-	m_isDraw = true;
-	m_isCheckFallen = true;
-	m_pinIndex = index;
+	m_cPhysics->ActivateBody();
 }
 
-void PinBase::Despawn()
+void PinBase::DeactivateBody()
 {
-	// もし非活性状態ならリターン
-	if (!m_isActive)return;
+	if (!HasValidBody() || !m_cPhysics->IsActive()) return;
 
-	// 0.一応当たらない位置に飛ばす
-	SetPos(PinBaseConsts::InactivePinPos);
-
-	// 1.念のためリセット
-	Reset();
-
-	// 2.使用状態を非活性にする
-	m_isActive = false;
-	m_isDraw = false;
-	DeactivateBody();
-
-	// 3.倒れ確認判定を一応オフに
-	m_isCheckFallen = false;
-
-	// 4.ピンの管理番号を無効値に
-	m_pinIndex = -1;
+	m_cPhysics->DeactivateBody();
 }
 
-void PinBase::SetPos(const Math::Vector3 pos)
+// ============================================================
+// 位置・回転
+// ============================================================
+
+void PinBase::SetPos(const Math::Vector3& pos)
 {
 	// ゲーム内の変数を変更
 	m_pos = pos;
 
 	// Joltに反映
-	m_cPhysics->SetPosition(JPH::Vec3(pos.x, pos.y, pos.z));
+	if (m_cPhysics)
+	{
+		m_cPhysics->SetPosition(JPH::Vec3(pos.x, pos.y, pos.z));
+	}
 }
 
-void PinBase::SetRot(const Math::Quaternion rot)
+void PinBase::SetRot(const Math::Quaternion& rot)
 {
 	// ゲーム内の変数を変更
 	m_rot = rot;
 
 	// Joltに反映
-	m_cPhysics->SetRotation(JPH::Quat(rot.x, rot.y, rot.z, rot.w));
+	if (m_cPhysics)
+	{
+		m_cPhysics->SetRotation(JPH::Quat(rot.x, rot.y, rot.z, rot.w));
+	}
 }
+
+// ============================================================
+// 外部からの通知
+// ============================================================
 
 void PinBase::OnHit(JPH::Vec3 vel)
 {
 	// もう当たっているならリターン
-	if (m_isHit)return;
+	if (m_isHit) return;
 
 	// 吹っ飛び待機
 	m_isHitPending = true;
@@ -263,14 +251,48 @@ void PinBase::OnHit(JPH::Vec3 vel)
 	}
 
 	const int randIdx = KdRandom::GetInt(1, PinBaseConsts::PinHitEffectScaleRandNum) - 1;
+	const float randRange = PinBaseConsts::PinHitEffectRandRot;
 	const Math::Vector3 randRot(
-		KdRandom::GetFloat(-0.6f, 0.6f),
-		KdRandom::GetFloat(-0.6f, 0.6f),
-		KdRandom::GetFloat(-0.6f, 0.6f)
+		KdRandom::GetFloat(-randRange, randRange),
+		KdRandom::GetFloat(-randRange, randRange),
+		KdRandom::GetFloat(-randRange, randRange)
 	);
 
 	EFFECTMGR.SpawnEffect(effectSpawnPos, randRot, PinBaseConsts::PinHitEffectScaleMulti[randIdx], EffectType::HitImpact);
 	SOUNDMGR.Play(SoundType::SE_HitPin);
+}
+
+// ============================================================
+// 初期化（派生クラス向け）
+// ============================================================
+
+void PinBase::SetupPin(const std::string& modelPath, const PinPhysicsParams& params,
+	const Math::Vector3& startPos, const Math::Quaternion& startRot)
+{
+	// モデル
+	m_model = KdAssets::Instance().m_modeldatas.GetData(modelPath);
+
+	// 物理Initに投げるパラメータ設定
+	PhysicsInitData initData = {};
+	initData.pos = startPos;
+	initData.rot = startRot;
+	initData.motionType = JPH::EMotionType::Dynamic;
+	initData.motionQuality = JPH::EMotionQuality::LinearCast;
+	initData.isStatic = false;
+	initData.layer = Layers::BOWLINGPIN;
+	initData.mass = params.mass;
+	initData.friction = params.friction;
+	initData.restitution = params.restitution;
+	initData.linearDamping = params.linearDamping;
+	initData.angularDamping = params.angularDamping;
+	initData.userData = reinterpret_cast<JPH::uint64>(this);
+
+	// 物理ボディの生成（失敗した場合はボディが無効のまま。以降の処理は、ボディの有無を確認して弾く）
+	m_cPhysics = std::make_shared<PhysicsComponent>();
+	m_cPhysics->Init(modelPath, initData);
+
+	// 最初は非活性
+	PinBase::Init();
 }
 
 void PinBase::Init()
@@ -280,7 +302,49 @@ void PinBase::Init()
 	DeactivateBody();
 }
 
-bool PinBase::CheckIsFallen()const
+// ============================================================
+// 物理（JoltUpdate / PostJoltUpdate から呼ぶ）
+// ============================================================
+
+void PinBase::ApplyPhysicsRequests()
+{
+	if (!m_cPhysics) return;
+
+	// 1. 速度のゼロ化
+	if (m_isVelocityResetPending)
+	{
+		m_isVelocityResetPending = false;
+		m_cPhysics->SetLinearVelocity(JPH::Vec3::sZero());
+		m_cPhysics->SetAngularVelocity(JPH::Vec3::sZero());
+	}
+
+	// 2. 位置・回転の反映と、ボディの非活性化
+	if (m_isPlacementPending)
+	{
+		m_isPlacementPending = false;
+		m_cPhysics->SetPosition(JPH::Vec3(m_pos.x, m_pos.y, m_pos.z));
+		m_cPhysics->SetRotation(JPH::Quat(m_rot.x, m_rot.y, m_rot.z, m_rot.w));
+		DeactivateBody();
+	}
+}
+
+void PinBase::CachePhysicsState()
+{
+	m_cachedLinearVel = ToVec3(m_cPhysics->GetLinearVelocity());
+	m_cachedAngularVel = ToVec3(m_cPhysics->GetAngularVelocity());
+	m_isPhysicsActive = m_cPhysics->IsActive();
+}
+
+bool PinBase::HasValidBody() const
+{
+	return m_cPhysics && !m_cPhysics->GetBodyID().IsInvalid();
+}
+
+// ============================================================
+// 状態判定
+// ============================================================
+
+bool PinBase::CheckIsFallen() const
 {
 	// 既に倒れていると判定済みなら更新しない
 	if (m_isFallen) return true;
@@ -288,45 +352,36 @@ bool PinBase::CheckIsFallen()const
 	// 非アクティブ（画面上に存在しない等）なら判定しない
 	if (!m_isActive) return false;
 
-	// 倒れ確認を行わない場合もスキップ(現在の値を返す)
+	// 倒れ確認を行わない場合もスキップ（現在の値を返す）
 	if (!m_isCheckFallen) return m_isFallen;
 
-	// 1. ピンの現在の回転（Quaternion）からワールドでの「上方向ベクトル」を取得
-	// ※お使いの Math クラス（DirectXMath等）に合わせてベクトル変換を行ってください
-	Math::Vector3 pinUp = Math::Vector3::Transform(Math::Vector3(0.0f, 1.0f, 0.0f), m_rot);
+	// 1. ピンの現在の回転から、ワールドでの「上方向ベクトル」を取得
+	Math::Vector3 pinUp = Math::Vector3::Transform(Math::Vector3::Up, m_rot);
 	pinUp.Normalize();
 
-	// ワールドの垂直上方向
-	Math::Vector3 worldUp(0.0f, 1.0f, 0.0f);
-
-	// 2. ピンの上方向とワールドの上方向の内積を計算
-	float dot = pinUp.Dot(worldUp);
-
-	// 3. 傾き角度が約45度以上（cos(45°) ≒ 0.707）傾いたら倒れたと判定
-	const float fallenThreshold = 0.707f;
-
-	if (dot < fallenThreshold)
+	// 2. ワールドの上方向との内積を計算し、一定以上傾いたら倒れたと判定
+	if (pinUp.Dot(Math::Vector3::Up) < PinBaseConsts::FallenDotBorder)
 	{
 		return true;
 	}
 
-	// 落下チェック
+	// 3. 落下チェック
 	if (m_pos.y < STAGEMGR.GetStageInfo()->m_fallOutLine)
 	{
 		return true;
 	}
 
-	// 一定距離以上離れたら倒れた扱いにする
+	// 4. 一定距離以上離れたら倒れた扱いにする
 	if (Math::Vector3::Distance(m_pos, m_spawnPos) > PinBaseConsts::DistanceCountAsFallen)
 	{
 		return true;
 	}
 
-	// 4. 上の条件を満たさなければ倒れていない
+	// 上の条件を満たさなければ倒れていない
 	return false;
 }
 
-bool PinBase::CheckIsMoving()const
+bool PinBase::CheckIsMoving() const
 {
 	// 非アクティブ（画面上に存在しない等）なら判定しない
 	if (!m_isActive) return false;
@@ -338,13 +393,51 @@ bool PinBase::CheckIsMoving()const
 	}
 
 	// 1物理ステップ前の確定位置との差分を固定ステップ時間で割る（FPS非依存）
-	Math::Vector3 deltaPos = m_pos - m_prevPos;
-	float distancePerSecond = deltaPos.Length() / PhysicsConsts::PhysicsStepRate;
+	const float distancePerSecond = (m_pos - m_prevPos).Length() / PhysicsConsts::PhysicsStepRate;
 
-	if (distancePerSecond > PinBaseConsts::MovingDistanceBorder)
+	return distancePerSecond > PinBaseConsts::MovingDistanceBorder;
+}
+
+// ============================================================
+// 描画用の更新（PostUpdate から呼ぶ）
+// ============================================================
+
+void PinBase::WatchDebugInfo() const
+{
+	KdDebugGUI::Instance().Watch(LogSheet::General, "PinID,IsFallen,IsMoving", "%d,%d,%d", m_pinIndex, m_isFallen, m_isMoving);
+
+	if (!m_cPhysics) return;
+
+	KdDebugGUI::Instance().Watch(LogSheet::Physics, "PinID,IsPhysicsActive", "%d,%d", m_pinIndex, m_cPhysics->IsActive());
+}
+
+void PinBase::InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot) const
+{
+	// エディットモード中や、Jolt上でボディがスリープ（静止）している場合は予測しない
+	if (STAGEMGR.IsEditMode() || !m_isPhysicsActive) return;
+
+	const float remainTime = SCENEMGR.GetAccumulateTime();
+	if (remainTime <= 0.0f) return;
+
+	// --- 位置の予測（物理値は PostJoltUpdate で保存したもの） ---
+	if (m_cachedLinearVel.LengthSquared() > PinBaseConsts::VelocityEpsilonSq)
 	{
-		return true;
+		drawPos += m_cachedLinearVel * remainTime;
 	}
 
-	return false;
+	// 吹っ飛んで空中に浮いている場合などのために重力を加算
+	if (std::abs(m_cachedLinearVel.y) > PinBaseConsts::AirVelocityBorder)
+	{
+		const Math::Vector3 gravity = ToVec3(PHYSICSMGR.GetSystem().GetGravity());
+		drawPos += 0.5f * gravity * (remainTime * remainTime);
+	}
+
+	// --- 回転の予測（ピンが倒れる・弾け飛ぶ回転を滑らかにする） ---
+	const float angSpeed = m_cachedAngularVel.Length();
+	if (angSpeed > PinBaseConsts::AngularEpsilon)
+	{
+		const Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(m_cachedAngularVel / angSpeed, angSpeed * remainTime);
+		drawRot = m_rot * deltaRot;
+		drawRot.Normalize();
+	}
 }

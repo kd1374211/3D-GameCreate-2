@@ -1,30 +1,44 @@
 ﻿#include "PhysicsWorld.h"
 
+namespace
+{
+	// テンポラリアロケータのサイズ（裏シミュレーション用のワールドは控えめ）
+	constexpr JPH::uint kTempAllocatorSizeMain = 10 * 1024 * 1024;
+	constexpr JPH::uint kTempAllocatorSizeSimulation = 4 * 1024 * 1024;
+
+	// 物理システムの上限
+	constexpr JPH::uint kMaxBodies = 1024;
+	constexpr JPH::uint kNumBodyMutexes = 0;			// 0 で自動
+	constexpr JPH::uint kMaxBodyPairs = 1024;
+	constexpr JPH::uint kMaxContactConstraints = 1024;
+
+	// 物理設定
+	constexpr float kGravityY = -9.81f;
+	constexpr float kMinVelocityForRestitution = 0.25f;
+}
+
 void PhysicsWorld::Init(bool isSimulationOnly)
 {
-	// 5. テンポラリアロケータのメモリ割り当て（裏ワールドなら少し控えめでも可）
-	m_tempAllocator = new JPH::TempAllocatorImpl(isSimulationOnly ? 4 * 1024 * 1024 : 10 * 1024 * 1024);
+	// 既に初期化済みなら何もしない
+	if (m_physicsSystem) return;
 
-	// 7. 物理システムの作成
-	m_physicsSystem = new JPH::PhysicsSystem();
+	// テンポラリアロケータのメモリ割り当て
+	m_tempAllocator = std::make_unique<JPH::TempAllocatorImpl>(isSimulationOnly ? kTempAllocatorSizeSimulation : kTempAllocatorSizeMain);
 
-	const JPH::uint max_bodies = 1024;
-	const JPH::uint num_body_mutexes = 0;
-	const JPH::uint max_body_pairs = 1024;
-	const JPH::uint max_contact_constraints = 1024;
-
+	// 物理システムの作成
+	m_physicsSystem = std::make_unique<JPH::PhysicsSystem>();
 	m_physicsSystem->Init(
-		max_bodies,
-		num_body_mutexes,
-		max_body_pairs,
-		max_contact_constraints,
+		kMaxBodies,
+		kNumBodyMutexes,
+		kMaxBodyPairs,
+		kMaxContactConstraints,
 		m_BPLayerInterface,
 		m_objectVsBroadPhaseLayerFilter,
 		m_objectLayerPairFilter
 	);
 
 	// デフォルトの重力を設定
-	m_physicsSystem->SetGravity(JPH::Vec3(0.0f, -9.81f, 0.0f));
+	m_physicsSystem->SetGravity(JPH::Vec3(0.0f, kGravityY, 0.0f));
 
 	// メインワールドの場合のみ、通常のゲーム用リスナー（SEやエフェクト等）を登録
 	if (!isSimulationOnly)
@@ -34,21 +48,26 @@ void PhysicsWorld::Init(bool isSimulationOnly)
 
 	// 各種設定
 	JPH::PhysicsSettings settings = m_physicsSystem->GetPhysicsSettings();
-	settings.mMinVelocityForRestitution = 0.25f;
+	settings.mMinVelocityForRestitution = kMinVelocityForRestitution;
 	m_physicsSystem->SetPhysicsSettings(settings);
 }
 
 void PhysicsWorld::Update(float deltaTime, JPH::JobSystem* jobSystem)
 {
 	if (!m_physicsSystem) return;
-	m_physicsSystem->Update(deltaTime, 1, m_tempAllocator, jobSystem);
+
+	const JPH::EPhysicsUpdateError error = m_physicsSystem->Update(deltaTime, 1, m_tempAllocator.get(), jobSystem);
+
+	// 上限の超過などで失敗した場合は、ログに出す
+	if (error != JPH::EPhysicsUpdateError::None)
+	{
+		JPH::Trace("PhysicsWorld::Update failed (error flags: %d)", static_cast<int>(error));
+	}
 }
 
 void PhysicsWorld::Release()
 {
-	delete m_physicsSystem;
-	m_physicsSystem = nullptr;
-
-	delete m_tempAllocator;
-	m_tempAllocator = nullptr;
+	// 物理システムが、テンポラリアロケータを使うので、先に物理システムを解放する
+	m_physicsSystem.reset();
+	m_tempAllocator.reset();
 }

@@ -15,7 +15,8 @@ struct DeviceAndKeyConsts
 		{ 'W',        "WKey" },
 		{ 'A',        "AKey" },
 		{ 'S',        "SKey" },
-		{ 'D',        "DKey" }
+		{ 'D',        "DKey" },
+		{ 'M',        "MKey" }
 	};
 };
 

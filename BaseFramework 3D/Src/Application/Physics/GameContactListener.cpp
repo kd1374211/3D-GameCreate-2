@@ -1,317 +1,252 @@
 ﻿#include "GameContactListener.h"
 #include "PhysicsLayer.h"
+
+// 定数
 #include "../Const/PhysicsMaterialConsts.h"
 
-//オブジェクトのインクルード
-#include "../GameObject/BowlingPin/PinBase/PinBase.h"
+// コンポーネント
+#include "../Component/PhysicsComponent/PhysicsComponent.h"
+
+// ゲームオブジェクト
 #include "../GameObject/BowlingBall/BowlingBall.h"
+#include "../GameObject/BowlingPin/PinBase/PinBase.h"
+
+namespace
+{
+	// 接触相手がマテリアルを持たないとき（エリアなど）に、ボールへ渡す名前
+	constexpr const char* kNoMaterialName = "None";
+
+	// ピン同士の連鎖ヒットを起こす最小の相対速度の2乗
+	constexpr float kMinPinChainSpeedSq = 0.5f;
+
+	// 接触した2つのボディ（番号が小さいレイヤーが1側になるように並べ替えたもの）
+	struct ContactPair
+	{
+		const JPH::Body* body1;
+		const JPH::Body* body2;
+		JPH::ObjectLayer layer1;
+		JPH::ObjectLayer layer2;
+		JPH::SubShapeID subShapeID1;
+		JPH::SubShapeID subShapeID2;
+		JPH::Vec3 normal;		// body1 -> body2 の向き
+	};
+
+	// 番号が小さいレイヤーを基準に、ボディ・SubShapeID・法線を並べ替える
+	ContactPair MakeContactPair(const JPH::Body& inBody1, const JPH::Body& inBody2,
+		JPH::SubShapeID subShapeID1, JPH::SubShapeID subShapeID2, JPH::Vec3 normal)
+	{
+		ContactPair pair =
+		{
+			&inBody1, &inBody2,
+			inBody1.GetObjectLayer(), inBody2.GetObjectLayer(),
+			subShapeID1, subShapeID2,
+			normal
+		};
+
+		if (pair.layer1 > pair.layer2)
+		{
+			std::swap(pair.layer1, pair.layer2);
+			std::swap(pair.body1, pair.body2);
+			std::swap(pair.subShapeID1, pair.subShapeID2);	// SubShapeID も入れ替えと連動させる
+			pair.normal = -pair.normal;						// 法線反転
+		}
+
+		return pair;
+	}
+
+	// ワールド空間での、最初の接触点
+	JPH::RVec3 GetWorldContactPoint(const JPH::ContactManifold& manifold)
+	{
+		// マニフォールドの基準座標 + 最初の接触点のローカル相対座標（Body1 側）
+		return manifold.mBaseOffset + manifold.mRelativeContactPointsOn1[0];
+	}
+
+	// ボディの UserData から、ゲームオブジェクトを復元する（別の型のとき、UserData が無いときは nullptr）
+	template<typename T>
+	T* GetGameObject(const JPH::Body* body)
+	{
+		return dynamic_cast<T*>(reinterpret_cast<KdGameObject*>(body->GetUserData()));
+	}
+
+	// SubShapeID からマテリアルを取得する（複合形状は、子の形状を再帰でたどる）
+	const JPH::PhysicsMaterial* GetMaterialRecursively(const JPH::Shape* inShape, const JPH::SubShapeID& inSubShapeID)
+	{
+		if (!inShape || inSubShapeID.IsEmpty()) return nullptr;
+
+		// 1. ScaledShape や RotatedTranslatedShape のアンラップ
+		JPH::SubShapeID remainderID;
+		const JPH::Shape* leafShape = inShape->GetLeafShape(inSubShapeID, remainderID);
+		if (!leafShape) return nullptr;
+
+		// 2. CompoundShape（複合形状）の場合、子 Shape をたどる
+		if (leafShape->GetType() == JPH::EShapeType::Compound)
+		{
+			const auto* compoundShape = static_cast<const JPH::CompoundShape*>(leafShape);
+
+			// SubShapeID から子 Shape のインデックスを取得
+			JPH::SubShapeID subRemainder;
+			const uint32_t subShapeIndex = compoundShape->GetSubShapeIndexFromID(remainderID, subRemainder);
+
+			if (subShapeIndex < compoundShape->GetNumSubShapes())
+			{
+				const JPH::Shape* childShape = compoundShape->GetSubShape(subShapeIndex).mShape;
+				return GetMaterialRecursively(childShape, subRemainder);
+			}
+			return nullptr;
+		}
+
+		// 3. MeshShape または通常の Shape からマテリアルを取得
+		return leafShape->GetMaterial(remainderID);
+	}
+
+	// 地形のマテリアルを取得して、物理係数（反発・摩擦）を接触設定に反映し、回転抵抗をボールに通知する。
+	// 取得したマテリアルを返す（無ければ nullptr）
+	const JPH::PhysicsMaterial* ApplyTerrainMaterial(const JPH::Body& terrain, const JPH::SubShapeID& subShapeID,
+		JPH::ContactSettings& ioSettings, BowlingBall* ball)
+	{
+		const JPH::PhysicsMaterial* hitMaterial = GetMaterialRecursively(terrain.GetShape(), subShapeID);
+		if (!hitMaterial) return nullptr;
+
+		// カスタムマテリアルにキャストして、物理係数を上書き設定
+		if (const auto* terrainMat = dynamic_cast<const TerrainPhysicsMaterial*>(hitMaterial))
+		{
+			ioSettings.mCombinedRestitution = terrainMat->GetRestitution();
+			ioSettings.mCombinedFriction = terrainMat->GetFriction();
+
+			// 回転減速を通知
+			if (ball)
+			{
+				ball->UpdateRollingResistance(terrainMat->GetRollingResistance());
+			}
+		}
+
+		return hitMaterial;
+	}
+
+	// ボール & ピン：ピンにボールの速度を伝え、ボールにピンに当たったことを通知する（ボールが1側、ピンが2側）
+	void NotifyBallHitPin(const ContactPair& pair)
+	{
+		if (PinBase* pin = GetGameObject<PinBase>(pair.body2))
+		{
+			// プレイヤーの現在速度を取得してピンに通知
+			pin->OnHit(pair.body1->GetLinearVelocity());
+		}
+
+		if (BowlingBall* ball = GetGameObject<BowlingBall>(pair.body1))
+		{
+			ball->OnHitPin();
+		}
+	}
+
+	// ピン & ピン：一定以上の相対速度で衝突した場合のみ連鎖ヒットさせる
+	void NotifyPinChainHit(const ContactPair& pair)
+	{
+		PinBase* pin1 = GetGameObject<PinBase>(pair.body1);
+		PinBase* pin2 = GetGameObject<PinBase>(pair.body2);
+
+		// どちらもあることを確認
+		if (!pin1 || !pin2) return;
+
+		const JPH::Vec3 vel1 = pair.body1->GetLinearVelocity();
+		const JPH::Vec3 vel2 = pair.body2->GetLinearVelocity();
+		if ((vel1 - vel2).LengthSq() <= kMinPinChainSpeedSq) return;
+
+		// 速く動いている側の速度を基準に、もう一方に通知（既に当たっている方は、OnHit 側で無視される）
+		if (vel1.LengthSq() > vel2.LengthSq())
+		{
+			pin2->OnHit(vel1);
+		}
+		else
+		{
+			pin1->OnHit(vel2);
+		}
+	}
+}
+
+// ============================================================
+// 接触した瞬間
+// ============================================================
 
 void GameContactListener::OnContactAdded(const JPH::Body& inBody1, const JPH::Body& inBody2, const JPH::ContactManifold& inManifold, JPH::ContactSettings& ioSettings)
 {
 	// 接触点が存在するか確認
 	if (inManifold.mRelativeContactPointsOn1.empty()) return;
-	// 衝突位置の確認
-	// 1. マニフォールドの基準となるワールド座標（Base Offset）
-	JPH::RVec3 baseOffset = inManifold.mBaseOffset;
-	// 2. 最初の接触点のローカル相対座標（Body1 側）
-	JPH::Vec3 relativePoint = inManifold.mRelativeContactPointsOn1[0];
-	// 3. ワールド空間での実際の衝突位置を算出
-	JPH::RVec3 worldContactPoint = baseOffset + relativePoint;
 
-	// 1. 衝突した2つのレイヤーを取得
-	JPH::ObjectLayer layer1 = inBody1.GetObjectLayer();
-	JPH::ObjectLayer layer2 = inBody2.GetObjectLayer();
+	const JPH::RVec3 worldContactPoint = GetWorldContactPoint(inManifold);
+	const ContactPair pair = MakeContactPair(inBody1, inBody2, inManifold.mSubShapeID1, inManifold.mSubShapeID2, inManifold.mWorldSpaceNormal);
 
-	// ボディーと SubShapeID を取得
-	const JPH::Body* body1 = &inBody1;
-	const JPH::Body* body2 = &inBody2;
-	JPH::SubShapeID subShapeID1 = inManifold.mSubShapeID1;
-	JPH::SubShapeID subShapeID2 = inManifold.mSubShapeID2;
-
-	// 衝突法線（初期値は Body1 -> Body2）
-	JPH::Vec3 normal = inManifold.mWorldSpaceNormal;
-
-	// 番号が小さいレイヤーを基準にする
-	if (layer1 > layer2)
+	if (pair.layer1 == Layers::TERRAIN && pair.layer2 == Layers::BOWLINGBALL)
 	{
-		std::swap(layer1, layer2);
-		std::swap(body1, body2);
-		std::swap(subShapeID1, subShapeID2); // ★ SubShapeID も入れ替えと連動させる
+		// 地形 & ボール
+		BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2);
+		const JPH::PhysicsMaterial* hitMaterial = ApplyTerrainMaterial(*pair.body1, pair.subShapeID1, ioSettings, ball);
 
-		// 法線反転
-		normal = -normal;
-	}
-
-	// 固定された body1 / body2 から事前キャスト
-	auto* gameObj1 = reinterpret_cast<KdGameObject*>(body1->GetUserData());
-	auto* gameObj2 = reinterpret_cast<KdGameObject*>(body2->GetUserData());
-
-	// Terrain & Player
-	if (layer1 == Layers::TERRAIN && layer2 == Layers::BOWLINGBALL)
-	{
-		// 地形（body1）と確定したため、swap対応済みの subShapeID1 から安全にマテリアルを取得
-		const JPH::PhysicsMaterial* hitMaterial = GetMaterialRecursively(body1->GetShape(), subShapeID1);
-
-		if (hitMaterial)
-		{
-			// カスタムマテリアルにキャストして物理係数（反発・摩擦）を上書き設定
-			if (auto* terrainMat = dynamic_cast<const TerrainPhysicsMaterial*>(hitMaterial))
-			{
-				ioSettings.mCombinedRestitution = terrainMat->GetRestitution();
-				ioSettings.mCombinedFriction = terrainMat->GetFriction();
-
-				// UserData から プレイヤーオブジェクトのポインタを復元
-				if (auto* ball = dynamic_cast<BowlingBall*>(gameObj2))
-				{
-					// 回転減速を通知
-					ball->UpdateRollingResistance(terrainMat->GetRollingResistance());
-				}
-			}
-
-			// 当たったことを通知
-			// UserData から プレイヤーオブジェクトのポインタを復元
-			if (auto* ball = dynamic_cast<BowlingBall*>(gameObj2))
-			{
-				ball->OnContactAdded(layer1, hitMaterial->GetDebugName(), body2->GetLinearVelocity(), worldContactPoint, normal);
-			}
-		}
-	}
-
-	// Finish-SpeedUP & Player
-	if ((layer1 == Layers::FINISHAREA || layer1 == Layers::SPEEDUPAREA) && layer2 == Layers::BOWLINGBALL)
-	{
 		// 当たったことを通知
-		// UserData から プレイヤーオブジェクトのポインタを復元
-		if (auto* ball = dynamic_cast<BowlingBall*>(gameObj2))
+		if (hitMaterial && ball)
 		{
-			ball->OnContactAdded(layer1, "None", body2->GetLinearVelocity(), worldContactPoint, normal);
+			ball->OnContactAdded(pair.layer1, hitMaterial->GetDebugName(), pair.body2->GetLinearVelocity(), worldContactPoint, pair.normal);
 		}
 	}
-
-	// Player & Pin
-	if (layer1 == Layers::BOWLINGBALL && layer2 == Layers::BOWLINGPIN)
+	else if ((pair.layer1 == Layers::FINISHAREA || pair.layer1 == Layers::SPEEDUPAREA) && pair.layer2 == Layers::BOWLINGBALL)
 	{
-		// UserData から ピンオブジェクトのポインタを復元
-		if (auto* pin = dynamic_cast<PinBase*>(gameObj2))
+		// ゴール・加速エリア & ボール：当たったことを通知
+		if (BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2))
 		{
-			// プレイヤーの現在速度を取得してピンに通知！
-			JPH::Vec3 playerVel = body1->GetLinearVelocity();
-			pin->OnHit(playerVel);
-		}
-
-		// UserData から プレイヤーオブジェクトのポインタを復元
-		if (auto* ball = dynamic_cast<BowlingBall*>(gameObj1))
-		{
-			// ピンに当たったことを通知
-			ball->OnHitPin();
+			ball->OnContactAdded(pair.layer1, kNoMaterialName, pair.body2->GetLinearVelocity(), worldContactPoint, pair.normal);
 		}
 	}
-
-	// Pin & Pin
-	if (layer1 == Layers::BOWLINGPIN && layer2 == Layers::BOWLINGPIN)
+	else if (pair.layer1 == Layers::BOWLINGBALL && pair.layer2 == Layers::BOWLINGPIN)
 	{
-		// UserData から ピンオブジェクトのポインタを復元
-		auto* pin1 = dynamic_cast<PinBase*>(gameObj1);
-		auto* pin2 = dynamic_cast<PinBase*>(gameObj2);
-
-		// どちらもあることを確認
-		if (pin1 && pin2)
-		{
-			const JPH::Vec3 vel1 = body1->GetLinearVelocity();
-			const JPH::Vec3 vel2 = body2->GetLinearVelocity();
-			const JPH::Vec3 relVel = vel1 - vel2;
-
-			// 一定以上の相対速度で衝突した場合のみ連鎖ヒットさせる
-			constexpr float MinPinChainSpeedSq = 0.5f;
-			if (relVel.LengthSq() > MinPinChainSpeedSq)
-			{
-				// 速く動いている側の速度を基準に、双方に通知（既に m_isHit == true の方は自動で return される）
-				if (vel1.LengthSq() > vel2.LengthSq())
-				{
-					pin2->OnHit(vel1);
-				}
-				else
-				{
-					pin1->OnHit(vel2);
-				}
-			}
-		}
+		// ボール & ピン
+		NotifyBallHitPin(pair);
+	}
+	else if (pair.layer1 == Layers::BOWLINGPIN && pair.layer2 == Layers::BOWLINGPIN)
+	{
+		// ピン & ピン
+		NotifyPinChainHit(pair);
 	}
 }
+
+// ============================================================
+// 接触し続けている間
+// ============================================================
 
 void GameContactListener::OnContactPersisted(const JPH::Body& inBody1, const JPH::Body& inBody2, const JPH::ContactManifold& inManifold, JPH::ContactSettings& ioSettings)
 {
 	// 接触点が存在するか確認
 	if (inManifold.mRelativeContactPointsOn1.empty()) return;
-	// 衝突位置の確認
-	// 1. マニフォールドの基準となるワールド座標（Base Offset）
-	JPH::RVec3 baseOffset = inManifold.mBaseOffset;
-	// 2. 最初の接触点のローカル相対座標（Body1 側）
-	JPH::Vec3 relativePoint = inManifold.mRelativeContactPointsOn1[0];
-	// 3. ワールド空間での実際の衝突位置を算出
-	JPH::RVec3 worldContactPoint = baseOffset + relativePoint;
 
-	// 1. 衝突した2つのレイヤーを取得
-	JPH::ObjectLayer layer1 = inBody1.GetObjectLayer();
-	JPH::ObjectLayer layer2 = inBody2.GetObjectLayer();
+	const ContactPair pair = MakeContactPair(inBody1, inBody2, inManifold.mSubShapeID1, inManifold.mSubShapeID2, inManifold.mWorldSpaceNormal);
 
-	// ボディーと SubShapeID を取得
-	const JPH::Body* body1 = &inBody1;
-	const JPH::Body* body2 = &inBody2;
-	JPH::SubShapeID subShapeID1 = inManifold.mSubShapeID1;
-	JPH::SubShapeID subShapeID2 = inManifold.mSubShapeID2;
-
-	// 衝突法線（初期値は Body1 -> Body2）
-	JPH::Vec3 normal = inManifold.mWorldSpaceNormal;
-
-	// 番号が小さいレイヤーを基準にする
-	if (layer1 > layer2)
+	if (pair.layer1 == Layers::TERRAIN && pair.layer2 == Layers::BOWLINGBALL)
 	{
-		std::swap(layer1, layer2);
-		std::swap(body1, body2);
-		std::swap(subShapeID1, subShapeID2); // ★ SubShapeID も入れ替えと連動させる
+		// 地形 & ボール
+		BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2);
+		const JPH::PhysicsMaterial* hitMaterial = ApplyTerrainMaterial(*pair.body1, pair.subShapeID1, ioSettings, ball);
 
-		// 法線反転
-		normal = -normal;
-	}
-
-	// 固定された body1 / body2 から事前キャスト
-	auto* gameObj1 = reinterpret_cast<KdGameObject*>(body1->GetUserData());
-	auto* gameObj2 = reinterpret_cast<KdGameObject*>(body2->GetUserData());
-
-	// =================================================================
-	// Terrain & BowlingBall 判定部分（地形確定後に実行）
-	// =================================================================
-	if (layer1 == Layers::TERRAIN && layer2 == Layers::BOWLINGBALL)
-	{
-		// 地形（body1）と確定したため、swap対応済みの subShapeID1 から安全にマテリアルを取得
-		const JPH::PhysicsMaterial* hitMaterial = GetMaterialRecursively(body1->GetShape(), subShapeID1);
-
-		if (hitMaterial)
+		// 接触を通知する
+		if (hitMaterial && ball)
 		{
-			// カスタムマテリアルにキャストして物理係数（反発・摩擦）を上書き設定
-			if (auto* terrainMat = dynamic_cast<const TerrainPhysicsMaterial*>(hitMaterial))
-			{
-				ioSettings.mCombinedRestitution = terrainMat->GetRestitution();
-				ioSettings.mCombinedFriction = terrainMat->GetFriction();
-
-				// UserData から プレイヤーオブジェクトのポインタを復元
-				if (auto* ball = dynamic_cast<BowlingBall*>(gameObj2))
-				{
-					// 回転減速を通知
-					ball->UpdateRollingResistance(terrainMat->GetRollingResistance());
-				}
-			}
-
-			// 接触を通知する
-			// UserData から プレイヤーオブジェクトのポインタを復元
-			if (auto* ball = dynamic_cast<BowlingBall*>(gameObj2))
-			{
-				ball->OnContactPersisted(layer1, hitMaterial->GetDebugName());
-			}
+			ball->OnContactPersisted(pair.layer1, hitMaterial->GetDebugName());
 		}
 	}
-
-	// Finish-SpeedUP & Player
-	if ((layer1 == Layers::FINISHAREA || layer1 == Layers::SPEEDUPAREA) && layer2 == Layers::BOWLINGBALL)
+	else if ((pair.layer1 == Layers::FINISHAREA || pair.layer1 == Layers::SPEEDUPAREA) && pair.layer2 == Layers::BOWLINGBALL)
 	{
-		// 当たったことを通知
-		// UserData から プレイヤーオブジェクトのポインタを復元
-		if (auto* ball = dynamic_cast<BowlingBall*>(gameObj2))
+		// ゴール・加速エリア & ボール：接触を通知する
+		if (BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2))
 		{
-			ball->OnContactPersisted(layer1, "None");
+			ball->OnContactPersisted(pair.layer1, kNoMaterialName);
 		}
 	}
-
-	//// Player & Pin
-	//if (layer1 == Layers::BOWLINGBALL && layer2 == Layers::BOWLINGPIN)
-	//{
-	//	// UserData から ピンオブジェクトのポインタを復元
-	//	if (auto* pin = dynamic_cast<PinBase*>(gameObj2))
-	//	{
-	//		// プレイヤーの現在速度を取得してピンに通知！
-	//		JPH::Vec3 playerVel = body1->GetLinearVelocity();
-	//		pin->OnHit(playerVel);
-	//	}
-
-	//	// UserData から プレイヤーオブジェクトのポインタを復元
-	//	if (auto* ball = dynamic_cast<BowlingBall*>(gameObj1))
-	//	{
-	//		// ピンに当たったことを通知
-	//		ball->OnHitPin();
-	//	}
-	//}
-
-	//// Pin & Pin
-	//if (layer1 == Layers::BOWLINGPIN && layer2 == Layers::BOWLINGPIN)
-	//{
-	//	// UserData から ピンオブジェクトのポインタを復元
-	//	auto* pin = dynamic_cast<PinBase*>(gameObj1);
-	//	auto* pin2 = dynamic_cast<PinBase*>(gameObj2);
-
-	//	// どちらもあることを確認
-	//	if (pin && pin2)
-	//	{
-	//		// ピン１が既に当てられているならピン２の吹っ飛びを呼ぶ
-	//		if (pin->GetIsHit())
-	//		{
-	//			// プレイヤーの現在速度を取得してピンに通知！
-	//			JPH::Vec3 pinVel = body1->GetLinearVelocity();
-	//			pin2->OnHit(pinVel);
-	//		}
-
-	//		// ピン２が既に当てられているならピン１の吹っ飛びを呼ぶ
-	//		if (pin2->GetIsHit())
-	//		{
-	//			// プレイヤーの現在速度を取得してピンに通知！
-	//			JPH::Vec3 pinVel = body2->GetLinearVelocity();
-	//			pin->OnHit(pinVel);
-	//		}
-	//	}
-	//}
 }
 
-JPH::ValidateResult GameContactListener::OnContactValidate(const JPH::Body& inBody1, const JPH::Body& inBody2, JPH::RVec3Arg inBaseOffset, const JPH::CollideShapeResult& inCollisionResult)
+// ============================================================
+// 接触の検証
+// ============================================================
+
+JPH::ValidateResult GameContactListener::OnContactValidate(const JPH::Body& /*inBody1*/, const JPH::Body& /*inBody2*/, JPH::RVec3Arg /*inBaseOffset*/, const JPH::CollideShapeResult& /*inCollisionResult*/)
 {
-	// 1. ワールド空間での衝突位置（Body1側を基準に固定）
-	JPH::RVec3 worldContactPoint = inBaseOffset + inCollisionResult.mContactPointOn1;
-
-	// 2. レイヤー・ボディ・SubShapeID を取得
-	JPH::ObjectLayer layer1 = inBody1.GetObjectLayer();
-	JPH::ObjectLayer layer2 = inBody2.GetObjectLayer();
-
-	const JPH::Body* body1 = &inBody1;
-	const JPH::Body* body2 = &inBody2;
-	JPH::SubShapeID subShapeID1 = inCollisionResult.mSubShapeID1;
-	JPH::SubShapeID subShapeID2 = inCollisionResult.mSubShapeID2;
-
-	// 3. 衝突法線を算出（Body1 -> Body2 の向きに揃える）
-	JPH::Vec3 normal = JPH::Vec3::sZero();
-	float axisLen = inCollisionResult.mPenetrationAxis.Length();
-	if (axisLen > 1e-6f)
-	{
-		normal = -inCollisionResult.mPenetrationAxis / axisLen;
-	}
-
-	// 4. 番号が小さいレイヤーを基準に揃える
-	if (layer1 > layer2)
-	{
-		std::swap(layer1, layer2);
-		std::swap(body1, body2);
-		std::swap(subShapeID1, subShapeID2);
-		normal = -normal;
-	}
-
-	// 5. 事前キャスト
-	auto gameObj1 = reinterpret_cast<KdGameObject*>(body1->GetUserData());
-	auto gameObj2 = reinterpret_cast<KdGameObject*>(body2->GetUserData());
-
-	// 地形・プレイヤー
-	if (layer1 == Layers::TERRAIN && layer2 == Layers::BOWLINGBALL)
-	{
-		
-	}
-
-	// 接触を許可
+	// 現在は特別な除外をせず、全ての接触を許可する。
+	// そもそも当たっていないことにしたい組み合わせが出てきたら、ここで判定する
 	return JPH::ValidateResult::AcceptAllContactsForThisBodyPair;
 }
