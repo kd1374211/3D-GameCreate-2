@@ -6,7 +6,7 @@ class FinishArea :public TerrainBase
 {
 public:
 
-	FinishArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size);
+	FinishArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size, int poolIndex);
 	~FinishArea()override {}
 
 	void Init()override;
@@ -15,7 +15,13 @@ public:
 	void DrawLit()override {}
 	void DrawUnLit()override;
 
+	// 裏シミュレーション用のクローン生成
+	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
+
 private:
+
+	// クローン生成用デフォルトコンストラクタ
+	FinishArea() = default;
 
 	float CalcTrailStart();
 

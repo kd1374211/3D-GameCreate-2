@@ -75,6 +75,9 @@ void SceneManager::JoltUpdate()
 	{
 		for (int adv = 0; adv < GetStepThisFrame(); adv++)
 		{
+			// 各オブジェクトのJoltPhysics関連の更新（PreUpdate）
+			m_currentScene->PreJoltUpdate();
+
 			// 各オブジェクトのJoltPhysics関連の更新
 			m_currentScene->JoltUpdate();
 

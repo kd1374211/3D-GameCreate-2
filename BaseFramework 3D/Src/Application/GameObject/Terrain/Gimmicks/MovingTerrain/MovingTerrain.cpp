@@ -3,7 +3,7 @@
 #include "../../../../Const/Function.h"
 #include "../../../../Scene/SceneManager.h"
 
-MovingTerrain::MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, MovingParams param)
+MovingTerrain::MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, MovingParams param, int poolIndex)
 {
 	Math::Quaternion quat = ConvertEulerVec3ToQuat(rot);
 
@@ -22,11 +22,16 @@ MovingTerrain::MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3
 	initData.layer = Layers::TERRAIN;
 	initData.allowSleeping = false;
 	initData.userData = reinterpret_cast<JPH::uint64>(this);
+	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex);
 
 	// 🚀 ファイルパスを渡すだけで、ロードから Jolt への地形登録まで完結！
 	if (!m_cPhysics->InitTerrainModel(param.m_modelPath, initData)) {
 		// エラー処理
 	}
+
+	// DEBUG
+	// 召喚したボディのIDをログに追加
+	m_cPhysics->AddLogBodyID("Gimmick" + std::to_string(poolIndex));
 	
 	// 情報設定
 	m_pos = pos;
@@ -245,3 +250,22 @@ void MovingTerrain::CalcTotalCycleTime()
 	m_totalCycleTime = totalCycleTime;
 }
 	
+// 裏シミュレーション用のクローン生成（移動パラメータ・現在進捗も複製）
+std::shared_ptr<TerrainBase> MovingTerrain::CreateSimulationClone(PhysicsWorld* simWorld) const
+{
+	auto clone = std::shared_ptr<MovingTerrain>(new MovingTerrain());
+	clone->CopyBaseSimulationData(*this, simWorld);
+
+	// 移動挙動に関係するパラメータ・現在進捗をすべてコピー
+	clone->m_param = m_param;
+	clone->m_isWait = m_isWait;
+	clone->m_waitTime = m_waitTime;
+	clone->m_totalStopPoint = m_totalStopPoint;
+	clone->m_currentPointIndex = m_currentPointIndex;
+	clone->m_combinedWayPoints = m_combinedWayPoints;
+	clone->m_totalCycleTime = m_totalCycleTime;
+	clone->m_progress = m_progress;
+	clone->m_distToNextPoint = m_distToNextPoint;
+
+	return clone;
+}

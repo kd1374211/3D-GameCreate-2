@@ -7,20 +7,23 @@
 #include "../../Scene/SceneManager.h"
 #include "../../StageManager/StageManager.h"
 
+// 物理
+#include "../../Physics/PhysicsWorld.h"
+
 // ============================================================
 // 内部ヘルパー
 // ============================================================
 namespace
 {
-	using PinList = std::vector<std::weak_ptr<PinBase>>;
+	using PinList = std::vector<std::shared_ptr<PinBase>>;
 
 	// 生きているピンそれぞれに func を実行する
 	template<typename Func>
 	void ForEachPin(const PinList& pins, Func&& func)
 	{
-		for (const auto& wpPin : pins)
+		for (const auto& spPin : pins)
 		{
-			if (const auto spPin = wpPin.lock())
+			if (spPin)
 			{
 				func(*spPin);
 			}
@@ -31,9 +34,8 @@ namespace
 	template<typename Pred>
 	bool AnyPin(const PinList& pins, Pred&& pred)
 	{
-		for (const auto& wpPin : pins)
+		for (const auto& spPin : pins)
 		{
-			const auto spPin = wpPin.lock();
 			if (spPin && pred(*spPin))
 			{
 				return true;
@@ -43,12 +45,12 @@ namespace
 	}
 
 	// ピンの種類からピンを生成する。無効なタイプなら nullptr
-	std::shared_ptr<PinBase> CreatePin(PinType type)
+	std::shared_ptr<PinBase> CreatePin(PinType type, int poolIndex)
 	{
 		switch (type)
 		{
 		case PinType::NormalPin:
-			return std::make_shared<NormalPin>(Math::Vector3::Zero, Math::Quaternion::Identity);
+			return std::make_shared<NormalPin>(Math::Vector3::Zero, Math::Quaternion::Identity, poolIndex);
 		default:
 			return nullptr;
 		}
@@ -69,17 +71,45 @@ void PinHandler::Init()
 	m_activePins.clear();
 }
 
+void PinHandler::InitAsSimulationClone(const PinHandler& srcPinHandler, PhysicsWorld* simWorld)
+{
+	// 複製前にリストをクリア
+	m_activePins.clear();
+
+	// 現在アクティブなピンのクローンを生成
+	ForEachPin(srcPinHandler.m_activePins, [&](PinBase& srcPin)
+		{
+			// クローン生成
+			const auto spClonePin = srcPin.CreateSimulationClone(simWorld);
+			if (!spClonePin) return;
+
+			// シミュレーション用クローンはメインシーン(SCENEMGR)に追加しない
+			// アクティブピンリストに追加
+			m_activePins.push_back(spClonePin);
+		});
+}
+
 void PinHandler::CreatePinPool(PinType type, size_t amount)
 {
-	// ピンのプールへの追加とシーンへの追加
+	// 全ての種類を通した、ピンの通し番号
+	int poolIndex = 0;
+	for (const auto& pool : m_pinPool) poolIndex += static_cast<int>(pool.size());
+
 	for (size_t i = 0; i < amount; i++)
 	{
-		const std::shared_ptr<PinBase> pin = CreatePin(type);
+		const std::shared_ptr<PinBase> pin = CreatePin(type, poolIndex++);
 		if (!pin) return;	// 無効なタイプ
-
+		
 		m_pinPool[static_cast<size_t>(type)].push_back(pin);
 		SCENEMGR.AddObject(pin);
 	}
+}
+
+std::shared_ptr<PinHandler> PinHandler::CreateSimulationClone(PhysicsWorld* simWorld) const
+{
+	auto clone = std::make_shared<PinHandler>();
+	clone->InitAsSimulationClone(*this, simWorld);
+	return clone;
 }
 
 // ============================================================
@@ -209,7 +239,7 @@ const JPH::BodyID& PinHandler::GetBodyID(int index) const
 
 	if (index < 0 || index >= static_cast<int>(m_activePins.size())) return invalidBodyID;
 
-	if (const auto spPin = m_activePins[index].lock())
+	if (const auto& spPin = m_activePins[index])
 	{
 		return spPin->GetBodyID();
 	}
@@ -220,6 +250,25 @@ const JPH::BodyID& PinHandler::GetBodyID(int index) const
 // ============================================================
 // 内部処理
 // ============================================================
+
+void PinHandler::Release()
+{
+	// 全てのアクティブなピンをデスポーン
+	DespawnAllPins();
+	// ピンプールの全ピンを削除
+	for (auto& pool : m_pinPool)
+	{
+		for (auto& pin : pool)
+		{
+			if (pin)
+			{
+				pin->SetExpire();
+				pin->ReleasePhysics();
+			}
+		}
+		pool.clear();
+	}
+}
 
 void PinHandler::SpawnPin(PinType type, Math::Vector3 startPos, int pinIndex)
 {

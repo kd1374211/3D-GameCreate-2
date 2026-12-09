@@ -69,6 +69,14 @@ void BaseScene::PostUpdate()
 	}
 }
 
+void BaseScene::PreJoltUpdate()
+{
+	for (auto& obj : m_objList)
+	{
+		obj->PreJoltUpdate();
+	}
+}
+
 void BaseScene::PreDraw()
 {
 	for (auto& obj : m_objList)

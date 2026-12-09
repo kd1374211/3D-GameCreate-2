@@ -1,4 +1,5 @@
 ﻿#include "PhysicsWorld.h"
+#include "PhysicsManager.h"
 
 namespace
 {
@@ -40,11 +41,8 @@ void PhysicsWorld::Init(bool isSimulationOnly)
 	// デフォルトの重力を設定
 	m_physicsSystem->SetGravity(JPH::Vec3(0.0f, kGravityY, 0.0f));
 
-	// メインワールドの場合のみ、通常のゲーム用リスナー（SEやエフェクト等）を登録
-	if (!isSimulationOnly)
-	{
-		m_physicsSystem->SetContactListener(&m_contactListener);
-	}
+	// シミュレーションワールドでも接触検知・地形マテリアル適用を行うため常にリスナーを登録する
+	m_physicsSystem->SetContactListener(&m_contactListener);
 
 	// 各種設定
 	JPH::PhysicsSettings settings = m_physicsSystem->GetPhysicsSettings();
@@ -63,6 +61,9 @@ void PhysicsWorld::Update(float deltaTime, JPH::JobSystem* jobSystem)
 	{
 		JPH::Trace("PhysicsWorld::Update failed (error flags: %d)", static_cast<int>(error));
 	}
+
+	// 物理ステップ中に溜まった接触イベントを、メインスレッドから通知する
+	m_contactListener.DispatchEvents();
 }
 
 void PhysicsWorld::Release()
@@ -70,4 +71,33 @@ void PhysicsWorld::Release()
 	// 物理システムが、テンポラリアロケータを使うので、先に物理システムを解放する
 	m_physicsSystem.reset();
 	m_tempAllocator.reset();
+}
+
+// メインワールドのボディを静止障害物（Static）として BodyID 維持のまま複製する
+bool PhysicsWorld::CopyBodyAsStaticFromMainWorld(const JPH::BodyID& srcBodyID)
+{
+	if (srcBodyID.IsInvalid() || !m_physicsSystem) return false;
+
+	JPH::BodyLockRead lock(PHYSICSMGR.GetSystem().GetBodyLockInterface(), srcBodyID);
+	if (!lock.Succeeded()) return false;
+
+	const JPH::Body& srcBody = lock.GetBody();
+	JPH::BodyCreationSettings settings(
+		srcBody.GetShape(),
+		srcBody.GetPosition(),
+		srcBody.GetRotation(),
+		JPH::EMotionType::Static,
+		srcBody.GetObjectLayer()
+	);
+	settings.mFriction = srcBody.GetFriction();
+	settings.mRestitution = srcBody.GetRestitution();
+	settings.mIsSensor = srcBody.IsSensor();
+	settings.mUserData = 0;
+
+	JPH::BodyInterface& dstBI = m_physicsSystem->GetBodyInterface();
+	JPH::Body* newBody = dstBI.CreateBodyWithID(srcBodyID, settings);
+	if (!newBody) return false;
+
+	dstBI.AddBody(srcBodyID, JPH::EActivation::DontActivate);
+	return true;
 }

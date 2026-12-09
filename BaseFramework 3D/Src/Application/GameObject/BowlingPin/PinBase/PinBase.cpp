@@ -11,6 +11,8 @@
 #include "../../../Sound/SoundManager.h"
 #include "../../../StageManager/StageManager.h"
 
+#include "../../../Const/ThrowDebugLog.h"
+
 namespace
 {
 	// JPH::Vec3 → Math::Vector3
@@ -180,6 +182,30 @@ void PinBase::Reset()
 	m_prevPos = Math::Vector3::Zero;
 }
 
+// 裏シミュレーション用のクローン初期化
+void PinBase::InitAsSimulationClone(const PinBase& srcPin, PhysicsWorld* simWorld)
+{
+	m_pos = srcPin.m_pos;
+	m_rot = srcPin.m_rot;
+	m_spawnPos = srcPin.m_spawnPos;
+	m_prevPos = srcPin.m_prevPos;
+	m_isActive = srcPin.m_isActive;
+	m_isDraw = false;
+	m_isHit = srcPin.m_isHit;
+	m_isFallen = srcPin.m_isFallen;
+	m_isCheckFallen = srcPin.m_isCheckFallen;
+	m_isMoving = srcPin.m_isMoving;
+	m_pinIndex = srcPin.m_pinIndex;
+
+	m_cPhysics = std::make_shared<PhysicsComponent>();
+	m_cPhysics->InitCopyFromMainWorld(
+		srcPin.GetBodyID(),
+		simWorld,
+		reinterpret_cast<JPH::uint64>(this),
+		false
+	);
+}
+
 // ============================================================
 // 物理ボディの活性・非活性
 // ============================================================
@@ -198,6 +224,13 @@ void PinBase::DeactivateBody()
 	m_cPhysics->DeactivateBody();
 }
 
+void PinBase::ReleasePhysics()
+{
+	if (m_cPhysics)
+	{
+		m_cPhysics->DestroyBody();
+	}
+}
 // ============================================================
 // 位置・回転
 // ============================================================
@@ -240,6 +273,13 @@ void PinBase::OnHit(JPH::Vec3 vel)
 	m_isHit = true;
 	m_pendingVelocity = vel * PinBaseConsts::OnHitVelocityMulti;
 
+	// シミュレーション中はログ出力・エフェクト・SE をスキップ
+	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
+
+	THROW_LOG("  ONHIT pin=%d in=%.9g,%.9g,%.9g pending=%.9g,%.9g,%.9g", m_pinIndex,
+		vel.GetX(), vel.GetY(), vel.GetZ(),
+		m_pendingVelocity.GetX(), m_pendingVelocity.GetY(), m_pendingVelocity.GetZ());
+
 	// エフェクト召喚位置の算出
 	Math::Vector3 effectSpawnPos = m_pos;
 	if (m_model)
@@ -266,8 +306,7 @@ void PinBase::OnHit(JPH::Vec3 vel)
 // 初期化（派生クラス向け）
 // ============================================================
 
-void PinBase::SetupPin(const std::string& modelPath, const PinPhysicsParams& params,
-	const Math::Vector3& startPos, const Math::Quaternion& startRot)
+void PinBase::SetupPin(const std::string& modelPath, const PinPhysicsParams& params, const JPH::BodyID& bodyID, const Math::Vector3& startPos, const Math::Quaternion& startRot)
 {
 	// モデル
 	m_model = KdAssets::Instance().m_modeldatas.GetData(modelPath);
@@ -286,6 +325,7 @@ void PinBase::SetupPin(const std::string& modelPath, const PinPhysicsParams& par
 	initData.linearDamping = params.linearDamping;
 	initData.angularDamping = params.angularDamping;
 	initData.userData = reinterpret_cast<JPH::uint64>(this);
+	initData.bodyID = bodyID;
 
 	// 物理ボディの生成（失敗した場合はボディが無効のまま。以降の処理は、ボディの有無を確認して弾く）
 	m_cPhysics = std::make_shared<PhysicsComponent>();
@@ -322,8 +362,7 @@ void PinBase::ApplyPhysicsRequests()
 	if (m_isPlacementPending)
 	{
 		m_isPlacementPending = false;
-		m_cPhysics->SetPosition(JPH::Vec3(m_pos.x, m_pos.y, m_pos.z));
-		m_cPhysics->SetRotation(JPH::Quat(m_rot.x, m_rot.y, m_rot.z, m_rot.w));
+		m_cPhysics->SetPositionAndRotation(JPH::Vec3(m_pos.x, m_pos.y, m_pos.z), JPH::Quat(m_rot.x, m_rot.y, m_rot.z, m_rot.w));
 		DeactivateBody();
 	}
 }

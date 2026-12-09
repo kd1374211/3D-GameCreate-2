@@ -5,15 +5,20 @@
 #include "../Component/PinHandler/PinHandler.h"
 #include "../Physics/PhysicsManager.h"
 #include "../Const/Function.h"
+#include "../GameObject/BowlingPin/PinBase/PinBase.h"
+#include "../Component/ThrowEndEvaluator/ThrowEndEvaluator.h"
+#include "../Component/ThrowFlowHandler/ThrowFlowHandler.h"
+#include "../Const/ThrowDebugLog.h"
 
 #include "../GameObject/BowlingBall/BowlingBall.h"
 
 void StageManager::ResetTerrain()
 {
 	//地形削除
-	if (!m_wpMainTerrain.expired())
+	if (const auto terrain = m_wpMainTerrain.lock())
 	{
-		m_wpMainTerrain.lock()->SetExpire();
+		terrain->SetExpire();
+		terrain->ReleasePhysics();	// 同じ ID で次の地形を作るので、物理ボディを先に破棄する
 	}
 }
 
@@ -26,26 +31,10 @@ void StageManager::ResetGimmicks()
 
 		//削除
 		obj.lock()->SetExpire();
+		obj.lock()->ReleasePhysics();
 	}
 	m_wpStageGimmicks.clear();
 }
-
-//void StageManager::CopyBodyToSimWorld(const std::unique_ptr<PhysicsWorld>& simWorld, const JPH::BodyID& bodyID)
-//{
-//	// BI用意
-//	auto& mainBI = PHYSICSMGR.GetBodyInterface();
-//
-//	// メインワールドから「今の位置・回転・速度・形状」を取得
-//	JPH::RVec3 pos = mainBI.GetPosition(bodyID);
-//	JPH::Quat  rot = mainBI.GetRotation(bodyID);
-//	JPH::Vec3  vel = mainBI.GetLinearVelocity(bodyID);
-//	JPH::Vec3  angVel = mainBI.GetAngularVelocity(bodyID);
-//	JPH::ShapeRefC shape = mainBI.GetShape(bodyID);
-//	JPH::EMotionType motionType = mainBI.GetMotionType(bodyID);
-//
-//	// SimWorld に全く同じ状態で生成
-//	JPH::BodyCreationSettings settings(shape, pos, rot, JPH::EMotionType::Static, Layers::TERRAIN);
-//}
 
 bool StageManager::SaveStage(int stageNo)
 {
@@ -211,7 +200,7 @@ bool StageManager::LoadStage(const std::string& filePath)
 	// 0. 現在の情報をリセット
 	m_stageOverallData.m_skyPath = "";
 	m_stageOverallData.m_stageLaneData.clear();
-	
+
 	// 1. ステージ全体の天球を読み込む
 	if (rootJson.contains("skyPath"))
 	{
@@ -230,7 +219,7 @@ bool StageManager::LoadStage(const std::string& filePath)
 			// 情報クリア
 			laneData = {};
 			playerData = {};
-			
+
 			// 3-1. レーン番号を取得
 			laneData.m_frameNumber = frame.value("frameNumber", -1);
 
@@ -267,7 +256,7 @@ bool StageManager::LoadStage(const std::string& filePath)
 
 			// 3-4. 地形パスを取得
 			laneData.m_terrainPath = frame.value("terrainPath", "Asset/Models/Terrain/Stage01/Stage01.gltf");
-				
+
 			// 3-5. ギミックを取得
 			if (frame.contains("gimmicks"))
 			{
@@ -286,58 +275,58 @@ bool StageManager::LoadStage(const std::string& filePath)
 					switch (ConvertGimmickTypeStringToEnum(gimmickData.m_type))
 					{
 					case GimmickType::FinishArea:
-						{
-							FinishAreaParams param;
-							gimmickData.m_param = param;
-							break;
-						}	
+					{
+						FinishAreaParams param;
+						gimmickData.m_param = param;
+						break;
+					}
 					case GimmickType::SpeedUpArea:
-						{
-							SpeedUpAreaParams param;
-							gimmickData.m_param = param;
-							break;
-						}
+					{
+						SpeedUpAreaParams param;
+						gimmickData.m_param = param;
+						break;
+					}
 					case GimmickType::RotatingTerrain:
+					{
+						RotatingParams param;
+						param.m_modelPath = Utf8ToMultiByte(gimmick.value("modelPath", "Error"));
+						param.m_rotateSpeed = gimmick.value("rotateSpeed", 1.0f);
+						param.m_rotPivotPosOfs = ParseVector3(gimmick, "rotatePivot", { 0.0f,0.0f,0.0f });
+						param.m_rotateMode = gimmick.value("rotateMode", RotatingParams::RotateMode::Circle);
+						// バウンスなら追加情報
+						if (param.m_rotateMode == RotatingParams::RotateMode::Bounce)
 						{
-							RotatingParams param;
-							param.m_modelPath = Utf8ToMultiByte(gimmick.value("modelPath", "Error"));
-							param.m_rotateSpeed = gimmick.value("rotateSpeed", 1.0f);
-							param.m_rotPivotPosOfs = ParseVector3(gimmick, "rotatePivot", { 0.0f,0.0f,0.0f });
-							param.m_rotateMode = gimmick.value("rotateMode", RotatingParams::RotateMode::Circle);
-							// バウンスなら追加情報
-							if (param.m_rotateMode == RotatingParams::RotateMode::Bounce)
-							{
-								param.m_bounceDeg = gimmick.value("bounceDeg", 0.1f);
-							}
-							gimmickData.m_param = param;
-							break;
+							param.m_bounceDeg = gimmick.value("bounceDeg", 0.1f);
 						}
+						gimmickData.m_param = param;
+						break;
+					}
 					case GimmickType::MovingTerrain:
+					{
+						MovingParams param;
+						param.m_modelPath = Utf8ToMultiByte(gimmick.value("modelPath", "Error"));
+						param.m_speed = gimmick.value("moveSpeed", 0.0f);
+						param.m_movePattern = gimmick.value("movePattern", MovingParams::MovePattern::Linear);
+						param.m_startPos = ParseVector3(gimmick, "startPos", { 0.0f, 0.0f, 0.0f });
+						param.m_goalPos = ParseVector3(gimmick, "goalPos", { 0.0f, 0.0f, 0.0f });
+						param.m_stopTime = gimmick.value("stopTime", 0.0f);
+						if (gimmick.contains("wayPoints"))
 						{
-							MovingParams param;
-							param.m_modelPath = Utf8ToMultiByte(gimmick.value("modelPath", "Error"));
-							param.m_speed = gimmick.value("moveSpeed", 0.0f);
-							param.m_movePattern = gimmick.value("movePattern", MovingParams::MovePattern::Linear);
-							param.m_startPos = ParseVector3(gimmick, "startPos", { 0.0f, 0.0f, 0.0f });
-							param.m_goalPos = ParseVector3(gimmick, "goalPos", { 0.0f, 0.0f, 0.0f });
-							param.m_stopTime = gimmick.value("stopTime", 0.0f);
-							if (gimmick.contains("wayPoints"))
+							for (const auto& wayPoints : gimmick["wayPoints"])
 							{
-								for (const auto& wayPoints : gimmick["wayPoints"])
-								{
-									Math::Vector3 position = ParseVector3(wayPoints, "position", { 0.0f, 0.0f, 0.0f });
-									param.m_waypoints.push_back(position);
-								}
+								Math::Vector3 position = ParseVector3(wayPoints, "position", { 0.0f, 0.0f, 0.0f });
+								param.m_waypoints.push_back(position);
 							}
-							gimmickData.m_param = param;
-							break;
 						}
+						gimmickData.m_param = param;
+						break;
+					}
 					default:
-						{
-							FinishAreaParams param;
-							gimmickData.m_param = param;
-							break;
-						}
+					{
+						FinishAreaParams param;
+						gimmickData.m_param = param;
+						break;
+					}
 					}
 
 					// レーンデータに追加
@@ -475,11 +464,14 @@ void StageManager::BuildIslandAndDecorations(int laneNumber)
 	// 島のデコレーション生成
 	for (const auto& decoData : laneData.m_decorationData)
 	{
-		std::shared_ptr<IslandDecoration> islandDeco = std::make_shared<IslandDecoration>(decoData.m_modelPath, decoData.m_srtData.m_position, decoData.m_srtData.m_rotation, decoData.m_srtData.m_scale);
+		// インデックスは現在のリストサイズをそのまま管理番号として付与
+		int decoIndex = m_wpIslandDecorations.size();
+
+		std::shared_ptr<IslandDecoration> islandDeco = std::make_shared<IslandDecoration>(decoData.m_modelPath, decoData.m_srtData.m_position, decoData.m_srtData.m_rotation, decoData.m_srtData.m_scale, decoIndex);
 		// ゲームシーンの管理リストに追加
 		SCENEMGR.AddObject(islandDeco);
 		// 今のリストサイズをそのまま管理番号として付与
-		islandDeco->SetIndex(m_wpIslandDecorations.size());
+		islandDeco->SetIndex(decoIndex);
 		// 後で消せるようにWP持ち
 		m_wpIslandDecorations.push_back(islandDeco);
 	}
@@ -500,6 +492,7 @@ void StageManager::ResetIslandAndDecorations()
 	if (!m_wpIsland.expired())
 	{
 		m_wpIsland.lock()->SetExpire();
+		m_wpIsland.lock()->ReleasePhysics();
 	}
 
 	// デコレーション削除
@@ -509,6 +502,7 @@ void StageManager::ResetIslandAndDecorations()
 
 		//削除
 		obj.lock()->SetExpire();
+		obj.lock()->ReleasePhysics();
 	}
 	m_wpIslandDecorations.clear();
 }
@@ -544,6 +538,8 @@ void StageManager::BuildGimmicks(int laneNumber)
 		std::shared_ptr<TerrainBase> gimmickObj;
 		// 有効タイプ確認
 		bool isValidType = false;
+		// インデックスは現在のリストサイズをそのまま管理番号として付与
+		int  gimmickIndex = m_wpStageGimmicks.size();
 
 		// 各ギミック
 		switch (ConvertGimmickTypeStringToEnum(gimmickData.m_type))
@@ -551,28 +547,28 @@ void StageManager::BuildGimmicks(int laneNumber)
 		case GimmickType::FinishArea:
 			if (auto* param = std::get_if<FinishAreaParams>(&gimmickData.m_param))
 			{
-				gimmickObj = std::make_shared<FinishArea>(gimmickData.m_data.m_position, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale);
+				gimmickObj = std::make_shared<FinishArea>(gimmickData.m_data.m_position, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, gimmickIndex);
 				isValidType = true;
 			}
 			break;
 		case GimmickType::SpeedUpArea:
 			if (auto* param = std::get_if<SpeedUpAreaParams>(&gimmickData.m_param))
 			{
-				gimmickObj = std::make_shared<SpeedUpArea>(gimmickData.m_data.m_position, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale);
+				gimmickObj = std::make_shared<SpeedUpArea>(gimmickData.m_data.m_position, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, gimmickIndex);
 				isValidType = true;
 			}
 			break;
 		case GimmickType::RotatingTerrain:
 			if (auto* param = std::get_if<RotatingParams>(&gimmickData.m_param))
 			{
-				gimmickObj = std::make_shared<RotatingTerrain>(gimmickData.m_data.m_position, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, *param);
+				gimmickObj = std::make_shared<RotatingTerrain>(gimmickData.m_data.m_position, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, *param, gimmickIndex);
 				isValidType = true;
 			}
 			break;
 		case GimmickType::MovingTerrain:
 			if (auto* param = std::get_if<MovingParams>(&gimmickData.m_param))
 			{
-				gimmickObj = std::make_shared<MovingTerrain>(param->m_startPos, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, *param);
+				gimmickObj = std::make_shared<MovingTerrain>(param->m_startPos, gimmickData.m_data.m_rotation, gimmickData.m_data.m_scale, *param, gimmickIndex);
 				isValidType = true;
 			}
 			break;
@@ -779,20 +775,53 @@ const JPH::BodyID& StageManager::GetBodyID(SelectedTargetCategory category, int 
 	return JPH::BodyID();
 }
 
-void StageManager::RunSimulationWorld(const Math::Vector3& startPos, const Math::Vector3& direction, float power)
+SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos, const Math::Vector3& direction, float power)
 {
+	SimulationResult result;
+
+#ifdef THROW_DEBUG_LOG
+	ThrowDebugLog::ScopedMute mute;	// シミュレーション中は、投球ログに書かない
+#endif
+
 	// 世界の作成
 	const auto& simWorld = PHYSICSMGR.CreateSimulationWorld();
+
+	// 投球終了確認
+	std::shared_ptr<ThrowFlowHandler> throwFlowHandler = std::make_shared<ThrowFlowHandler>();
+	throwFlowHandler->Init(true);
+	throwFlowHandler->BeginThrow();
+
+	// ピンハンドラー
+	std::shared_ptr<PinHandler> simPinHandler;
+	if (auto spPinHandler = m_wpPinHandler.lock())
+	{
+		// ピンハンドラーのシミュレーション用クローンを作成
+		simPinHandler = spPinHandler->CreateSimulationClone(simWorld.get());
+	}
+	throwFlowHandler->RegistPinHandler(simPinHandler);
+
+	// キャラハンドラー
+	std::shared_ptr<CharaHandler> simCharaHandler;
+	if (auto spCharaHandler = m_wpCharaHandler.lock())
+	{
+		// キャラハンドラーのシミュレーション用クローンを作成
+		simCharaHandler = spCharaHandler->CreateSimulationClone(simWorld.get());
+	}
+	throwFlowHandler->RegistCharaHandler(simCharaHandler);
+
+	// シミュレーション用オブジェクトの一括管理リスト
+	std::vector<std::shared_ptr<KdGameObject>> simObjects;
 
 	// 物理オブジェクトをsim世界に複製
 
 	// 島
 	if (const auto& spIsland = m_wpIsland.lock())
 	{
-		// BodyID取得
-		const JPH::BodyID& bodyID = spIsland->GetBodyID();
-
-		
+		// クローン生成して一括管理リストへ追加
+		if (auto simIsland = spIsland->CreateSimulationClone(simWorld.get()))
+		{
+			simObjects.push_back(simIsland);
+		}
 	}
 
 	// 島デコレーション
@@ -800,49 +829,134 @@ void StageManager::RunSimulationWorld(const Math::Vector3& startPos, const Math:
 	{
 		if (const auto& spDeco = wpDeco.lock())
 		{
-
+			// クローン生成して一括管理リストへ追加
+			if (auto simDeco = spDeco->CreateSimulationClone(simWorld.get()))
+			{
+				simObjects.push_back(simDeco);
+			}
 		}
 	}
 
 	// メイン地形
 	if (const auto& spMainTerrain = m_wpMainTerrain.lock())
 	{
-
+		// クローン生成して一括管理リストへ追加
+		if (auto simMainTerrain = spMainTerrain->CreateSimulationClone(simWorld.get()))
+		{
+			simObjects.push_back(simMainTerrain);
+		}
 	}
 
-	// ギミック
+	// ギミック（移動床・回転床も挙動パラメータを引き継いでクローン生成）
 	for (const auto& wpGimmick : m_wpStageGimmicks)
 	{
 		if (const auto& spGimmick = wpGimmick.lock())
 		{
-
+			// クローン生成して一括管理リストへ追加
+			if (auto simGimmick = spGimmick->CreateSimulationClone(simWorld.get()))
+			{
+				simObjects.push_back(simGimmick);
+			}
 		}
 	}
 
 	// ピン
 	// ハンドラーからアクティブピンを持ってくる
-	if (const auto& spPinHandler = m_wpPinHandler.lock())
+	if (simPinHandler)
 	{
-		for (const auto& wpPin : spPinHandler->GetActivePins())
+		for (const auto& spPin : simPinHandler->GetActivePins())
 		{
-			if (const auto& spPin = wpPin.lock())
+			if (spPin)
 			{
-
+				// 世界に追加済みなのでリストへの追加のみする
+				simObjects.push_back(spPin);
 			}
 		}
 	}
 
+	// 起動用にプレイヤーボールを取得
+	std::shared_ptr<BowlingBall> simBall;
+
 	// プレイヤー
-	// キャラハンドラーから
-	if (const auto& spCharaHandler = m_wpCharaHandler.lock())
+	// プレイヤーボールを一括管理リストへ追加
+	if (simCharaHandler)
 	{
-		
+		if (const auto& spMainBall = simCharaHandler->GetPlayerBall())
+		{
+			// 世界に追加済み
+			simBall = spMainBall;
+			if (simBall)
+			{
+				simObjects.push_back(simBall);
+			}
+		}
 	}
 
-	// メモ
-	// 投球時に
-	// 現在のボディーから物理状況
-	// 各オブジェクトから変数をある程度コピーする必要あり
+	// ボールが存在しない場合は終了
+	if (!simBall) return result;
+
+	// 投球リクエストをセット
+	simBall->Throw(direction, power);
+
+	// N秒分（例：3.0秒）を本番と同じ固定タイムステップで進める
+	const float fixedDt = PhysicsConsts::PhysicsStepRate;
+
+	// 終了確認コンポーネントが存在しない場合はシミュレーションを行わない
+	if (!throwFlowHandler) return result;
+
+	while (!throwFlowHandler->IsFinished())
+	{
+		// 1. PreJoltUpdate（全シミュレーションオブジェクトを一括更新）
+		for (auto& obj : simObjects)
+		{
+			obj->PreJoltUpdate();
+		}
+
+		// 2. JoltUpdate（全シミュレーションオブジェクトを一括更新）
+		for (auto& obj : simObjects)
+		{
+			obj->JoltUpdate(fixedDt);
+		}
+
+		// 3. 物理ステップを進める
+		simWorld->Update(fixedDt, PHYSICSMGR.GetJobSystem());
+
+		// 4. PostJoltUpdate（全シミュレーションオブジェクトを一括更新）
+		for (auto& obj : simObjects)
+		{
+			obj->PostJoltUpdate();
+		}
+
+		// 4. 投球終了判定
+		throwFlowHandler->FixedUpdate();
+
+		// このステップでボールがピンに触れていたら最後の接触ステップを更新
+		if (simBall->ConsumeIsHitPinThisStep())
+		{
+			result.m_lastPinHitStep = throwFlowHandler->GetTotalThrowSteps();
+		}
+	}
+
+	// シミュレーション結果を構造体に格納
+	result.m_totalSteps = throwFlowHandler->GetTotalThrowSteps();
+	result.m_isAllPinsFallen = throwFlowHandler->IsStrikeFinish();
+
+	// DEBUG
+	// シミュレーション結果をログ出力
+	KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "Simulation Results\n");
+	KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "Total Steps : %d\n", result.m_totalSteps);
+	KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "All Pins Fallen : %d\n", result.m_isAllPinsFallen ? 1 : 0);
+	KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "Last Pin Hit Step : %d\n", result.m_lastPinHitStep);
+	KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "PlayerPos : %.2f, %.2f, %.2f\n", simBall->GetPos().x, simBall->GetPos().y, simBall->GetPos().z);
+	KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "PinFallen : %d\n", simPinHandler ? simPinHandler->GetFallenPinCount() : 0);
+
+	// simWorld が破棄される前に、全シミュレーションオブジェクトの PhysicsComponent を先に解放する
+	simBall.reset();
+	simObjects.clear();
+	simCharaHandler.reset();
+	simPinHandler.reset();
+
+	return result;
 }
 
 bool StageManager::LoadStageMasterData()

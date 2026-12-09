@@ -17,7 +17,7 @@ public:
 	};
 
 	// --- 初期化・リセット ---
-	void Init();
+	void Init(bool isSimulation = false);
 	void Reset();
 
 	// --- 投球フローの制御 ---
@@ -49,4 +49,7 @@ private:
 
 	std::weak_ptr<CharaHandler> m_wpCharaHandler;
 	std::weak_ptr<PinHandler> m_wpPinHandler;
+
+	// シミュレーション用
+	bool m_isSimulation = false;
 };

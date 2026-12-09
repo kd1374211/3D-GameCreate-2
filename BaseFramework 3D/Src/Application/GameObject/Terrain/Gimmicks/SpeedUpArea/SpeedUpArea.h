@@ -6,7 +6,7 @@ class SpeedUpArea :public TerrainBase
 {
 public:
 
-	SpeedUpArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size);
+	SpeedUpArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size, int poolIndex);
 	~SpeedUpArea()override {}
 
 	void Init()override;
@@ -15,7 +15,13 @@ public:
 	void DrawUnLit()override;
 	void DrawEffect()override;
 
+	// 裏シミュレーション用のクローン生成
+	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
+
 private:
+
+	// クローン生成用デフォルトコンストラクタ
+	SpeedUpArea() = default;
 
 	// クラス内定数
 	struct SpeedUpAreaConsts

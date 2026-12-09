@@ -2,17 +2,67 @@
 #include "../CharaHandler/CharaHandler.h"
 #include "../PinHandler/PinHandler.h"
 
+#include "../../Const/ThrowDebugLog.h"
+
+#ifdef THROW_DEBUG_LOG
+#include "../../GameObject/BowlingPin/PinBase/PinBase.h"
+#include "../../Physics/PhysicsManager.h"
+
+namespace
+{
+	// 物理ボディ1つぶんの状態をログに出す
+	void LogBody(const char* tag, int index, const JPH::BodyID& id)
+	{
+		if (id.IsInvalid()) return;
+
+		auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
+		const auto pos = bodyInterface.GetPosition(id);
+		const auto rot = bodyInterface.GetRotation(id);
+		const auto lin = bodyInterface.GetLinearVelocity(id);
+		const auto ang = bodyInterface.GetAngularVelocity(id);
+
+		THROW_LOG("  %s%d id=%u active=%d pos=%.9g,%.9g,%.9g rot=%.9g,%.9g,%.9g,%.9g lin=%.9g,%.9g,%.9g ang=%.9g,%.9g,%.9g",
+			tag, index, id.GetIndexAndSequenceNumber(), bodyInterface.IsActive(id) ? 1 : 0,
+			pos.GetX(), pos.GetY(), pos.GetZ(),
+			rot.GetX(), rot.GetY(), rot.GetZ(), rot.GetW(),
+			lin.GetX(), lin.GetY(), lin.GetZ(),
+			ang.GetX(), ang.GetY(), ang.GetZ());
+	}
+
+	// ボールと、アクティブな全ピンの状態をログに出す
+	void LogSnapshot(const char* label, CharaHandler& chara, PinHandler& pin)
+	{
+		THROW_LOG("%s", label);
+
+		LogBody("ball", 0, chara.GetBodyID());
+
+		for (const auto& spPin : pin.GetActivePins())
+		{
+			if (spPin)
+			{
+				LogBody("pin", spPin->GetPinIndex(), spPin->GetBodyID());
+			}
+		}
+	}
+}
+#endif
+
 // ============================================================
 // 初期化・リセット
 // ============================================================
 
-void ThrowFlowHandler::Init()
+void ThrowFlowHandler::Init(bool isSimulation)
 {
 	Reset();
+
+	// シミュレーション用かどうかを保持
+	m_isSimulation = isSimulation;
 }
 
 void ThrowFlowHandler::Reset()
 {
+	THROW_LOG_END();	// 出力中のログがあれば閉じる
+
 	m_state = State::Idle;
 	m_evaluator.Reset();
 }
@@ -26,15 +76,28 @@ void ThrowFlowHandler::BeginThrow()
 	m_evaluator.Reset();
 	m_state = State::Ready;
 
+	if (m_isSimulation)return;
+
 	if (const auto chara = m_wpCharaHandler.lock())
 	{
 		chara->StartThrow();
 	}
+
+#ifdef THROW_DEBUG_LOG
+	// 投球ごとに別のログファイルを作り、投球準備時点の状態を出す
+	THROW_LOG_BEGIN();
+	const auto logChara = m_wpCharaHandler.lock();
+	const auto logPin = m_wpPinHandler.lock();
+	if (logChara && logPin)
+	{
+		LogSnapshot("READY", *logChara, *logPin);
+	}
+#endif
 }
 
 void ThrowFlowHandler::FixedUpdate()
 {
-	if (m_state == State::Idle || m_state == State::Finished) return;
+	if ((m_state == State::Idle || m_state == State::Finished) && !m_isSimulation) return;
 
 	const auto chara = m_wpCharaHandler.lock();
 	const auto pin = m_wpPinHandler.lock();
@@ -78,14 +141,37 @@ void ThrowFlowHandler::UpdateRolling(CharaHandler& chara, PinHandler& pin)
 	stepState.isBallRolling = chara.IsBallRolling();
 	stepState.isAnyPinMoving = pin.CheckIsAnyPinMoving();
 
-	if (m_evaluator.Step(stepState))
+	const bool isFinished = m_evaluator.Step(stepState);
+
+#ifdef THROW_DEBUG_LOG
+	const int currentStep = m_evaluator.GetTotalThrowSteps();
+	THROW_LOG_STEP(currentStep);
+
+	if (ThrowDebugLog::IsActive())
+	{
+		char label[64];
+		snprintf(label, sizeof(label), "STEP %d", currentStep);
+		LogSnapshot(label, chara, pin);
+		THROW_LOG("  flags allFallen=%d ballRolling=%d pinMoving=%d finished=%d",
+			stepState.isAllPinsFallen, stepState.isBallRolling, stepState.isAnyPinMoving, isFinished);
+	}
+#endif
+
+	if (isFinished)
 	{
 		m_state = State::Finished;
+
+		THROW_LOG_ALWAYS("FINISHED strike=%d steps=%d", m_evaluator.IsStrikeFinish(), m_evaluator.GetTotalThrowSteps());
+		THROW_LOG_END();
 	}
 }
+
 
 void ThrowFlowHandler::FinishForcibly()
 {
 	m_evaluator.ForceFinish();
 	m_state = State::Finished;
+
+	THROW_LOG_ALWAYS("FORCE_FINISH steps=%d", m_evaluator.GetTotalThrowSteps());
+	THROW_LOG_END();
 }

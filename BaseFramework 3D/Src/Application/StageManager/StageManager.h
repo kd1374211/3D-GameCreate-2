@@ -26,6 +26,14 @@ struct StageInfo
 	float m_fallOutLine = -8.0f;	//落下死境界
 };
 
+// 事前シミュレーション結果まとめ構造体
+struct SimulationResult
+{
+	int m_totalSteps = 0;			// 総ステップ数
+	bool m_isAllPinsFallen = false;	// ピンが全部倒れたか（ストライク終了か）
+	int m_lastPinHitStep = -1;		// ボールが最後にピンに触れたステップ（未接触時は -1）
+};
+
 class PinHandler;
 class CharaHandler;
 enum class PinType;
@@ -79,7 +87,7 @@ public:
 	bool GetIsGimmickStop()const { return m_isGimmickStop; }
 
 	// アウトラインの位置を設定
-	void SetDebugOutlinePos(bool isSelect, const Math::Vector3& pos) { 
+	void SetDebugOutlinePos(bool isSelect, const Math::Vector3& pos) {
 		m_debugSpherePos = pos;
 		m_isDebugSphereDraw = isSelect;
 	}
@@ -111,7 +119,7 @@ public:
 	const JPH::BodyID& GetBodyID(SelectedTargetCategory category, int index);
 
 	// シミュレーション世界の作成と実行
-	void RunSimulationWorld(const Math::Vector3& startPos, const Math::Vector3& direction, float power);
+	SimulationResult RunSimulationWorld(const Math::Vector3& startPos, const Math::Vector3& direction, float power);	// ★Changed
 
 private:
 
@@ -130,16 +138,13 @@ private:
 	void ResetTerrain();
 	void ResetGimmicks();
 
-	// シミュレーション用の世界にBodyIDからコピーして追加
-	//void CopyBodyToSimWorld(const std::unique_ptr<PhysicsWorld>& simWorld, const JPH::BodyID& bodyID);
-
 	//ステージパス生成
 	std::string GetStagePath(int stageNo)
 	{
 		char path[64];
 
 		snprintf(path, sizeof(path), "Asset/Data/StageData/Stage%02d.json", stageNo);
-		
+
 		return std::string(path);
 	}
 
@@ -201,7 +206,7 @@ private:
 
 	//デバッグ用
 	std::unique_ptr<KdDebugWireFrame> m_debugWireFrame;
-	
+
 	// stageNo をキーにしたマスタデータ保持用マップ
 	std::unordered_map<int, StageInfo> m_stageTable;
 

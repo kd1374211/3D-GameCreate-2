@@ -11,6 +11,8 @@
 #include "../GameObject/BowlingBall/BowlingBall.h"
 #include "../GameObject/BowlingPin/PinBase/PinBase.h"
 
+#include "../Const/ThrowDebugLog.h"
+
 namespace
 {
 	// 接触相手がマテリアルを持たないとき（エリアなど）に、ボールへ渡す名前
@@ -68,6 +70,23 @@ namespace
 		return dynamic_cast<T*>(reinterpret_cast<KdGameObject*>(body->GetUserData()));
 	}
 
+	// イベントの共通部分（並べ替えキー・レイヤー・速度・位置・法線）を作る
+	GameContactEvent MakeEvent(GameContactEvent::Type type, const ContactPair& pair, const JPH::RVec3& worldContactPoint)
+	{
+		GameContactEvent contactEvent;
+		contactEvent.type = type;
+		contactEvent.bodyID1 = pair.body1->GetID().GetIndexAndSequenceNumber();
+		contactEvent.bodyID2 = pair.body2->GetID().GetIndexAndSequenceNumber();
+		contactEvent.subShapeID1 = pair.subShapeID1.GetValue();
+		contactEvent.subShapeID2 = pair.subShapeID2.GetValue();
+		contactEvent.layer = pair.layer1;
+		contactEvent.velocity1 = pair.body1->GetLinearVelocity();
+		contactEvent.velocity2 = pair.body2->GetLinearVelocity();
+		contactEvent.position = worldContactPoint;
+		contactEvent.normal = pair.normal;
+		return contactEvent;
+	}
+
 	// SubShapeID からマテリアルを取得する（複合形状は、子の形状を再帰でたどる）
 	const JPH::PhysicsMaterial* GetMaterialRecursively(const JPH::Shape* inShape, const JPH::SubShapeID& inSubShapeID)
 	{
@@ -99,68 +118,91 @@ namespace
 		return leafShape->GetMaterial(remainderID);
 	}
 
-	// 地形のマテリアルを取得して、物理係数（反発・摩擦）を接触設定に反映し、回転抵抗をボールに通知する。
-	// 取得したマテリアルを返す（無ければ nullptr）
-	const JPH::PhysicsMaterial* ApplyTerrainMaterial(const JPH::Body& terrain, const JPH::SubShapeID& subShapeID,
-		JPH::ContactSettings& ioSettings, BowlingBall* ball)
+	// 地形のマテリアル情報
+	struct TerrainMaterialInfo
 	{
-		const JPH::PhysicsMaterial* hitMaterial = GetMaterialRecursively(terrain.GetShape(), subShapeID);
-		if (!hitMaterial) return nullptr;
+		const JPH::PhysicsMaterial* material = nullptr;		// 無ければ nullptr
+		bool hasRollingResistance = false;					// 地形のカスタムマテリアルか
+		float rollingResistance = 0.0f;
+	};
+
+	// 地形のマテリアルを取得して、物理係数（反発・摩擦）を接触設定に反映する
+	TerrainMaterialInfo ApplyTerrainMaterial(const JPH::Body& terrain, const JPH::SubShapeID& subShapeID, JPH::ContactSettings& ioSettings)
+	{
+		TerrainMaterialInfo info;
+		info.material = GetMaterialRecursively(terrain.GetShape(), subShapeID);
+		if (!info.material) return info;
 
 		// カスタムマテリアルにキャストして、物理係数を上書き設定
-		if (const auto* terrainMat = dynamic_cast<const TerrainPhysicsMaterial*>(hitMaterial))
+		if (const auto* terrainMat = dynamic_cast<const TerrainPhysicsMaterial*>(info.material))
 		{
 			ioSettings.mCombinedRestitution = terrainMat->GetRestitution();
 			ioSettings.mCombinedFriction = terrainMat->GetFriction();
 
-			// 回転減速を通知
-			if (ball)
+			info.hasRollingResistance = true;
+			info.rollingResistance = terrainMat->GetRollingResistance();
+		}
+
+		return info;
+	}
+
+	// 1つのイベントを、ゲームオブジェクトに通知する（メインスレッドで呼ぶ）
+	void DispatchEvent(const GameContactEvent& e)
+	{
+		using Type = GameContactEvent::Type;
+
+		switch (e.type)
+		{
+		case Type::TerrainBallAdded:
+			// 回転減速を通知してから、当たったことを通知
+			if (e.hasRollingResistance) e.ball->UpdateRollingResistance(e.rollingResistance);
+			e.ball->OnContactAdded(e.layer, e.materialName, e.velocity2, e.position, e.normal);
+			break;
+
+		case Type::TerrainBallPersisted:
+			if (e.hasRollingResistance) e.ball->UpdateRollingResistance(e.rollingResistance);
+			e.ball->OnContactPersisted(e.layer, e.materialName);
+			break;
+
+		case Type::AreaBallAdded:
+			e.ball->OnContactAdded(e.layer, kNoMaterialName, e.velocity2, e.position, e.normal);
+			break;
+
+		case Type::AreaBallPersisted:
+			e.ball->OnContactPersisted(e.layer, kNoMaterialName);
+			break;
+
+		case Type::BallPinAdded:
+			// ピンにボールの現在速度を通知し、ボールにはピンに当たったことを通知する
+			if (e.pin1) e.pin1->OnHit(e.velocity1);
+			if (e.ball) e.ball->OnHitPin();
+			break;
+
+		case Type::PinPinAdded:
+			// 速く動いている側の速度を基準に、もう一方に通知（既に当たっている方は、OnHit 側で無視される）
+			if (e.velocity1.LengthSq() > e.velocity2.LengthSq())
 			{
-				ball->UpdateRollingResistance(terrainMat->GetRollingResistance());
+				e.pin2->OnHit(e.velocity1);
 			}
+			else
+			{
+				e.pin1->OnHit(e.velocity2);
+			}
+			break;
 		}
-
-		return hitMaterial;
 	}
 
-	// ボール & ピン：ピンにボールの速度を伝え、ボールにピンに当たったことを通知する（ボールが1側、ピンが2側）
-	void NotifyBallHitPin(const ContactPair& pair)
+#ifdef THROW_DEBUG_LOG
+	// 接触イベント1つぶんをログに出す（tag: RAW=受け取った順、SORTED=並べ替えたあと）
+	void LogEvent(const char* tag, const GameContactEvent& e)
 	{
-		if (PinBase* pin = GetGameObject<PinBase>(pair.body2))
-		{
-			// プレイヤーの現在速度を取得してピンに通知
-			pin->OnHit(pair.body1->GetLinearVelocity());
-		}
-
-		if (BowlingBall* ball = GetGameObject<BowlingBall>(pair.body1))
-		{
-			ball->OnHitPin();
-		}
+		THROW_LOG("  %s type=%d body=%u,%u sub=%u,%u pin=%d,%d vel1=%.9g,%.9g,%.9g vel2=%.9g,%.9g,%.9g",
+			tag, static_cast<int>(e.type), e.bodyID1, e.bodyID2, e.subShapeID1, e.subShapeID2,
+			e.pin1 ? e.pin1->GetPinIndex() : -1, e.pin2 ? e.pin2->GetPinIndex() : -1,
+			e.velocity1.GetX(), e.velocity1.GetY(), e.velocity1.GetZ(),
+			e.velocity2.GetX(), e.velocity2.GetY(), e.velocity2.GetZ());
 	}
-
-	// ピン & ピン：一定以上の相対速度で衝突した場合のみ連鎖ヒットさせる
-	void NotifyPinChainHit(const ContactPair& pair)
-	{
-		PinBase* pin1 = GetGameObject<PinBase>(pair.body1);
-		PinBase* pin2 = GetGameObject<PinBase>(pair.body2);
-
-		// どちらもあることを確認
-		if (!pin1 || !pin2) return;
-
-		const JPH::Vec3 vel1 = pair.body1->GetLinearVelocity();
-		const JPH::Vec3 vel2 = pair.body2->GetLinearVelocity();
-		if ((vel1 - vel2).LengthSq() <= kMinPinChainSpeedSq) return;
-
-		// 速く動いている側の速度を基準に、もう一方に通知（既に当たっている方は、OnHit 側で無視される）
-		if (vel1.LengthSq() > vel2.LengthSq())
-		{
-			pin2->OnHit(vel1);
-		}
-		else
-		{
-			pin1->OnHit(vel2);
-		}
-	}
+#endif
 }
 
 // ============================================================
@@ -169,6 +211,8 @@ namespace
 
 void GameContactListener::OnContactAdded(const JPH::Body& inBody1, const JPH::Body& inBody2, const JPH::ContactManifold& inManifold, JPH::ContactSettings& ioSettings)
 {
+	using Type = GameContactEvent::Type;
+
 	// 接触点が存在するか確認
 	if (inManifold.mRelativeContactPointsOn1.empty()) return;
 
@@ -179,31 +223,59 @@ void GameContactListener::OnContactAdded(const JPH::Body& inBody1, const JPH::Bo
 	{
 		// 地形 & ボール
 		BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2);
-		const JPH::PhysicsMaterial* hitMaterial = ApplyTerrainMaterial(*pair.body1, pair.subShapeID1, ioSettings, ball);
+		const TerrainMaterialInfo terrain = ApplyTerrainMaterial(*pair.body1, pair.subShapeID1, ioSettings);
 
-		// 当たったことを通知
-		if (hitMaterial && ball)
+		if (terrain.material && ball)
 		{
-			ball->OnContactAdded(pair.layer1, hitMaterial->GetDebugName(), pair.body2->GetLinearVelocity(), worldContactPoint, pair.normal);
+			GameContactEvent contactEvent = MakeEvent(Type::TerrainBallAdded, pair, worldContactPoint);
+			contactEvent.ball = ball;
+			contactEvent.materialName = terrain.material->GetDebugName();
+			contactEvent.hasRollingResistance = terrain.hasRollingResistance;
+			contactEvent.rollingResistance = terrain.rollingResistance;
+			PushEvent(contactEvent);
 		}
 	}
 	else if ((pair.layer1 == Layers::FINISHAREA || pair.layer1 == Layers::SPEEDUPAREA) && pair.layer2 == Layers::BOWLINGBALL)
 	{
-		// ゴール・加速エリア & ボール：当たったことを通知
+		// ゴール・加速エリア & ボール
 		if (BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2))
 		{
-			ball->OnContactAdded(pair.layer1, kNoMaterialName, pair.body2->GetLinearVelocity(), worldContactPoint, pair.normal);
+			GameContactEvent contactEvent = MakeEvent(Type::AreaBallAdded, pair, worldContactPoint);
+			contactEvent.ball = ball;
+			PushEvent(contactEvent);
 		}
 	}
 	else if (pair.layer1 == Layers::BOWLINGBALL && pair.layer2 == Layers::BOWLINGPIN)
 	{
 		// ボール & ピン
-		NotifyBallHitPin(pair);
+		BowlingBall* ball = GetGameObject<BowlingBall>(pair.body1);
+		PinBase* pin = GetGameObject<PinBase>(pair.body2);
+
+		if (ball || pin)
+		{
+			GameContactEvent contactEvent = MakeEvent(Type::BallPinAdded, pair, worldContactPoint);
+			contactEvent.ball = ball;
+			contactEvent.pin1 = pin;
+			PushEvent(contactEvent);
+		}
 	}
 	else if (pair.layer1 == Layers::BOWLINGPIN && pair.layer2 == Layers::BOWLINGPIN)
 	{
-		// ピン & ピン
-		NotifyPinChainHit(pair);
+		// ピン & ピン：どちらもあり、一定以上の相対速度で衝突した場合のみ連鎖ヒットさせる
+		PinBase* pin1 = GetGameObject<PinBase>(pair.body1);
+		PinBase* pin2 = GetGameObject<PinBase>(pair.body2);
+
+		if (pin1 && pin2)
+		{
+			const JPH::Vec3 relVel = pair.body1->GetLinearVelocity() - pair.body2->GetLinearVelocity();
+			if (relVel.LengthSq() > kMinPinChainSpeedSq)
+			{
+				GameContactEvent contactEvent = MakeEvent(Type::PinPinAdded, pair, worldContactPoint);
+				contactEvent.pin1 = pin1;
+				contactEvent.pin2 = pin2;
+				PushEvent(contactEvent);
+			}
+		}
 	}
 }
 
@@ -213,29 +285,38 @@ void GameContactListener::OnContactAdded(const JPH::Body& inBody1, const JPH::Bo
 
 void GameContactListener::OnContactPersisted(const JPH::Body& inBody1, const JPH::Body& inBody2, const JPH::ContactManifold& inManifold, JPH::ContactSettings& ioSettings)
 {
+	using Type = GameContactEvent::Type;
+
 	// 接触点が存在するか確認
 	if (inManifold.mRelativeContactPointsOn1.empty()) return;
 
+	const JPH::RVec3 worldContactPoint = GetWorldContactPoint(inManifold);
 	const ContactPair pair = MakeContactPair(inBody1, inBody2, inManifold.mSubShapeID1, inManifold.mSubShapeID2, inManifold.mWorldSpaceNormal);
 
 	if (pair.layer1 == Layers::TERRAIN && pair.layer2 == Layers::BOWLINGBALL)
 	{
 		// 地形 & ボール
 		BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2);
-		const JPH::PhysicsMaterial* hitMaterial = ApplyTerrainMaterial(*pair.body1, pair.subShapeID1, ioSettings, ball);
+		const TerrainMaterialInfo terrain = ApplyTerrainMaterial(*pair.body1, pair.subShapeID1, ioSettings);
 
-		// 接触を通知する
-		if (hitMaterial && ball)
+		if (terrain.material && ball)
 		{
-			ball->OnContactPersisted(pair.layer1, hitMaterial->GetDebugName());
+			GameContactEvent contactEvent = MakeEvent(Type::TerrainBallPersisted, pair, worldContactPoint);
+			contactEvent.ball = ball;
+			contactEvent.materialName = terrain.material->GetDebugName();
+			contactEvent.hasRollingResistance = terrain.hasRollingResistance;
+			contactEvent.rollingResistance = terrain.rollingResistance;
+			PushEvent(contactEvent);
 		}
 	}
 	else if ((pair.layer1 == Layers::FINISHAREA || pair.layer1 == Layers::SPEEDUPAREA) && pair.layer2 == Layers::BOWLINGBALL)
 	{
-		// ゴール・加速エリア & ボール：接触を通知する
+		// ゴール・加速エリア & ボール
 		if (BowlingBall* ball = GetGameObject<BowlingBall>(pair.body2))
 		{
-			ball->OnContactPersisted(pair.layer1, kNoMaterialName);
+			GameContactEvent contactEvent = MakeEvent(Type::AreaBallPersisted, pair, worldContactPoint);
+			contactEvent.ball = ball;
+			PushEvent(contactEvent);
 		}
 	}
 }
@@ -249,4 +330,66 @@ JPH::ValidateResult GameContactListener::OnContactValidate(const JPH::Body& /*in
 	// 現在は特別な除外をせず、全ての接触を許可する。
 	// そもそも当たっていないことにしたい組み合わせが出てきたら、ここで判定する
 	return JPH::ValidateResult::AcceptAllContactsForThisBodyPair;
+}
+
+// ============================================================
+// イベントの通知
+// ============================================================
+
+void GameContactListener::DispatchEvents()
+{
+	// コールバックで溜まったイベントを取り出す
+	m_dispatchEvents.clear();
+	{
+		std::lock_guard<std::mutex> lock(m_eventMutex);
+		m_dispatchEvents.swap(m_events);
+	}
+
+	if (m_dispatchEvents.empty()) return;
+
+#ifdef THROW_DEBUG_LOG
+	if (ThrowDebugLog::IsActive())
+	{
+		THROW_LOG("EVENTS count=%d", static_cast<int>(m_dispatchEvents.size()));
+		for (const GameContactEvent& e : m_dispatchEvents) LogEvent("RAW", e);
+	}
+#endif
+
+	// スレッドの実行順や、実行のたびに変わる BodyID に左右されないよう、ピン番号などで並べ替える
+	// （同じキーのイベントは、溜まった順を保つ）
+	const auto sortKey = [](const GameContactEvent& e)
+		{
+			return std::make_tuple(
+				e.type,
+				e.pin1 ? e.pin1->GetPinIndex() : -1,
+				e.pin2 ? e.pin2->GetPinIndex() : -1,
+				e.subShapeID1,
+				e.subShapeID2);
+		};
+
+	std::stable_sort(m_dispatchEvents.begin(), m_dispatchEvents.end(),
+		[&](const GameContactEvent& a, const GameContactEvent& b)
+		{
+			return sortKey(a) < sortKey(b);
+		});
+
+#ifdef THROW_DEBUG_LOG
+	if (ThrowDebugLog::IsActive())
+	{
+		for (const GameContactEvent& e : m_dispatchEvents) LogEvent("SORTED", e);
+	}
+#endif
+
+	for (const GameContactEvent& contactEvent : m_dispatchEvents)
+	{
+		DispatchEvent(contactEvent);
+	}
+
+	m_dispatchEvents.clear();
+}
+
+void GameContactListener::PushEvent(const GameContactEvent& contactEvent)
+{
+	std::lock_guard<std::mutex> lock(m_eventMutex);
+	m_events.push_back(contactEvent);
 }

@@ -12,9 +12,10 @@ public :
 
 	void PreUpdate();
 	void Update();
+	void PostUpdate();
+	void PreJoltUpdate();
 	void JoltUpdate();
 	void PostJoltUpdate();
-	void PostUpdate();
 
 	void PreDraw();
 	void Draw();

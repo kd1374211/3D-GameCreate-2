@@ -581,9 +581,9 @@ void KdDebugGUI::UpdateDebugKeys()
 	}
 	prevCursorCombo = cursorCombo;
 
-	// --- RShift + C : 現在のログシートをクリア ---
+	// --- C : 現在のログシートをクリア ---
 	static bool prevClearCombo = false;
-	const bool clearCombo = rShiftDown && cDown;
+	const bool clearCombo = cDown;
 	if (clearCombo && !prevClearCombo)
 	{
 		if (m_isLogWindowOpen)

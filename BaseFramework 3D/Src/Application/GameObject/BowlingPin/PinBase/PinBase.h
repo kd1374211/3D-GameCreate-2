@@ -2,6 +2,9 @@
 #include "../../../Component/PhysicsComponent/PhysicsComponent.h"
 #include "../../../Physics/PhysicsManager.h"
 
+// 前方宣言
+class PhysicsWorld;
+
 class PinBase : public KdGameObject
 {
 public:
@@ -31,9 +34,19 @@ public:
 	void Despawn();																	// プールに返す（削除）
 	void Reset();																	// 状態・速度のリセット
 
+	// 裏シミュレーション用のクローン初期化（指定ワールドへ BodyID 維持で複製）
+	void InitAsSimulationClone(const PinBase& srcPin, PhysicsWorld* simWorld);
+	std::shared_ptr<PinBase> CreateSimulationClone(PhysicsWorld* simWorld) const
+	{
+		auto clone = std::make_shared<PinBase>();
+		clone->InitAsSimulationClone(*this, simWorld);
+		return clone;
+	}
+
 	// --- 物理ボディの活性・非活性 ---
 	void ActivateBody();
 	void DeactivateBody();
+	void ReleasePhysics();
 
 	// --- 位置・回転（物理にも即時反映する） ---
 	void SetPos(const Math::Vector3& pos);
@@ -51,10 +64,17 @@ public:
 	int GetPinIndex() const { return m_pinIndex; }		// ピン番号
 	const JPH::BodyID& GetBodyID() const { return m_cPhysics->GetBodyID(); }
 
+	// DEBUG
+	// 生成したピンのBodyIDをログに追加
+	void AddLogBodyID(const std::string& name) const
+	{
+		if (m_cPhysics) m_cPhysics->AddLogBodyID(name);
+	}
+
 protected:
 
 	// モデルの読み込みと物理ボディの生成（派生クラスのコンストラクタから呼ぶ）
-	void SetupPin(const std::string& modelPath, const PinPhysicsParams& params,
+	void SetupPin(const std::string& modelPath, const PinPhysicsParams& params, const JPH::BodyID& bodyID, 
 		const Math::Vector3& startPos, const Math::Quaternion& startRot);
 
 	void Init() override;

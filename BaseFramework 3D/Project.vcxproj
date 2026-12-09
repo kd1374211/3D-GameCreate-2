@@ -642,6 +642,7 @@
     <ClInclude Include="..\Library\tinygltf\stb_image.h" />
     <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
     <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
+    <ClInclude Include="Src\Application\Component\BowlingBallInput\BowlingBallInput.h" />
     <ClInclude Include="Src\Application\Component\CharaHandler\CharaHandler.h" />
     <ClInclude Include="Src\Application\Component\PhysicsComponent\PhysicsComponent.h" />
     <ClInclude Include="Src\Application\Component\PinHandler\PinHandler.h" />
@@ -652,9 +653,11 @@
     <ClInclude Include="Src\Application\Const\DeviceAndKey.h" />
     <ClInclude Include="Src\Application\Const\Function.h" />
     <ClInclude Include="Src\Application\Const\MouseTexturesConst.h" />
+    <ClInclude Include="Src\Application\Const\PhysicsBodyIDs.h" />
     <ClInclude Include="Src\Application\Const\PhysicsMaterialConsts.h" />
     <ClInclude Include="Src\Application\Const\PinTypes.h" />
     <ClInclude Include="Src\Application\Const\StageDataConsts.h" />
+    <ClInclude Include="Src\Application\Const\ThrowDebugLog.h" />
     <ClInclude Include="Src\Application\Const\VariantParamData.h" />
     <ClInclude Include="Src\Application\Const\WindowConsts.h" />
     <ClInclude Include="Src\Application\Cursor\CursorManager.h" />
@@ -915,6 +918,7 @@
     <ClCompile Include="..\Library\JoltPhysics\Jolt\TriangleSplitter\TriangleSplitter.cpp" />
     <ClCompile Include="..\Library\JoltPhysics\Jolt\TriangleSplitter\TriangleSplitterBinning.cpp" />
     <ClCompile Include="..\Library\JoltPhysics\Jolt\TriangleSplitter\TriangleSplitterMean.cpp" />
+    <ClCompile Include="Src\Application\Component\BowlingBallInput\BowlingBallInput.cpp" />
     <ClCompile Include="Src\Application\Component\CharaHandler\CharaHandler.cpp" />
     <ClCompile Include="Src\Application\Component\PhysicsComponent\PhysicsComponent.cpp" />
     <ClCompile Include="Src\Application\Component\PinHandler\PinHandler.cpp" />

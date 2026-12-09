@@ -1,36 +1,19 @@
 ﻿#include "Island.h"
-#include "../../../../Framework/Direct3D/KdGLTFLoader.h"
 
 Island::Island(const std::string& modelPath, const Math::Vector3& pos)
 {
-	//m_model = std::make_shared<KdModelData>();
-	m_model = KdAssets::Instance().m_modeldatas.GetData(modelPath);
-	//m_model->Load(modelPath);
+	// BodyID は自動で割り当て、カメラには見下ろしカメラにも登録する
+	SetupTerrain(modelPath, pos, Math::Quaternion::Identity, Math::Vector3::One, PhysicsBodyIDs::Make(PhysicsBodyIDs::kIslandIndex), true);
 
-	m_cPhysics = std::make_shared<PhysicsComponent>();
+	// DEBUG
+	// 召喚したボディのIDをログに追加
+	m_cPhysics->AddLogBodyID("Island");
+}
 
-	//物理Initに投げるパラメータ設定
-	PhysicsInitData initData = {};
-	initData.pos = pos;
-	initData.rot = Math::Quaternion::Identity;
-	initData.motionType = JPH::EMotionType::Static;
-	initData.isStatic = true;
-	initData.layer = Layers::TERRAIN;
-	initData.userData = reinterpret_cast<JPH::uint64>(this);
-
-	// 🚀 ファイルパスを渡すだけで、ロードから Jolt への地形登録まで完結！
-	if (!m_cPhysics->InitTerrainModel(modelPath, initData)) {
-		// エラー処理
-	}
-
-	// 情報設定
-	m_pos = pos;
-	m_rot = Math::Quaternion::Identity;
-
-	Math::Matrix trans = Math::Matrix::CreateTranslation(m_pos);
-	Math::Matrix rotat = Math::Matrix::CreateFromQuaternion(m_rot);
-	m_mWorld = rotat * trans;
-
-	// カメラに登録(見下ろし除外にも登録)
-	RegistToCamera(true);
+// 裏シミュレーション用のクローン生成
+std::shared_ptr<TerrainBase> Island::CreateSimulationClone(PhysicsWorld* simWorld) const
+{
+	auto clone = std::shared_ptr<Island>(new Island());
+	clone->CopyBaseSimulationData(*this, simWorld);
+	return clone;
 }

@@ -1,31 +1,21 @@
 ﻿#include "BowlingBall.h"
-#include "../Camera/CameraManager.h"
-#include "../Camera/TPSCamera/TPSCamera.h"
-#include "../Camera/LookingDownCamera/LookingDownCamera.h"
+#include "../../Component/BowlingBallInput/BowlingBallInput.h"
 #include "../Effect/EffectManager.h"
 #include "../UI/SceneUIObjects/Game/GameUIObjects.h"
-#include "../UI/ShotUI/ShotCursor/ShotCursor.h"
-#include "../UI/ShotUI/ShotPowerBar/ShotPowerBar.h"
-#include "../../Const/DeviceAndKey.h"
 #include "../../Const/PhysicsMaterialConsts.h"
 #include "../../Const/Function.h"
-#include "../../Cursor/CursorManager.h"
 #include "../../Physics/PhysicsManager.h"
 #include "../../Scene/SceneManager.h"
 #include "../../Sound/SoundManager.h"
 #include "../../StageManager/StageManager.h"
 
-// 同じ方向・同じ強さで投げる再現性テスト用。
-// 本番の投球（カメラ方向＋マウス速度）に戻すときは、この行をコメントアウトする。
-#define BOWLING_DEBUG_FIXED_THROW
+#include "../../Const/ThrowDebugLog.h"
 
 namespace
 {
 	constexpr float kMinSpeed = 0.001f;			// これ未満の速度は「静止」とみなす
 	constexpr float kEpsilonSq = 1e-6f;			// 速度の2乗の判定用
 	constexpr float kAngEpsilon = 1e-5f;		// 角速度の判定用
-	constexpr float kArrowForwardOffset = 0.25f;	// 矢印のボール前方オフセット
-	constexpr float kArrowPitchDeg = 90.0f;		// 矢印モデルの X 軸回転
 	constexpr float kImpactEffectOffset = 0.015f;	// 衝突エフェクトを面から浮かせる量
 
 	// JPH::Vec3 → Math::Vector3
@@ -53,17 +43,6 @@ namespace
 
 		const float nextSpeed = std::min(speed * std::pow(multi, dt), maxSpeed);
 		return v * (nextSpeed / speed);
-	}
-
-	// weak_ptr のロックを毎回書かずに済ませるヘルパー
-	void SetCamLocked(const std::weak_ptr<TPSCamera>& wpCam, bool locked)
-	{
-		if (auto cam = wpCam.lock()) cam->SetIsCamLocked(locked);
-	}
-
-	void SetGuideMode(const std::weak_ptr<GameUIObjects>& wpUI, MouseGuideMode mode)
-	{
-		if (auto ui = wpUI.lock()) ui->ChangeGuideMode(mode);
 	}
 
 	bool IsNoUIMode(const std::weak_ptr<GameUIObjects>& wpUI)
@@ -104,28 +83,55 @@ void BowlingBall::Init(float a_radius)
 	initData.linearDamping = 0.1f;
 	initData.angularDamping = 0.1f;
 	initData.userData = reinterpret_cast<JPH::uint64>(this);	//自分自身のポインタを登録
+	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kPlayerIndex);
 
 	//物理Init
 	m_cPhysics = std::make_shared<PhysicsComponent>();
 	m_cPhysics->Init(a_radius, initData);
 
-	// カーソル生成
-	std::shared_ptr<ShotCursor> cursor = std::make_shared<ShotCursor>();
-	SCENEMGR.AddObject(cursor);
-	m_wpCursor = cursor;
+	// 入力・カメラ・UI制御を入力コンポーネントへ委譲
+	m_cInput = std::make_shared<BowlingBallInput>();
+	m_cInput->Init();
 
-	// バー生成
-	std::shared_ptr<ShotPowerBar> bar = std::make_shared<ShotPowerBar>();
-	SCENEMGR.AddObject(bar);
-	bar->SetIsDraw(true);
-	bar->SetPower(0.0f);
-	m_wpPowerBar = bar;
+	// DEBUG
+	// 召喚したボディのIDをログに追加
+	m_cPhysics->AddLogBodyID("Player");
+}
+
+// 裏シミュレーション用のクローン初期化
+void BowlingBall::InitAsSimulationClone(const BowlingBall& srcBall, PhysicsWorld* simWorld)
+{
+	// 状態・座標・回転をメインボールから引き継ぐ（m_cInput は生成しない）
+	m_pos = srcBall.m_pos;
+	m_rot = srcBall.m_rot;
+	m_prevDrawPos = srcBall.m_prevDrawPos;
+	m_isThrown = srcBall.m_isThrown;
+	m_isRolling = srcBall.m_isRolling;
+	m_isCheckRolling = srcBall.m_isCheckRolling;
+	m_canRoll = srcBall.m_canRoll;
+	m_isHitPin = srcBall.m_isHitPin;
+	m_isHitPinThisStep = false;
+	m_rollingResistance = srcBall.m_rollingResistance;
+	m_isHitSpeedUpAreaLastFrame = srcBall.m_isHitSpeedUpAreaLastFrame;
+	m_isHitSpeedUpAreaThisStep = srcBall.m_isHitSpeedUpAreaThisStep;
+
+	// BodyID を維持したまま裏ワールドに複製（userData はこのクローン自身のポインタを登録）
+	m_cPhysics = std::make_shared<PhysicsComponent>();
+	m_cPhysics->InitCopyFromMainWorld(
+		srcBall.GetBodyID(),
+		simWorld,
+		reinterpret_cast<JPH::uint64>(this),
+		false
+	);
 }
 
 void BowlingBall::Update()
 {
 	// エディットモード中はプレイヤーの操作を停止
 	if (STAGEMGR.IsEditMode()) { return; }
+
+	// シミュレーション用ボディの場合は通常Updateを行わない
+	if (m_cPhysics && m_cPhysics->IsSimulation()) { return; }
 
 	// ゲームタイム
 	const float gameDt = SCENEMGR.GetDeltaGameTime();
@@ -134,14 +140,19 @@ void BowlingBall::Update()
 	UpdateRollingSound();
 	m_isOnGroundThisFrame = false;
 
-	// 投げられていないときは投球前操作
-	if (!m_isThrown)
+	// 入力コンポーネントを持っている場合のみ操作・カメラ・UIを更新
+	if (m_cInput)
 	{
-		UpdatePreThrowInput(gameDt);
+		m_cInput->Update(*this, gameDt, m_isThrown, m_canRoll);
 	}
+}
 
-	// カメラとカーソルの更新
-	UpdateCursorAndCamera(gameDt);
+void BowlingBall::PreJoltUpdate()
+{
+	// シミュレーションの場合はスキップ
+	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
+
+	StartSimulation();
 }
 
 void BowlingBall::JoltUpdate(float fixedDeltaTime)
@@ -200,8 +211,11 @@ void BowlingBall::PostUpdate()
 	// ワールド行列の合成（描画用 drawRot / drawPos を使用）
 	m_mWorld = Math::Matrix::CreateFromQuaternion(drawRot) * Math::Matrix::CreateTranslation(drawPos);
 
-	UpdateArrow(drawPos);
-	UpdatePowerBarVisibility();
+	// 矢印・パワーバーの更新を入力コンポーネントへ委譲
+	if (m_cInput)
+	{
+		m_cInput->UpdateVisuals(drawPos);
+	}
 }
 
 void BowlingBall::DrawUnLit()
@@ -210,9 +224,10 @@ void BowlingBall::DrawUnLit()
 	if (!m_isDraw || IsNoUIMode(m_wpGameUI)) return;
 
 	// 矢印
-	if (m_isInputEnabled)
+	// 入力コンポーネントの描画判定・行列を使用
+	if (m_cInput && m_cInput->ShouldDrawArrow())
 	{
-		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_arrowModel, m_arrowMat);
+		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_arrowModel, m_cInput->GetArrowMatrix());
 	}
 }
 
@@ -283,25 +298,19 @@ void BowlingBall::Reset()
 	m_isRolling = false;
 	m_isCheckRolling = false;
 	m_isHitPin = false;
+	m_isHitPinThisStep = false;
 	m_canRoll = true;
-	m_isInputEnabled = false;
 	m_isDraw = true;
-	m_isFreeCamMode = false;
 	m_isHitSpeedUpAreaLastFrame = false;
 	m_isHitSpeedUpAreaThisStep = false;
 	m_rollingResistance = -1.0f;
 	m_prevDrawPos = m_pos;
-
-	m_isShootStart = false;
-	m_speedStoreData.clear();
-	m_totalStoredTime = 0.0f;
-	m_isCamUnlockWait = false;
 	m_isSmokeSpawn = false;
 
-	SetCamLocked(m_wpCamera, false);
-	if (auto powerBar = m_wpPowerBar.lock())
+	// 入力・カメラ・UIのリセットを入力コンポーネントへ委譲
+	if (m_cInput)
 	{
-		powerBar->SetPower(0.0f);
+		m_cInput->OnReset();
 	}
 }
 
@@ -325,10 +334,10 @@ void BowlingBall::Respawn(const Math::Vector3& pos, const Math::Vector3& rot)
 	m_mWorld = Math::Matrix::CreateFromQuaternion(quat) * Math::Matrix::CreateTranslation(pos);
 
 	// カメラの向きも合わせる
-	if (auto gameCam = m_wpCamera.lock())
+	// カメラ同期を入力コンポーネントへ委譲
+	if (m_cInput)
 	{
-		gameCam->SetRotationMatrix(Math::Matrix::CreateFromQuaternion(quat));
-		gameCam->SetDegAng(rot);
+		m_cInput->OnRespawn(quat, rot);
 	}
 }
 
@@ -396,6 +405,36 @@ void BowlingBall::UpdateRollingResistance(float resistPower)
 	}
 }
 
+// カメラ・UI・操作の設定（入力コンポーネントへ委譲）
+void BowlingBall::SetIsInputEnabled(bool flg)
+{
+	if (m_cInput) m_cInput->SetIsInputEnabled(flg);
+}
+
+void BowlingBall::SetCamera(const std::shared_ptr<TPSCamera>& camera)
+{
+	if (m_cInput) m_cInput->SetCamera(camera);
+}
+
+void BowlingBall::SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI)
+{
+	m_wpGameUI = gameUI;
+	if (m_cInput) m_cInput->SetGameUI(gameUI);
+}
+
+void BowlingBall::StartSimulation()
+{
+	// 念のため2回目のチェック
+	// シミュレーション用ボディの場合は再帰呼びで無限ループするためスキップ
+	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
+	// 投球待ち状態の確認
+	if (!m_isThrowPending) return;
+
+	// DEBUG
+	// シミュレーションして結果を確認する
+	STAGEMGR.RunSimulationWorld(m_pos, m_pendingThrowDir, m_pendingThrowPower);
+}
+
 // ============================================================
 // Jolt 関連（JoltUpdate / PostJoltUpdate から呼ぶ）
 // ============================================================
@@ -418,8 +457,9 @@ void BowlingBall::ApplyPhysicsRequests()
 		m_isRespawnPending = false;
 
 		DeactivateBody();
-		m_cPhysics->SetPosition(JPH::Vec3(m_pendingRespawnPos.x, m_pendingRespawnPos.y, m_pendingRespawnPos.z));
-		m_cPhysics->SetRotation(JPH::Quat(m_pendingRespawnRot.x, m_pendingRespawnRot.y, m_pendingRespawnRot.z, m_pendingRespawnRot.w));
+		m_cPhysics->SetPositionAndRotation(
+			JPH::Vec3(m_pendingRespawnPos.x, m_pendingRespawnPos.y, m_pendingRespawnPos.z),
+			JPH::Quat(m_pendingRespawnRot.x, m_pendingRespawnRot.y, m_pendingRespawnRot.z, m_pendingRespawnRot.w));
 		ActivateBody();
 	}
 
@@ -453,8 +493,7 @@ void BowlingBall::ExecuteThrow()
 	m_pos = ToVec3(joltPos);
 	m_rot = quat;
 	m_prevDrawPos = m_pos;
-	m_cPhysics->SetPosition(joltPos);
-	m_cPhysics->SetRotation(joltQuat);
+	m_cPhysics->SetPositionAndRotation(joltPos, joltQuat);
 
 	// 3. 物理ボディを再アクティブ化
 	ActivateBody();
@@ -463,6 +502,24 @@ void BowlingBall::ExecuteThrow()
 	const JPH::Vec3 impulse = JPH::Vec3(m_pendingThrowDir.x, m_pendingThrowDir.y, m_pendingThrowDir.z).Normalized()
 		* m_pendingThrowPower * BowlingBallConsts::ThrowPowerMulti * BowlingBallConsts::BallMass;
 	m_cPhysics->AddImpulse(impulse);
+
+#ifdef THROW_DEBUG_LOG
+	// シミュレーション中はログを出さない
+	if (!m_cPhysics->IsSimulation())
+	{
+		// 投球の瞬間のボールの状態（速度は、インパルスを加えたあと）
+		const JPH::Vec3 pos = m_cPhysics->GetPosition();
+		const JPH::Quat rot = m_cPhysics->GetRotation();
+		const JPH::Vec3 lin = m_cPhysics->GetLinearVelocity();
+		const JPH::Vec3 ang = m_cPhysics->GetAngularVelocity();
+		THROW_LOG("BALL_START dir=%.9g,%.9g,%.9g power=%.9g pos=%.9g,%.9g,%.9g rot=%.9g,%.9g,%.9g,%.9g lin=%.9g,%.9g,%.9g ang=%.9g,%.9g,%.9g",
+			m_pendingThrowDir.x, m_pendingThrowDir.y, m_pendingThrowDir.z, m_pendingThrowPower,
+			pos.GetX(), pos.GetY(), pos.GetZ(),
+			rot.GetX(), rot.GetY(), rot.GetZ(), rot.GetW(),
+			lin.GetX(), lin.GetY(), lin.GetZ(),
+			ang.GetX(), ang.GetY(), ang.GetZ());
+	}
+#endif
 
 	// 5. 音と煙を開始
 	StartRollingSound();
@@ -595,7 +652,9 @@ void BowlingBall::HitFinishArea()
 void BowlingBall::HitSpeedUpArea()
 {
 	// 前のフレームで加速エリアに触れていなければ音を鳴らす
-	if (!m_isHitSpeedUpAreaLastFrame)
+	// シミュレーション中は音を鳴らさない
+	const bool isSim = (m_cPhysics && m_cPhysics->IsSimulation());
+	if (!m_isHitSpeedUpAreaLastFrame && !isSim)
 	{
 		SOUNDMGR.Play(SoundType::SE_SpeedUp);
 	}
@@ -711,240 +770,15 @@ void BowlingBall::UpdateAirTimeAndSmoke(const Math::Vector3& drawPos)
 	}
 }
 
-void BowlingBall::UpdateArrow(const Math::Vector3& drawPos)
-{
-	if (!m_isInputEnabled) return;
-
-	// チャージ中は矢印をパワーに応じて伸ばす
-	float lengthMulti = 1.0f;
-	if (m_isShootStart)
-	{
-		lengthMulti += std::min(CalcAvgMoveSpeed() / BowlingBallConsts::CursorPowerDiv, BowlingBallConsts::CursorPowerMax);
-	}
-	const Math::Vector3 scaleMulti(1.0f, lengthMulti, 1.0f);
-
-	// カメラのY軸回転に合わせて、描画位置に追従させる
-	Math::Matrix rotY = Math::Matrix::Identity;
-	if (auto gameCam = m_wpCamera.lock())
-	{
-		rotY = gameCam->GetRotationYMatrix();
-	}
-
-	const Math::Matrix arrowScale = Math::Matrix::CreateScale(BowlingBallConsts::ShotArrowScale * scaleMulti);
-	const Math::Matrix arrowRotX = Math::Matrix::CreateRotationX(DirectX::XMConvertToRadians(kArrowPitchDeg));
-	const Math::Matrix arrowLocalPos = Math::Matrix::CreateTranslation(0.0f, 0.0f, kArrowForwardOffset);
-	m_arrowMat = (arrowScale * arrowRotX * arrowLocalPos) * rotY * Math::Matrix::CreateTranslation(drawPos);
-}
-
-void BowlingBall::UpdatePowerBarVisibility()
-{
-	// フリーカメラ中は ToggleFreeCamMode 側で制御している
-	if (m_isFreeCamMode) return;
-
-	if (auto pBar = m_wpPowerBar.lock())
-	{
-		pBar->SetIsDraw(!IsNoUIMode(m_wpGameUI));
-	}
-}
-
-// ============================================================
-// 投球入力
-// ============================================================
-
-void BowlingBall::UpdatePreThrowInput(const float gameDt)
-{
-	if (!m_canRoll) return;
-
-	// フリーカメラモード切り替え
-	if (KdInputManager::Instance().IsPress(GetKeyRegistName(VK_RBUTTON)))
-	{
-		ToggleFreeCamMode();
-	}
-
-	if (m_isFreeCamMode || !m_isInputEnabled) return;
-
-	const float cursorY = std::max(CURSOR.GetFixedCursorPosVec2().y, 0.0f);
-
-	if (KdInputManager::Instance().IsHold(GetKeyRegistName(VK_LBUTTON)))
-	{
-		// 左クリック押下中：パワーチャージ
-		if (!m_isShootStart)
-		{
-			BeginCharge();
-		}
-		UpdateCharge(gameDt, cursorY);
-	}
-	else if (m_isShootStart)
-	{
-		// 左クリックを離した：投球またはキャンセル
-		ReleaseCharge(gameDt, cursorY);
-	}
-}
-
-void BowlingBall::BeginCharge()
-{
-	m_isShootStart = true;
-	m_speedStoreData.clear();
-	m_totalStoredTime = 0.0f;
-
-	SetGuideMode(m_wpGameUI, MouseGuideMode::ReadyThrow);
-	SetCamLocked(m_wpCamera, true);
-}
-
-void BowlingBall::PushSpeedSample(float gameDt, float moveDist)
-{
-	m_speedStoreData.emplace_back(gameDt, moveDist);
-	m_totalStoredTime += gameDt;
-}
-
-void BowlingBall::TrimSpeedSamples()
-{
-	// 平均を取る時間幅(AverageCalcTime)を超えた古いサンプルを破棄
-	while (!m_speedStoreData.empty() &&
-		(m_totalStoredTime - m_speedStoreData.front().m_gameDt > BowlingBallConsts::AverageCalcTime))
-	{
-		m_totalStoredTime -= m_speedStoreData.front().m_gameDt;
-		m_speedStoreData.erase(m_speedStoreData.begin());
-	}
-}
-
-void BowlingBall::UpdateCharge(float gameDt, float cursorY)
-{
-	PushSpeedSample(gameDt, cursorY);
-	TrimSpeedSamples();
-
-	if (auto powerBar = m_wpPowerBar.lock())
-	{
-		const float powerRatio = std::clamp(CalcAvgMoveSpeed() / BowlingBallConsts::ThrowSpeedDiv, 0.0f, BowlingBallConsts::ThrowSpeedMax);
-		powerBar->SetPower(powerRatio);
-	}
-}
-
-void BowlingBall::ReleaseCharge(float gameDt, float cursorY)
-{
-	// 離した瞬間のサンプルを追加（元の挙動どおり、ここでは古いサンプルの破棄はしない）
-	PushSpeedSample(gameDt, cursorY);
-	m_isShootStart = false;
-
-	const float throwPower = std::min(CalcAvgMoveSpeed() / BowlingBallConsts::ThrowSpeedDiv, BowlingBallConsts::ThrowSpeedMax);
-
-	// パワーが足りなければキャンセル
-	if (throwPower <= BowlingBallConsts::ThrowSpeedMin)
-	{
-		SetCamLocked(m_wpCamera, false);
-		SetGuideMode(m_wpGameUI, MouseGuideMode::Default);
-		return;
-	}
-
-#ifdef BOWLING_DEBUG_FIXED_THROW
-	// デバッグ固定値（Y軸5度・パワー1.0）
-	const Math::Matrix debugRotY = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(5.0f));
-	Throw(debugRotY.Backward(), 1.0f);
-#else
-	Math::Vector3 direction = Math::Vector3::Backward;
-	if (auto gameCam = m_wpCamera.lock())
-	{
-		direction = gameCam->GetRotationYMatrix().Backward();
-	}
-	Throw(direction, throwPower);
-#endif
-
-	m_camUnlockTime = BowlingBallConsts::CameraUnlockTimeAfterThrow;
-	m_isCamUnlockWait = true;
-	m_isInputEnabled = false;
-
-	SetGuideMode(m_wpGameUI, MouseGuideMode::AfterThrow);
-}
-
-float BowlingBall::CalcAvgMoveSpeed()const
-{
-	float moveDist = 0.0f;
-	float gdt = 0.0f;
-
-	// 保持しているデータの合計gdtと移動距離を計算
-	for (const auto& data : m_speedStoreData)
-	{
-		moveDist += data.m_moveDist;
-		gdt += data.m_gameDt;
-	}
-
-	// gdtが0に近い場合は0を返す
-	if (gdt <= 1e-6f) return 0.0f;
-
-	// 平均移動速度を返す
-	return moveDist / gdt;
-}
-
-// ============================================================
-// カメラ・UI
-// ============================================================
-
-void BowlingBall::UpdateCursorAndCamera(const float gameDt)
-{
-	if (auto cursor = m_wpCursor.lock())
-	{
-		cursor->SetIsDraw(m_isShootStart);
-
-		if (m_isShootStart)
-		{
-			if (auto activeCam = CAMERAMGR.GetActiveCamera().lock())
-			{
-				Math::Vector3 resultPos;
-				activeCam->WorkCamera()->ConvertWorldToScreenDetail(m_pos, resultPos);
-				cursor->SetDrawPos(Math::Vector2(resultPos.x, resultPos.y));
-			}
-		}
-	}
-
-	// 投球後、一定時間でカメラロックを解除
-	if (m_isCamUnlockWait)
-	{
-		m_camUnlockTime -= gameDt;
-		if (m_camUnlockTime <= 0.0f)
-		{
-			m_isCamUnlockWait = false;
-			SetCamLocked(m_wpCamera, false);
-		}
-	}
-}
-
-void BowlingBall::ToggleFreeCamMode()
-{
-	// フラグ反転
-	m_isFreeCamMode = !m_isFreeCamMode;
-
-	// オンになったならフリーカメラを現在のカメラ位置・向きに合わせる
-	if (m_isFreeCamMode)
-	{
-		if (auto spFreeCam = CAMERAMGR.GetCamera(CameraType::Game_FreeCam).lock())
-		{
-			if (auto activeCam = CAMERAMGR.GetActiveCamera().lock())
-			{
-				spFreeCam->SetPos(activeCam->GetPos());
-				spFreeCam->SetDegAng(activeCam->GetDegAng());
-			}
-		}
-	}
-
-	// アクティブカメラ更新
-	CAMERAMGR.SetDefaultCamera(m_isFreeCamMode ? CameraType::Game_FreeCam : CameraType::Game_Normal);
-
-	// UIマウスガイド更新
-	SetGuideMode(m_wpGameUI, m_isFreeCamMode ? MouseGuideMode::FreeCam : MouseGuideMode::Default);
-
-	// ショットバーの表示・非表示
-	if (auto spPowerBar = m_wpPowerBar.lock())
-	{
-		spPowerBar->SetIsDraw(!m_isFreeCamMode);
-	}
-}
-
 // ============================================================
 // サウンド・エフェクト
 // ============================================================
 
 void BowlingBall::StartRollingSound()
 {
+	// シミュレーション中は音を鳴らさない
+	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
+
 	// もし残っていたら削除
 	if (auto spSound = m_wpStoredSound.lock())
 	{
@@ -988,6 +822,9 @@ void BowlingBall::UpdateRollingSound()
 
 void BowlingBall::SpawnImpactEffectAndSound(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound)
 {
+	// シミュレーション中はエフェクト・音を召喚しない
+	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
+
 	const Math::Vector3 hitPos = ToVec3(pos);
 	Math::Vector3 hitNormal = ToVec3(normal);
 	hitNormal.Normalize();

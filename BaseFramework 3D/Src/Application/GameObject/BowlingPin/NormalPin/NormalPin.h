@@ -5,7 +5,7 @@ class NormalPin : public PinBase
 {
 public:
 
-	NormalPin(const Math::Vector3& startPos, const Math::Quaternion& startRot);
+	NormalPin(const Math::Vector3& startPos, const Math::Quaternion& startRot, int poolIndex);
 	~NormalPin() override = default;
 
 private:

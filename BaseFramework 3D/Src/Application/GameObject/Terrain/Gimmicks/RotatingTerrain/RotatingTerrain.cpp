@@ -3,7 +3,7 @@
 #include "../../../../Const/Function.h"
 #include "../../../../Scene/SceneManager.h"
 
-RotatingTerrain::RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, RotatingParams param)
+RotatingTerrain::RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, RotatingParams param, int poolIndex)
 {
 	Math::Quaternion quat = ConvertEulerVec3ToQuat(rot);
 
@@ -23,11 +23,16 @@ RotatingTerrain::RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vec
 	initData.layer = Layers::TERRAIN;
 	initData.allowSleeping = false;
 	initData.userData = reinterpret_cast<JPH::uint64>(this);
+	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex);
 
 	// 🚀 ファイルパスを渡すだけで、ロードから Jolt への地形登録まで完結！
 	if (!m_cPhysics->InitTerrainModel(param.m_modelPath, initData)) {
 		// エラー処理
 	}
+
+	// DEBUG
+	// 召喚したボディのIDをログに追加
+	m_cPhysics->AddLogBodyID("Gimmick" + std::to_string(poolIndex));
 
 	// 回転を加える
 	m_cPhysics->SetAngularVelocity(JPH::Vec3(0, DirectX::XMConvertToRadians(param.m_rotateSpeed), 0));
@@ -122,4 +127,21 @@ void RotatingTerrain::DrawUnLit()
 	Math::Matrix wayPointWorld = trans;
 
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_rotatePivotDotModel, wayPointWorld);
+}
+
+// 裏シミュレーション用のクローン生成（回転モード・現在進捗も複製）
+std::shared_ptr<TerrainBase> RotatingTerrain::CreateSimulationClone(PhysicsWorld* simWorld) const
+{
+	auto clone = std::shared_ptr<RotatingTerrain>(new RotatingTerrain());
+	clone->CopyBaseSimulationData(*this, simWorld);
+
+	// 回転挙動に関係するパラメータ・現在進捗をすべてコピー
+	// （通常円回転の角速度は InitCopyFromMainWorld 内で AngularVelocity として引き継がれる）
+	clone->m_isBounceMode = m_isBounceMode;
+	clone->m_bounceProg = m_bounceProg;
+	clone->m_progSpeed = m_progSpeed;
+	clone->m_progSpeedMulti = m_progSpeedMulti;
+	clone->m_bounceDeg = m_bounceDeg;
+
+	return clone;
 }

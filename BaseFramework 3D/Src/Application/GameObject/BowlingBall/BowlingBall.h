@@ -1,6 +1,9 @@
 ﻿#pragma once
 #include "../../Component/PhysicsComponent/PhysicsComponent.h"
 
+// 前方宣言
+class BowlingBallInput;
+class PhysicsWorld;
 class TPSCamera;
 class ShotCursor;
 class ShotPowerBar;
@@ -15,7 +18,9 @@ public:
 
 	// 基本サイクル
 	void Init(float a_radius);
+	void InitAsSimulationClone(const BowlingBall& srcBall, PhysicsWorld* simWorld);
 	void Update()override;
+	void PreJoltUpdate()override;
 	void JoltUpdate(float fixedDeltaTime)override;
 	void PostJoltUpdate()override;
 	void PostUpdate()override;
@@ -28,23 +33,37 @@ public:
 	void EndThrow();
 	void Reset();
 	void Respawn(const Math::Vector3& pos, const Math::Vector3& rot);
+	void ReleasePhysics() { if (m_cPhysics) m_cPhysics->RemoveBody(); }
 
 	// 状態取得
 	bool IsThrown() const { return m_isThrown; }
 	bool IsRolling() const { return m_isRolling; }
 	bool GetIsHitPin()const { return m_isHitPin; }
+	Math::Vector3 GetPos() const override { return m_pos; }
 	const JPH::BodyID& GetBodyID()const { return m_cPhysics->GetBodyID(); }
 
 	// 接触・ギミックからの通知
 	void OnContactAdded(JPH::ObjectLayer layer, const std::string& matName, JPH::Vec3 velocity, JPH::Vec3 pos, JPH::Vec3 normal);
 	void OnContactPersisted(JPH::ObjectLayer layer, const std::string& matName);
-	void OnHitPin() { m_isHitPin = true; }
+	void OnHitPin() { m_isHitPin = true; m_isHitPinThisStep = true; }
+	bool ConsumeIsHitPinThisStep() { const bool hit = m_isHitPinThisStep; m_isHitPinThisStep = false; return hit; }
 	void UpdateRollingResistance(float resistPower);
 
-	// カメラ・UI・操作の設定
-	void SetIsInputEnabled(bool flg) { m_isInputEnabled = flg; }
-	void SetCamera(const std::shared_ptr<TPSCamera>& camera) { m_wpCamera = camera; }
-	void SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI) { m_wpGameUI = gameUI; }
+	// カメラ・UI・操作の設定（入力コンポーネントへ委譲）
+	void SetIsInputEnabled(bool flg);
+	void SetCamera(const std::shared_ptr<TPSCamera>& camera);
+	void SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI);
+
+	// シミュレーション用にクローンを生成（指定ワールドへ BodyID 維持で複製）
+	std::shared_ptr<BowlingBall> CreateSimulationClone(PhysicsWorld* simWorld) const
+	{
+		auto clone = std::make_shared<BowlingBall>();
+		clone->InitAsSimulationClone(*this, simWorld);
+		return clone;
+	}
+
+	// シミュレーションの再生
+	void StartSimulation();
 
 private:
 
@@ -56,18 +75,8 @@ private:
 		static constexpr float StopCheckBorder = 0.01f;
 		static constexpr float DisappearPosY = -20.0f;
 
-		// 投球・チャージ入力
+		// 投球
 		static constexpr float ThrowPowerMulti = 10.0f;
-		static constexpr float ThrowSpeedDiv = 7500.0f;
-		static constexpr float ThrowSpeedMax = 1.0f;
-		static constexpr float ThrowSpeedMin = 0.1f;
-		static constexpr float AverageCalcTime = 0.1f;
-		static constexpr float CameraUnlockTimeAfterThrow = 1.0f;
-
-		// 矢印UIスケール
-		static constexpr float ShotArrowScale = 0.25f;
-		static constexpr float CursorPowerDiv = 3750.0f;
-		static constexpr float CursorPowerMax = 2.0f;
 
 		// 加速床
 		static constexpr float SpeedUpAreaMulti = 5.0f;
@@ -114,21 +123,6 @@ private:
 	void WatchDebugInfo() const;
 	void InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot) const;
 	void UpdateAirTimeAndSmoke(const Math::Vector3& drawPos);
-	void UpdateArrow(const Math::Vector3& drawPos);
-	void UpdatePowerBarVisibility();
-
-	// --- 投球入力 ---
-	void UpdatePreThrowInput(const float gameDt);
-	void BeginCharge();
-	void PushSpeedSample(float gameDt, float moveDist);
-	void TrimSpeedSamples();
-	void UpdateCharge(float gameDt, float cursorY);
-	void ReleaseCharge(float gameDt, float cursorY);
-	float CalcAvgMoveSpeed()const;
-
-	// --- カメラ・UI ---
-	void UpdateCursorAndCamera(const float gameDt);
-	void ToggleFreeCamMode();
 
 	// --- サウンド・エフェクト ---
 	void StartRollingSound();
@@ -144,17 +138,20 @@ private:
 	Math::Vector3 m_pos;
 	Math::Vector3 m_prevDrawPos = Math::Vector3::Zero;
 	Math::Quaternion m_rot;
-	Math::Matrix m_arrowMat;
 	bool m_isDraw = true;
 
 	// 物理・投球ステート
 	std::shared_ptr<PhysicsComponent> m_cPhysics;
+
+	// 入力・カメラ・UIコンポーネント（シミュレーション用クローンでは nullptr）
+	std::shared_ptr<BowlingBallInput> m_cInput;
 
 	bool m_isThrown = false;
 	bool m_isRolling = false;
 	bool m_isCheckRolling = false;
 	bool m_canRoll = false;
 	bool m_isHitPin = false;
+	bool m_isHitPinThisStep = false;
 
 	// 物理リクエスト（Update 側で受け付け、JoltUpdate で実行する）
 	bool m_isThrowPending = false;
@@ -178,26 +175,7 @@ private:
 	bool m_isHitSpeedUpAreaLastFrame = false;
 	bool m_isHitSpeedUpAreaThisStep = false;
 
-	// カメラ・UI・操作
-	bool m_isInputEnabled = false;
-	bool m_isFreeCamMode = false;
-	bool m_isShootStart = false;
-
-	// 速度平均管理用
-	struct SpeedStoreData
-	{
-		float m_gameDt = 0.0f;
-		float m_moveDist = 0.0f;
-	};
-	std::vector<SpeedStoreData> m_speedStoreData = {};
-	float m_totalStoredTime = 0.0f;
-
-	float m_camUnlockTime = 0.0f;
-	bool m_isCamUnlockWait = false;
-
-	std::weak_ptr<TPSCamera> m_wpCamera;
-	std::weak_ptr<ShotCursor> m_wpCursor;
-	std::weak_ptr<ShotPowerBar> m_wpPowerBar;
+	// UI非表示モード判定用の弱参照
 	std::weak_ptr<GameUIObjects> m_wpGameUI;
 
 	// サウンド・エフェクト

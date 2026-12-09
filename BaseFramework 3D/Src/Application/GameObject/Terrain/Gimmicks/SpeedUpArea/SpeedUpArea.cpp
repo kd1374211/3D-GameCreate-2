@@ -5,7 +5,7 @@
 #include "../../../Effect/EffectManager.h"
 #include "../../../../Physics/PhysicsManager.h"
 
-SpeedUpArea::SpeedUpArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size)
+SpeedUpArea::SpeedUpArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size, int poolIndex)
 {
 	m_cPhysics = std::make_shared<PhysicsComponent>();
 	Math::Quaternion quat = ConvertEulerVec3ToQuat(rot);
@@ -19,8 +19,13 @@ SpeedUpArea::SpeedUpArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 siz
 	initData.isSensor = true;
 	initData.layer = Layers::SPEEDUPAREA;
 	initData.userData = reinterpret_cast<JPH::uint64>(this);
+	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex);
 
 	m_cPhysics->Init(size * 0.5f, initData);
+
+	// DEBUG
+	// 召喚したボディのIDをログに追加
+	m_cPhysics->AddLogBodyID("Gimmick" + std::to_string(poolIndex));
 
 	// 情報設定
 	m_pos = pos;
@@ -102,4 +107,13 @@ void SpeedUpArea::DrawEffect()
 
 	// 一括描画に登録
 	KdShaderManager::Instance().RegisterSeamlessArea((uint32_t)SeamlessAreaType::SpeedUpArea, m_model, m_mWorld);
+}
+
+// 裏シミュレーション用のクローン生成
+std::shared_ptr<TerrainBase> SpeedUpArea::CreateSimulationClone(PhysicsWorld* simWorld) const
+{
+	auto clone = std::shared_ptr<SpeedUpArea>(new SpeedUpArea());
+	clone->CopyBaseSimulationData(*this, simWorld);
+	clone->m_scale = m_scale;
+	return clone;
 }

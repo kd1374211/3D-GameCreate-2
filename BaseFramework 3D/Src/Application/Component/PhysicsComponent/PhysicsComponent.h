@@ -1,5 +1,8 @@
 ﻿#pragma once
 #include "../../Physics/PhysicsLayer.h"
+#include "../../Const/PhysicsBodyIDs.h"
+
+class PhysicsWorld;
 
 // 物理ボディの初期化内容
 struct PhysicsInitData
@@ -14,6 +17,7 @@ struct PhysicsInitData
 	bool isStatic = false;												// 静的かどうか
 	bool isSensor = false;												// センサーのみかどうか（当たり判定があるか）
 	bool allowSleeping = true;											// スリープ（静止時の休止）を許可するか
+	JPH::BodyID bodyID;													// ボディ ID
 
 	// 回転ギミック用
 	Math::Vector3 rotPivotOffset = Math::Vector3::Zero;					// 回転軸のモデルからの距離
@@ -69,14 +73,22 @@ public:
 	void Init(float radius, PhysicsInitData initData);								// 球体型Init
 	void Init(const Math::Vector3& halfExtents, const PhysicsInitData& initData);	// 箱型Init
 
+	// --- メインワールドの既存ボディから BodyID を維持したまま指定ワールドへ複製する初期化 ---
+	bool InitCopyFromMainWorld(const JPH::BodyID& srcBodyID, PhysicsWorld* targetWorld, uint64_t userData = 0, bool forceStatic = false);
+
 	// --- ステータスの設定 ---
 	void SetFriction(float friction);						// 摩擦力
 	void SetRestitution(float restitution);					// 反発力
 	void SetDamping(float linearDamp, float angularDamp);	// 抵抗
 
+	// --- シミュレーション用フラグの設定・取得 ---
+	void SetIsSimulation(bool flg) { m_isSimulation = flg; }
+	bool IsSimulation() const { return m_isSimulation; }
+
 	// --- 位置・回転・速度の操作 ---
 	void SetPosition(const JPH::RVec3& pos);				// 座標
 	void SetRotation(const JPH::Quat& rotation);			// 回転
+	void SetPositionAndRotation(const JPH::RVec3& pos, const JPH::Quat& rotation);	// 座標と回転を同時に設定（別々に設定すると、前の回転の影響で誤差が出る）
 	void SetLinearVelocity(const JPH::Vec3& newVel);		// 線形速度を変更する
 	void SetAngularVelocity(const JPH::Vec3& newVel);		// 角速度を変更する
 	void AddImpulse(const JPH::Vec3& inForce);				// 力を加える（転がす）
@@ -87,6 +99,7 @@ public:
 	bool IsActive() const;									// 活性化しているか
 	void RemoveBody() const;								// 世界から削除（当たり判定ごと操作したい時）
 	void AddBody() const;									// 世界に再追加
+	void DestroyBody() { Release(); }						// ボディを破棄する（同じ ID でボディを作り直す前に呼ぶ）
 
 	// --- 同期 ---
 	void Sync(Math::Vector3& outPos, Math::Quaternion& outRot);	// Jolt世界の座標・回転を、ゲーム側に同期させる
@@ -99,6 +112,10 @@ public:
 	JPH::Vec3 GetAngularVelocity() const;					// 角速度
 	const JPH::BodyID& GetBodyID() const { return m_bodyID; }	// 物理BodyID
 
+	// DEBUG
+	// 召喚したボディのIDをログに追加
+	void AddLogBodyID(const std::string& name) const;
+
 private:
 
 	// 破棄
@@ -107,6 +124,13 @@ private:
 	// ボディを持っているか
 	bool IsBodyValid() const { return !m_bodyID.IsInvalid(); }
 
+	// 操作対象の物理ワールドを取得（未指定時はメインワールド）
+	PhysicsWorld& GetTargetWorld() const;
+
 	JPH::BodyID m_bodyID;		// ボディID
 	bool m_isStatic = false;	// 静的かどうか
+
+	// 所属する物理ワールド（nullptr の場合はメインワールド）とシミュレーションフラグ
+	PhysicsWorld* m_pWorld = nullptr;
+	bool m_isSimulation = false;
 };

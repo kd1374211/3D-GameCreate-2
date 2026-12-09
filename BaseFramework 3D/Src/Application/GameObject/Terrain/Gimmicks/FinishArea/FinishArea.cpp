@@ -3,7 +3,7 @@
 #include "../../../../Scene/SceneManager.h"
 #include "../../../../Const/Function.h"
 
-FinishArea::FinishArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size)
+FinishArea::FinishArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size, int poolIndex)
 {
 	m_cPhysics = std::make_shared<PhysicsComponent>();
 	Math::Quaternion quat = ConvertEulerVec3ToQuat(rot);
@@ -17,8 +17,13 @@ FinishArea::FinishArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size)
 	initData.isSensor = true;
 	initData.layer = Layers::FINISHAREA;
 	initData.userData = reinterpret_cast<JPH::uint64>(this);
+	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex);
 
 	m_cPhysics->Init(size * 0.5f, initData);
+
+	// DEBUG
+	// 召喚したボディのIDをログに追加
+	m_cPhysics->AddLogBodyID("Gimmick" + std::to_string(poolIndex));
 
 	// 情報設定
 	m_pos = pos;
@@ -144,4 +149,13 @@ float FinishArea::CalcTrailStart()
 		currentMoveDist += nextPointDist;
 		currentMoveProg += m_trailFaceProgress[i];
 	}
+}
+
+// 裏シミュレーション用のクローン生成
+std::shared_ptr<TerrainBase> FinishArea::CreateSimulationClone(PhysicsWorld* simWorld) const
+{
+	auto clone = std::shared_ptr<FinishArea>(new FinishArea());
+	clone->CopyBaseSimulationData(*this, simWorld);
+	clone->m_scale = m_scale;
+	return clone;
 }

@@ -253,6 +253,9 @@
     <Filter Include="Src\Application\Component\ThrowEndEvaluator">
       <UniqueIdentifier>{a7d4b0b7-55b0-4dca-8c40-8f6bddb53ed9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\Component\BowlingBallInput">
+      <UniqueIdentifier>{bd81d624-320c-48f5-871f-b8cca2a0957d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -1731,6 +1734,15 @@
     <ClInclude Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.h">
       <Filter>Src\Application\Component\ThrowFlowHandler</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\Const\ThrowDebugLog.h">
+      <Filter>Src\Application\Const</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\Component\BowlingBallInput\BowlingBallInput.h">
+      <Filter>Src\Application\Component\BowlingBallInput</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\Const\PhysicsBodyIDs.h">
+      <Filter>Src\Application\Const</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -2500,6 +2512,9 @@
     </ClCompile>
     <ClCompile Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.cpp">
       <Filter>Src\Application\Component\ThrowFlowHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\Component\BowlingBallInput\BowlingBallInput.cpp">
+      <Filter>Src\Application\Component\BowlingBallInput</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

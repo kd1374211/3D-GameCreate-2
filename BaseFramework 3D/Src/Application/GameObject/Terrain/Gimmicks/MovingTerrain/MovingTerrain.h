@@ -6,20 +6,26 @@ class MovingTerrain :public TerrainBase
 {
 public:
 
-	MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, MovingParams param);
+	MovingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, MovingParams param, int poolIndex);
 	~MovingTerrain()override {}
 
 	void JoltUpdate(float fixedDeltaTime)override;
 	void PostUpdate()override;
 	void DrawUnLit()override;
 
+	// 裏シミュレーション用のクローン生成（移動パラメータ・現在進捗も複製）
+	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
+
 private:
+
+	// クローン生成用デフォルトコンストラクタ
+	MovingTerrain() = default;
 
 	struct MovingTerrainConsts
 	{
 
 	};
-	
+
 	// 次点までの距離を計算
 	float CalcDistToNextPoint();
 	// 次点までの方向と距離を合わせて計算

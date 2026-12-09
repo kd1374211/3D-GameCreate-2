@@ -20,6 +20,9 @@ public:
 	void Update(float deltaTime, JPH::JobSystem* jobSystem);
 	void Release();
 
+	// メインワールドのボディを静止障害物（Static）として BodyID 維持のまま複製する
+	bool CopyBodyAsStaticFromMainWorld(const JPH::BodyID& srcBodyID);
+
 	// --- アクセス ---
 	JPH::PhysicsSystem& GetSystem() { return *m_physicsSystem; }
 	JPH::BodyInterface& GetBodyInterface() { return m_physicsSystem->GetBodyInterface(); }
