@@ -512,8 +512,8 @@ bool PhysicsComponent::InitCopyFromMainWorld(const JPH::BodyID& srcBodyID, Physi
 
 	JPH::BodyCreationSettings settings(
 		srcBody.GetShape(),
-		srcPos,		
-		srcRot,		
+		srcPos,
+		srcRot,
 		motionType,
 		srcBody.GetObjectLayer()
 	);
@@ -525,24 +525,27 @@ bool PhysicsComponent::InitCopyFromMainWorld(const JPH::BodyID& srcBodyID, Physi
 	settings.mUserData = userData;
 
 	// 動的・キネマティックボディの場合は質量・減衰・モーションクオリティ・現在速度を引き継ぐ
-	if (const auto* motionProps = srcBody.GetMotionProperties())
+	if (!srcBody.IsStatic())
 	{
-		settings.mMotionQuality = motionProps->GetMotionQuality();
-		settings.mAllowSleeping = motionProps->GetAllowSleeping();
-		settings.mLinearDamping = motionProps->GetLinearDamping();
-		settings.mAngularDamping = motionProps->GetAngularDamping();
-
-		const float invMass = motionProps->GetInverseMass();
-		if (invMass > 0.0f)
+		if (const auto* motionProps = srcBody.GetMotionProperties())
 		{
-			settings.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
-			settings.mMassPropertiesOverride.mMass = 1.0f / invMass;
-		}
+			settings.mMotionQuality = motionProps->GetMotionQuality();
+			settings.mAllowSleeping = motionProps->GetAllowSleeping();
+			settings.mLinearDamping = motionProps->GetLinearDamping();
+			settings.mAngularDamping = motionProps->GetAngularDamping();
 
-		if (!forceStatic)
-		{
-			settings.mLinearVelocity = motionProps->GetLinearVelocity();
-			settings.mAngularVelocity = motionProps->GetAngularVelocity();
+			const float invMass = motionProps->GetInverseMass();
+			if (invMass > 0.0f)
+			{
+				settings.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
+				settings.mMassPropertiesOverride.mMass = 1.0f / invMass;
+			}
+
+			if (!forceStatic)
+			{
+				settings.mLinearVelocity = motionProps->GetLinearVelocity();
+				settings.mAngularVelocity = motionProps->GetAngularVelocity();
+			}
 		}
 	}
 
@@ -719,10 +722,10 @@ float PhysicsComponent::GetMass() const
 {
 	constexpr float kDefaultMass = 1.0f;
 
-	if (!IsBodyValid()) return kDefaultMass;
+	if (m_isStatic || !IsBodyValid()) return kDefaultMass;
 
 	JPH::BodyLockRead lock(GetTargetWorld().GetSystem().GetBodyLockInterface(), m_bodyID);
-	if (lock.Succeeded())
+	if (lock.Succeeded() && !lock.GetBody().IsStatic())
 	{
 		// Dynamic ボディの場合は MotionProperties から逆質量を取得
 		if (const auto* motionProps = lock.GetBody().GetMotionProperties())

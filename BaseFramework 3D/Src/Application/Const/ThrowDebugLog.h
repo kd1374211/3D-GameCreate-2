@@ -14,7 +14,7 @@ namespace ThrowDebugLog
 		return isMute;
 	}
 
-	// 現在のステップが出力対象か（Begin直後や10の倍数ステップでtrue）
+	// 現在のステップが出力対象か（Begin直後や指定倍数ステップでtrue）
 	inline bool& StepAllowedFlag()
 	{
 		static bool isAllowed = true;
@@ -40,19 +40,26 @@ namespace ThrowDebugLog
 		return counter;
 	}
 
-	// 現在のステップ数を通知し、10の倍数ステップのみ出力を許可する
-	inline void SetStep(int step)
+	// 現在開いているログがシミュレーション用かどうか
+	inline bool& IsSimLogFlag()
 	{
-		StepAllowedFlag() = (step % 5 == 0);
+		static bool isSimLog = false;
+		return isSimLog;
 	}
 
-	// ログ出力中か（10の倍数ステップ判定も反映）
+	// 現在のステップ数を通知し、30の倍数ステップのみ出力を許可する
+	inline void SetStep(int step)
+	{
+		StepAllowedFlag() = (step % 30 == 0);
+	}
+
+	// ログ出力中か（ステップ判定も反映）
 	inline bool IsActive()
 	{
 		return GetFile() != nullptr && !MuteFlag() && StepAllowedFlag();
 	}
 
-	// 出力を終える
+	// 出力を終える（本投球ログ終了時は次の投球番号へ進める）
 	inline void End()
 	{
 		if (MuteFlag()) return;
@@ -61,24 +68,48 @@ namespace ThrowDebugLog
 		{
 			fclose(GetFile());
 			GetFile() = nullptr;
+
+			// 本投球ログを閉じたタイミングで投球番号を進める（Simと本番を同じフォルダに入れるため）
+			if (!IsSimLogFlag())
+			{
+				GetCounter()++;
+			}
 		}
+		IsSimLogFlag() = false;
 		StepAllowedFlag() = true;
 	}
 
-	// 投球ごとに別のファイル（ThrowLog_000.txt, ThrowLog_001.txt, ...）を作って、出力を始める
-	inline void Begin()
+	// 投球ごとにフォルダ（ThrowLog/ThrowLog000/）を作り、本投球またはシミュレーション用ファイルを開く
+	inline void Begin(bool isSimulation = false)
 	{
 		if (MuteFlag()) return;
 
 		End();
 
-		char path[64];
-		snprintf(path, sizeof(path), "ThrowLogs/ThrowLog_%03d.txt", GetCounter()++);
+		const int index = GetCounter();
+
+		// ThrowLog/ThrowLog000 フォルダを生成
+		char dirPath[64];
+		snprintf(dirPath, sizeof(dirPath), "ThrowLog/ThrowLog%03d", index);
+		std::filesystem::create_directories(dirPath);
+
+		// 本投球なら ThrowLog_000.txt、シミュレーションなら ThrowLog_000Sim.txt
+		char path[128];
+		if (isSimulation)
+		{
+			snprintf(path, sizeof(path), "%s/ThrowLog_%03dSim.txt", dirPath, index);
+		}
+		else
+		{
+			snprintf(path, sizeof(path), "%s/ThrowLog_%03d.txt", dirPath, index);
+		}
+
 		fopen_s(&GetFile(), path, "w");
-		StepAllowedFlag() = true;	// READY などの開始時ログを許可
+		IsSimLogFlag() = isSimulation;
+		StepAllowedFlag() = true;		// READY などの開始時ログを許可
 	}
 
-	// 1行出力する（出力中でない、または10の倍数ステップでなければ何もしない）
+	// 1行出力する（出力中でない、または対象ステップでなければ何もしない）
 	inline void Write(const char* format, ...)
 	{
 		if (!IsActive()) return;
@@ -115,7 +146,8 @@ namespace ThrowDebugLog
 #define THROW_LOG(...)			ThrowDebugLog::Write(__VA_ARGS__)
 #define THROW_LOG_ALWAYS(...)	ThrowDebugLog::WriteAlways(__VA_ARGS__)
 #define THROW_LOG_STEP(step)	ThrowDebugLog::SetStep(step)
-#define THROW_LOG_BEGIN()		ThrowDebugLog::Begin()
+#define THROW_LOG_BEGIN()		ThrowDebugLog::Begin(false)	
+#define THROW_LOG_BEGIN_SIM()	ThrowDebugLog::Begin(true)	
 #define THROW_LOG_END()			ThrowDebugLog::End()
 
 #else
@@ -124,6 +156,7 @@ namespace ThrowDebugLog
 #define THROW_LOG_ALWAYS(...)	((void)0)
 #define THROW_LOG_STEP(step)	((void)0)
 #define THROW_LOG_BEGIN()		((void)0)
+#define THROW_LOG_BEGIN_SIM()	((void)0)	
 #define THROW_LOG_END()			((void)0)
 
 #endif

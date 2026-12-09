@@ -153,7 +153,7 @@ void GameScene::UpdatePlaying()
 				m_cScoreHandler->SetCurrentFrame(i - 1);
 			}
 
-			// ★デバッグでフレームを強制切り替えした際もフローをリセットしておく
+			// デバッグでフレームを強制切り替えした際もフローをリセットしておく
 			Reset();
 
 			// セットアップしなおし
@@ -445,6 +445,19 @@ void GameScene::Init()
 	// ★ハンドラーを設定
 	m_cThrowFlowHandler->RegistCharaHandler(m_cCharaHandler);
 	m_cThrowFlowHandler->RegistPinHandler(m_cPinHandler);
+
+	// ボールの投球実行直前コールバックにログ開始処理を登録 
+	if (const auto& spBall = m_cCharaHandler->GetPlayerBall()) 
+	{ 
+		std::weak_ptr<ThrowFlowHandler> wpFlow = m_cThrowFlowHandler; 
+		spBall->SetOnThrowExecuted([wpFlow]() 
+			{ 
+				if (const auto spFlow = wpFlow.lock()) 
+				{ 
+					spFlow->OnThrowExecuted(); 
+				} 
+			}); 
+	} 
 
 	// ステージマネージャーにハンドラー設定
 	STAGEMGR.RegistPinHandler(m_cPinHandler);

@@ -498,27 +498,29 @@ void BowlingBall::ExecuteThrow()
 	// 3. 物理ボディを再アクティブ化
 	ActivateBody();
 
+	// 投球実行直前の通知（ログ開始・READYスナップショット出力など：本番・Sim共通）
+	if (m_onThrowExecuted)
+	{ 
+		m_onThrowExecuted();
+	}
+
 	// 4. 指定された方向と強さでインパルス（初速）を付与
 	const JPH::Vec3 impulse = JPH::Vec3(m_pendingThrowDir.x, m_pendingThrowDir.y, m_pendingThrowDir.z).Normalized()
 		* m_pendingThrowPower * BowlingBallConsts::ThrowPowerMulti * BowlingBallConsts::BallMass;
 	m_cPhysics->AddImpulse(impulse);
 
 #ifdef THROW_DEBUG_LOG
-	// シミュレーション中はログを出さない
-	if (!m_cPhysics->IsSimulation())
-	{
-		// 投球の瞬間のボールの状態（速度は、インパルスを加えたあと）
-		const JPH::Vec3 pos = m_cPhysics->GetPosition();
-		const JPH::Quat rot = m_cPhysics->GetRotation();
-		const JPH::Vec3 lin = m_cPhysics->GetLinearVelocity();
-		const JPH::Vec3 ang = m_cPhysics->GetAngularVelocity();
-		THROW_LOG("BALL_START dir=%.9g,%.9g,%.9g power=%.9g pos=%.9g,%.9g,%.9g rot=%.9g,%.9g,%.9g,%.9g lin=%.9g,%.9g,%.9g ang=%.9g,%.9g,%.9g",
-			m_pendingThrowDir.x, m_pendingThrowDir.y, m_pendingThrowDir.z, m_pendingThrowPower,
-			pos.GetX(), pos.GetY(), pos.GetZ(),
-			rot.GetX(), rot.GetY(), rot.GetZ(), rot.GetW(),
-			lin.GetX(), lin.GetY(), lin.GetZ(),
-			ang.GetX(), ang.GetY(), ang.GetZ());
-	}
+	// 投球の瞬間のボールの状態（速度は、インパルスを加えたあと）
+	const JPH::Vec3 pos = m_cPhysics->GetPosition();
+	const JPH::Quat rot = m_cPhysics->GetRotation();
+	const JPH::Vec3 lin = m_cPhysics->GetLinearVelocity();
+	const JPH::Vec3 ang = m_cPhysics->GetAngularVelocity();
+	THROW_LOG("BALL_START dir=%.9g,%.9g,%.9g power=%.9g pos=%.9g,%.9g,%.9g rot=%.9g,%.9g,%.9g,%.9g lin=%.9g,%.9g,%.9g ang=%.9g,%.9g,%.9g",
+		m_pendingThrowDir.x, m_pendingThrowDir.y, m_pendingThrowDir.z, m_pendingThrowPower,
+		pos.GetX(), pos.GetY(), pos.GetZ(),
+		rot.GetX(), rot.GetY(), rot.GetZ(), rot.GetW(),
+		lin.GetX(), lin.GetY(), lin.GetZ(),
+		ang.GetX(), ang.GetY(), ang.GetZ());
 #endif
 
 	// 5. 音と煙を開始

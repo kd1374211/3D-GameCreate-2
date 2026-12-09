@@ -8,7 +8,7 @@ MainTerrain::MainTerrain(const std::string& modelPath, const Math::Vector3& pos,
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加
-	m_cPhysics->AddLogBodyID("MainTerrain");
+	AddLogBodyID("MainTerrain");
 }
 
 // 裏シミュレーション用のクローン生成

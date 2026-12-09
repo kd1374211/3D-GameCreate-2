@@ -2,18 +2,21 @@
 #include "../../TerrainBase.h"
 #include "../../../../Const/VariantParamData.h"
 
-class RotatingTerrain :public TerrainBase
+class RotatingTerrain : public TerrainBase
 {
 public:
 
-	RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, RotatingParams param, int poolIndex);
-	~RotatingTerrain()override {}
+	RotatingTerrain(const Math::Vector3& pos, const Math::Vector3& rot, const Math::Vector3& sca, const RotatingParams& param, int poolIndex);
+	~RotatingTerrain() override = default;
 
-	void JoltUpdate(float fixedDeltaTime)override;
-	void PostUpdate()override;
-	void DrawUnLit()override;
+	// --- 基本サイクル ---
+	void JoltUpdate(float fixedDeltaTime) override;		// バウンドモードの角速度の設定
+	void PostJoltUpdate() override;						// 確定座標・回転の反映と、補間用の速度の保存
+	void PostUpdate() override;							// 補間した描画行列の作成
+	void DrawUnLit() override;
 
-	// 裏シミュレーション用のクローン生成（回転モード・現在進捗も複製）
+	// --- 裏シミュレーション ---
+	// クローン生成（回転モード・現在進捗も複製）
 	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
 
 private:
@@ -28,10 +31,11 @@ private:
 		static constexpr float ProgSpeedMulti_Reverse = -1.0f;
 	};
 
-	// Reverse状態か
-	bool IsReverse()const { return m_progSpeedMulti < 0.0f; }
-	// Prog反転
-	void ProgReverse() { m_progSpeedMulti = IsReverse() ? RotatingTerrainConsts::ProgSpeedMulti_Standard : RotatingTerrainConsts::ProgSpeedMulti_Reverse; }
+	// --- プログレスの向き ---
+	bool IsReverse() const { return m_progSpeedMulti < 0.0f; }	// Reverse状態か
+	void ProgReverse() { m_progSpeedMulti = IsReverse() ? RotatingTerrainConsts::ProgSpeedMulti_Standard : RotatingTerrainConsts::ProgSpeedMulti_Reverse; }	// Prog反転
+
+	// --- メンバ変数 ---
 
 	// 回転モード
 	bool m_isBounceMode = false;
@@ -41,13 +45,12 @@ private:
 	float m_progSpeed = 0.0f;
 	float m_progSpeedMulti = RotatingTerrainConsts::ProgSpeedMulti_Standard;
 
-	// 回転軸座標
-	Math::Vector3 m_rotatePivotDotPos = Math::Vector3::Zero;
-
 	// バウンド角度
 	float m_bounceDeg = 0.1f;
 
+	// 回転軸のワールド座標（描画の補間と、エディター用ドットの位置に使う）
+	Math::Vector3 m_rotatePivotPos = Math::Vector3::Zero;
+
 	// エディター用回転軸ドット
 	std::shared_ptr<KdModelData> m_rotatePivotDotModel = nullptr;
-
 };
