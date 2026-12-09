@@ -1,48 +1,31 @@
 ﻿#include "RotatingTerrain.h"
-#include "../../../../StageManager/StageManager.h"
+
+// 定数
 #include "../../../../Const/Function.h"
-#include "../../../../Scene/SceneManager.h"
 
-RotatingTerrain::RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 sca, RotatingParams param, int poolIndex)
+// ステージ
+#include "../../../../StageManager/StageManager.h"
+
+RotatingTerrain::RotatingTerrain(const Math::Vector3& pos, const Math::Vector3& rot, const Math::Vector3& sca, const RotatingParams& param, int poolIndex)
 {
-	Math::Quaternion quat = ConvertEulerVec3ToQuat(rot);
-
-	m_model = KdAssets::Instance().m_modeldatas.GetData(param.m_modelPath);
-	m_rotatePivotDotModel = KdAssets::Instance().m_modeldatas.GetData("Asset/Models/Terrain/StageGimmicks/WayPoint/WayPointDot.gltf");
-
-	m_cPhysics = std::make_shared<PhysicsComponent>();
-
-	//物理Initに投げるパラメータ設定
-	PhysicsInitData initData = {};
-	initData.pos = pos;
-	initData.rot = quat;
-	initData.scale = sca;
-	initData.rotPivotOffset = param.m_rotPivotPosOfs;
-	initData.motionType = JPH::EMotionType::Kinematic;
-	initData.isStatic = false;
-	initData.layer = Layers::TERRAIN;
-	initData.allowSleeping = false;
-	initData.userData = reinterpret_cast<JPH::uint64>(this);
-	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex);
-
-	// 🚀 ファイルパスを渡すだけで、ロードから Jolt への地形登録まで完結！
-	if (!m_cPhysics->InitTerrainModel(param.m_modelPath, initData)) {
-		// エラー処理
-	}
+	// モデルと物理ボディ（固定の BodyID）を作り、カメラ（見下ろしカメラ含む）に登録する
+	SetupKinematicTerrain(param.m_modelPath, pos, ConvertEulerVec3ToQuat(rot), sca,
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex), param.m_rotPivotPosOfs);
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加
-	m_cPhysics->AddLogBodyID("Gimmick" + std::to_string(poolIndex));
+	AddLogBodyID("Gimmick" + std::to_string(poolIndex));
 
 	// 回転を加える
 	m_cPhysics->SetAngularVelocity(JPH::Vec3(0, DirectX::XMConvertToRadians(param.m_rotateSpeed), 0));
 
-	// 回転軸位置を取得
-	Math::Vector3 modelCenter = m_model->FindNode("ModelCenterPoint")->m_worldTransform.Translation();
-	m_rotatePivotDotPos = pos + modelCenter + param.m_rotPivotPosOfs;
+	// 回転軸のワールド座標（座標 + モデルの中心 + 回転軸のオフセット）と、エディター用の回転軸ドット
+	m_rotatePivotPos = pos + GetModelCenterPos() + param.m_rotPivotPosOfs;
+	m_rotatePivotDotModel = KdAssets::Instance().m_modeldatas.GetData(TerrainBaseConsts::WayPointDotModelPath);
 
 	// 回転モードを取得
 	m_isBounceMode = param.m_rotateMode == RotatingParams::RotateMode::Bounce;
+
 	// バウンスなら追加情報を取得
 	if (m_isBounceMode)
 	{
@@ -59,28 +42,19 @@ RotatingTerrain::RotatingTerrain(Math::Vector3 pos, Math::Vector3 rot, Math::Vec
 			m_progSpeed *= -1.0f;
 		}
 	}
-
-	// 情報設定
-	m_pos = pos;
-	m_rot = quat;
-	m_scale = sca;
-
-	Math::Matrix trans = Math::Matrix::CreateTranslation(m_pos);
-	Math::Matrix rotat = Math::Matrix::CreateFromQuaternion(m_rot);
-	Math::Matrix scale = Math::Matrix::CreateScale(m_scale);
-	m_mWorld = scale * rotat * trans;
-
-	// カメラに登録(見下ろし除外にも登録)
-	RegistToCamera(true);
 }
+
+// ============================================================
+// 基本サイクル
+// ============================================================
 
 void RotatingTerrain::JoltUpdate(float fixedDeltaTime)
 {
 	// 円モードならスキップ
-	if (!m_isBounceMode)return;
+	if (!m_isBounceMode) return;
 
 	// 進行前のプログレスを保持
-	float prevProg = m_bounceProg;
+	const float prevProg = m_bounceProg;
 
 	// プログレス進行
 	m_bounceProg += fixedDeltaTime * m_progSpeed * m_progSpeedMulti;
@@ -89,7 +63,7 @@ void RotatingTerrain::JoltUpdate(float fixedDeltaTime)
 	while (m_bounceProg > 1.0f || m_bounceProg < 0.0f)
 	{
 		// 超過分を確認
-		float overRotate = IsReverse() ? fabs(m_bounceProg) : (m_bounceProg - 1.0f);
+		const float overRotate = IsReverse() ? std::fabs(m_bounceProg) : (m_bounceProg - 1.0f);
 
 		// プログレス進行を反転
 		ProgReverse();
@@ -102,34 +76,47 @@ void RotatingTerrain::JoltUpdate(float fixedDeltaTime)
 	m_cPhysics->SetAngularVelocity(JPH::Vec3(0, DirectX::XMConvertToRadians((m_bounceDeg * (m_bounceProg - prevProg)) / fixedDeltaTime), 0));
 }
 
+void RotatingTerrain::PostJoltUpdate()
+{
+	// 裏シミュレーション用なら同期しない
+	if (IsSimulation()) return;
+
+	// 停止中ならリターン
+	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
+
+	// Step直後の確定座標・回転と、補間に使う角速度を保存
+	SyncFromPhysics();
+}
+
 void RotatingTerrain::PostUpdate()
 {
+	// 裏シミュレーション用なら描画行列を作らない
+	if (IsSimulation()) return;
+
 	// 停止中ならリターン
-	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop())return;
+	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
 
-	//  物理座標の同期（Joltから最新座標を反映）
-	m_cPhysics->Sync(m_pos, m_rot);
-
-	Math::Matrix rotat = Math::Matrix::CreateFromQuaternion(m_rot);
-	Math::Matrix trans = Math::Matrix::CreateTranslation(m_pos);
-	Math::Matrix scale = Math::Matrix::CreateScale(m_scale);
-	//  ワールド行列の合成（旋回 → 移動)
-	m_mWorld = scale * rotat * trans;
+	// 端数時間ぶん、回転軸まわりに補間した描画用のワールド行列を作る
+	UpdateDrawMatrix(m_rotatePivotPos);
 }
 
 void RotatingTerrain::DrawUnLit()
 {
-	// デバッグ中でないなら消す
-	if (!STAGEMGR.IsEditMode())return;
+	// デバッグ中でないなら描画しない
+	if (!STAGEMGR.IsEditMode()) return;
+
+	// 裏シミュレーション用や、モデル未生成なら描画しない
+	if (IsSimulation() || !m_rotatePivotDotModel) return;
 
 	// 回転軸に点オブジェクトを配置
-	Math::Matrix trans = Math::Matrix::CreateTranslation(m_rotatePivotDotPos);
-	Math::Matrix wayPointWorld = trans;
-
-	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_rotatePivotDotModel, wayPointWorld);
+	const Math::Matrix pivotDotWorld = Math::Matrix::CreateTranslation(m_rotatePivotPos);
+	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_rotatePivotDotModel, pivotDotWorld);
 }
 
-// 裏シミュレーション用のクローン生成（回転モード・現在進捗も複製）
+// ============================================================
+// 裏シミュレーション
+// ============================================================
+
 std::shared_ptr<TerrainBase> RotatingTerrain::CreateSimulationClone(PhysicsWorld* simWorld) const
 {
 	auto clone = std::shared_ptr<RotatingTerrain>(new RotatingTerrain());

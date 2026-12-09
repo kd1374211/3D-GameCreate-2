@@ -4,13 +4,15 @@
 #include "../../../Const/Function.h"
 
 IslandDecoration::IslandDecoration(const std::string& modelPath, const Math::Vector3& pos, const Math::Vector3& rot, const Math::Vector3& scale, int poolIndex)
+	: m_index(poolIndex)
 {
-	// BodyID は自動で割り当てる（見下ろしカメラには登録しない）
-	SetupTerrain(modelPath, pos, ConvertEulerVec3ToQuat(rot), scale, PhysicsBodyIDs::Make(PhysicsBodyIDs::kDecorationBeginIndex + poolIndex), false);
+	// poolIndex ごとの固定の BodyID で作る（見下ろしカメラには登録しない）
+	SetupTerrain(modelPath, pos, ConvertEulerVec3ToQuat(rot), scale,
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::kDecorationBeginIndex + poolIndex), false);
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加
-	m_cPhysics->AddLogBodyID("IslandDecoration" + std::to_string(poolIndex));
+	AddLogBodyID("IslandDecoration" + std::to_string(poolIndex));
 }
 
 // 裏シミュレーション用のクローン生成

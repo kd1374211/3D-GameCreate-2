@@ -11,8 +11,7 @@ public:
 	// 裏シミュレーション用のクローン生成
 	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
 
-	// 管理番号付与と取得
-	void SetIndex(int index) { m_index = index; }
+	// 管理番号の取得
 	int GetIndex() const { return m_index; }
 
 private:
@@ -20,6 +19,6 @@ private:
 	// クローン生成用デフォルトコンストラクタ
 	IslandDecoration() = default;
 
-	// 管理番号
+	// 管理番号（コンストラクタで渡された poolIndex）
 	int m_index = 0;
 };

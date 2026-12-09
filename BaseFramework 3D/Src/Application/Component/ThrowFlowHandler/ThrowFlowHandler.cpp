@@ -7,15 +7,15 @@
 #ifdef THROW_DEBUG_LOG
 #include "../../GameObject/BowlingPin/PinBase/PinBase.h"
 #include "../../Physics/PhysicsManager.h"
+#include "../../Physics/PhysicsWorld.h" 
 
 namespace
 {
-	// 物理ボディ1つぶんの状態をログに出す
-	void LogBody(const char* tag, int index, const JPH::BodyID& id)
+	// 物理ボディ1つぶんの状態をログに出す（本番・SimのBodyInterfaceを共通化）
+	void LogBody(JPH::BodyInterface& bodyInterface, const char* tag, int index, const JPH::BodyID& id)
 	{
 		if (id.IsInvalid()) return;
 
-		auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 		const auto pos = bodyInterface.GetPosition(id);
 		const auto rot = bodyInterface.GetRotation(id);
 		const auto lin = bodyInterface.GetLinearVelocity(id);
@@ -30,17 +30,17 @@ namespace
 	}
 
 	// ボールと、アクティブな全ピンの状態をログに出す
-	void LogSnapshot(const char* label, CharaHandler& chara, PinHandler& pin)
+	void LogSnapshot(JPH::BodyInterface& bodyInterface, const char* label, CharaHandler& chara, PinHandler& pin)
 	{
 		THROW_LOG("%s", label);
 
-		LogBody("ball", 0, chara.GetBodyID());
+		LogBody(bodyInterface, "ball", 0, chara.GetBodyID());
 
 		for (const auto& spPin : pin.GetActivePins())
 		{
 			if (spPin)
 			{
-				LogBody("pin", spPin->GetPinIndex(), spPin->GetBodyID());
+				LogBody(bodyInterface, "pin", spPin->GetPinIndex(), spPin->GetBodyID());
 			}
 		}
 	}
@@ -51,12 +51,13 @@ namespace
 // 初期化・リセット
 // ============================================================
 
-void ThrowFlowHandler::Init(bool isSimulation)
+void ThrowFlowHandler::Init(bool isSimulation, PhysicsWorld* simWorld)
 {
 	Reset();
 
-	// シミュレーション用かどうかを保持
+	// シミュレーション用かどうかとシミュレーションワールドを保持
 	m_isSimulation = isSimulation;
+	m_pSimWorld = simWorld; 
 }
 
 void ThrowFlowHandler::Reset()
@@ -76,22 +77,37 @@ void ThrowFlowHandler::BeginThrow()
 	m_evaluator.Reset();
 	m_state = State::Ready;
 
-	if (m_isSimulation)return;
+	// シミュレーション時は入力有効化を行わない
+	if (m_isSimulation) return;
 
 	if (const auto chara = m_wpCharaHandler.lock())
 	{
 		chara->StartThrow();
 	}
+}
 
-#ifdef THROW_DEBUG_LOG
-	// 投球ごとに別のログファイルを作り、投球準備時点の状態を出す
-	THROW_LOG_BEGIN();
-	const auto logChara = m_wpCharaHandler.lock();
-	const auto logPin = m_wpPinHandler.lock();
-	if (logChara && logPin)
-	{
-		LogSnapshot("READY", *logChara, *logPin);
-	}
+void ThrowFlowHandler::OnThrowExecuted() 
+{ 
+#ifdef THROW_DEBUG_LOG 
+	// 本番・Sim共通：実際に投球が実行されたタイミングでログを開始し、READYスナップショットを出力 
+	if (m_isSimulation) 
+	{ 
+		THROW_LOG_BEGIN_SIM(); 
+	} 
+	else 
+	{ 
+		THROW_LOG_BEGIN(); 
+	} 
+
+	const auto logChara = m_wpCharaHandler.lock(); 
+	const auto logPin = m_wpPinHandler.lock(); 
+	if (logChara && logPin) 
+	{ 
+		JPH::BodyInterface& bodyInterface = (m_isSimulation && m_pSimWorld) 
+			? m_pSimWorld->GetBodyInterface() 
+			: PHYSICSMGR.GetBodyInterface(); 
+		LogSnapshot(bodyInterface, "READY", *logChara, *logPin); 
+	} 
 #endif
 }
 
@@ -149,9 +165,12 @@ void ThrowFlowHandler::UpdateRolling(CharaHandler& chara, PinHandler& pin)
 
 	if (ThrowDebugLog::IsActive())
 	{
+		JPH::BodyInterface& bodyInterface = (m_isSimulation && m_pSimWorld)
+			? m_pSimWorld->GetBodyInterface()
+			: PHYSICSMGR.GetBodyInterface();
 		char label[64];
 		snprintf(label, sizeof(label), "STEP %d", currentStep);
-		LogSnapshot(label, chara, pin);
+		LogSnapshot(bodyInterface, label, chara, pin);
 		THROW_LOG("  flags allFallen=%d ballRolling=%d pinMoving=%d finished=%d",
 			stepState.isAllPinsFallen, stepState.isBallRolling, stepState.isAnyPinMoving, isFinished);
 	}

@@ -3,6 +3,7 @@
 
 class CharaHandler;
 class PinHandler;
+class PhysicsWorld;
 
 class ThrowFlowHandler
 {
@@ -17,11 +18,12 @@ public:
 	};
 
 	// --- 初期化・リセット ---
-	void Init(bool isSimulation = false);
+	void Init(bool isSimulation = false, PhysicsWorld* simWorld = nullptr);
 	void Reset();
 
 	// --- 投球フローの制御 ---
 	void BeginThrow();		// 投球開始（プレイヤー入力を有効化して Ready に遷移）
+	void OnThrowExecuted();	// 実際にボールが投げられた瞬間の処理（ログ開始・READYスナップショット記録
 	void FixedUpdate();		// 毎物理ステップの確定後（GameScene::PostJoltEvent）で呼び出す
 	void ForceFinish();		// プレイヤー操作（右クリックなど）による強制終了（Rolling 中のみ有効）
 
@@ -52,4 +54,5 @@ private:
 
 	// シミュレーション用
 	bool m_isSimulation = false;
+	PhysicsWorld* m_pSimWorld = nullptr;
 };

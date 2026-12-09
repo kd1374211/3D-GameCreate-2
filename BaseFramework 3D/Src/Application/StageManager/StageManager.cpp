@@ -470,8 +470,6 @@ void StageManager::BuildIslandAndDecorations(int laneNumber)
 		std::shared_ptr<IslandDecoration> islandDeco = std::make_shared<IslandDecoration>(decoData.m_modelPath, decoData.m_srtData.m_position, decoData.m_srtData.m_rotation, decoData.m_srtData.m_scale, decoIndex);
 		// ゲームシーンの管理リストに追加
 		SCENEMGR.AddObject(islandDeco);
-		// 今のリストサイズをそのまま管理番号として付与
-		islandDeco->SetIndex(decoIndex);
 		// 後で消せるようにWP持ち
 		m_wpIslandDecorations.push_back(islandDeco);
 	}
@@ -779,16 +777,12 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 {
 	SimulationResult result;
 
-#ifdef THROW_DEBUG_LOG
-	ThrowDebugLog::ScopedMute mute;	// シミュレーション中は、投球ログに書かない
-#endif
-
 	// 世界の作成
 	const auto& simWorld = PHYSICSMGR.CreateSimulationWorld();
 
-	// 投球終了確認
+	// 投球終了確認（simWorld を渡してログの BodyInterface 切り替えに対応
 	std::shared_ptr<ThrowFlowHandler> throwFlowHandler = std::make_shared<ThrowFlowHandler>();
-	throwFlowHandler->Init(true);
+	throwFlowHandler->Init(true, simWorld.get());
 	throwFlowHandler->BeginThrow();
 
 	// ピンハンドラー
@@ -893,7 +887,21 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 	}
 
 	// ボールが存在しない場合は終了
-	if (!simBall) return result;
+	if (!simBall)
+	{
+		THROW_LOG_END();	// 途中終了時もSimログを閉じる
+		return result;
+	}
+
+	// 本番と同じく ExecuteThrow 実行直前にログ開始・READY出力を行うコールバックを登録
+	std::weak_ptr<ThrowFlowHandler> wpFlow = throwFlowHandler;
+	simBall->SetOnThrowExecuted([wpFlow]()
+		{
+			if (const auto spFlow = wpFlow.lock())
+			{
+				spFlow->OnThrowExecuted();
+			}
+		});
 
 	// 投球リクエストをセット
 	simBall->Throw(direction, power);
@@ -902,7 +910,11 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 	const float fixedDt = PhysicsConsts::PhysicsStepRate;
 
 	// 終了確認コンポーネントが存在しない場合はシミュレーションを行わない
-	if (!throwFlowHandler) return result;
+	if (!throwFlowHandler)
+	{
+		THROW_LOG_END();
+		return result;
+	}
 
 	while (!throwFlowHandler->IsFinished())
 	{
