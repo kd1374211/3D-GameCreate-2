@@ -1,75 +1,113 @@
 ﻿#include "FinishArea.h"
-
-// 定数
-#include "../../../../Const/Function.h"
-
-// ステージ・シーン
 #include "../../../../StageManager/StageManager.h"
 #include "../../../../Scene/SceneManager.h"
+#include "../../../../Const/Function.h"
 
-FinishArea::FinishArea(const Math::Vector3& pos, const Math::Vector3& rot, const Math::Vector3& size, int poolIndex)
+FinishArea::FinishArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size, int poolIndex)
 {
-	// センサーの箱ボディ（固定の BodyID）を作り、座標・スケール・ワールド行列を設定する
-	SetupSensorArea(pos, ConvertEulerVec3ToQuat(rot), size, Layers::FINISHAREA,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex));
+	m_cPhysics = std::make_shared<PhysicsComponent>();
+	Math::Quaternion quat = ConvertEulerVec3ToQuat(rot);
+
+	//物理Initに投げるパラメータ設定
+	PhysicsInitData initData = {};
+	initData.pos = pos;
+	initData.rot = quat;
+	initData.motionType = JPH::EMotionType::Static;
+	initData.isStatic = true;
+	initData.isSensor = true;
+	initData.layer = Layers::FINISHAREA;
+	initData.userData = reinterpret_cast<JPH::uint64>(this);
+	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex);
+
+	m_cPhysics->Init(size * 0.5f, initData);
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加
-	AddLogBodyID("Gimmick" + std::to_string(poolIndex));
+	m_cPhysics->AddLogBodyID("Gimmick" + std::to_string(poolIndex));
 
-	// トレイルの用意
-	SetupTrail();
+	// 情報設定
+	m_pos = pos;
+	m_rot = quat;
+	m_scale = size;
+
+	Init();
 }
 
-// ============================================================
-// 基本サイクル
-// ============================================================
+void FinishArea::Init()
+{
+	//トレイル初期化
+	m_polygon = std::make_shared<KdSquarePolygon>();
+	m_polygon->SetMaterial("Asset/Textures/Goal/GoalLine.png");
+
+	// 移動チェックポイント設定
+	m_trailCheckPoint[0] = Math::Vector3(m_pos.x + m_scale.x / 2.0f, m_pos.y, m_pos.z + m_scale.z / 2.0f);
+	m_trailCheckPoint[1] = Math::Vector3(m_pos.x - m_scale.x / 2.0f, m_pos.y, m_pos.z + m_scale.z / 2.0f);
+	m_trailCheckPoint[2] = Math::Vector3(m_pos.x - m_scale.x / 2.0f, m_pos.y, m_pos.z - m_scale.z / 2.0f);
+	m_trailCheckPoint[3] = Math::Vector3(m_pos.x + m_scale.x / 2.0f, m_pos.y, m_pos.z - m_scale.z / 2.0f);
+	m_lineLength = m_scale.x * 2 + m_scale.z * 2;
+
+	Math::Matrix trans = Math::Matrix::CreateTranslation(m_pos);
+	Math::Matrix rotat = Math::Matrix::CreateFromQuaternion(m_rot);
+	Math::Matrix scale = Math::Matrix::CreateScale(m_scale);
+	m_mWorld = scale * rotat * trans;
+
+	// 各面のマトリックス
+	for (int i = 0; i < FinishAreaConsts::TrailCPCount; i++)
+	{
+		Math::Vector3 start = m_trailCheckPoint[i];
+		Math::Vector3 end = m_trailCheckPoint[(i + 1) % FinishAreaConsts::TrailCPCount];
+		float length = Math::Vector3::Distance(start, end);
+
+		trans = Math::Matrix::CreateTranslation((m_trailCheckPoint[i] + m_trailCheckPoint[(i + 1) % 4]) / 2.0f);
+		rotat = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(i * -90.0f));
+		scale = Math::Matrix::CreateScale(m_scale);
+		m_trailFaceMat[i] = scale * rotat * trans;
+
+		// scaleXとY入れ替え
+		std::swap(m_scale.x, m_scale.z);
+
+		m_trailFaceProgress[i] = length / m_lineLength;
+	}
+}
 
 void FinishArea::Update()
 {
-	// 裏シミュレーション用なら動かさない
-	if (IsSimulation()) return;
-
-	const float gameDt = SCENEMGR.GetDeltaGameTime();
+	float gameDt = SCENEMGR.GetDeltaGameTime();
 
 	// 移動進捗追加
 	m_moveProgress += FinishAreaConsts::TrailMoveSpeed * gameDt / m_lineLength;
 
 	// ループ用
-	if (m_moveProgress >= 1.0f) m_moveProgress -= 1.0f;
+	if (m_moveProgress >= 1.0f)m_moveProgress -= 1.0f;
 }
 
 void FinishArea::DrawUnLit()
 {
-	// デバッグ中でないなら描画しない
-	if (!STAGEMGR.IsEditMode()) return;
-
-	// 裏シミュレーション用や、ポリゴン未生成なら描画しない
-	if (IsSimulation() || !m_polygon) return;
+	// デバッグ中でないなら消す
+	if (!STAGEMGR.IsEditMode())return;
 
 	// 初期位置
-	const float trailStart = CalcTrailStart();
+	float trailStart = CalcTrailStart();
 
-	// DEBUG
 	KdDebugGUI::Instance().Watch(LogSheet::General, "FinAreaTrailStart", "%.2f", trailStart);
 
 	// 画像UV縦
 	Math::Vector2 totalTexSize = Math::Vector2(m_lineLength, m_scale.y) / FinishAreaConsts::TexLoopSize;
 	totalTexSize *= FinishAreaConsts::GoalLineTexSize;
-
+	
 	// rectスタート地点
 	Math::Vector2 uvRect = Math::Vector2(totalTexSize.x * (1.0f - trailStart), 0.0f);
-
-	// 4面を順に描画
+	
+	// 4回ループ
 	for (int i = 0; i < FinishAreaConsts::TrailCPCount; i++)
 	{
-		// ループ用（整数部をテクスチャサイズで折り返し、小数部は残す）
-		const float fraction = uvRect.x - static_cast<int>(uvRect.x);
-		uvRect.x = static_cast<float>(static_cast<int>(uvRect.x) % static_cast<int>(FinishAreaConsts::GoalLineTexSize));
-		uvRect.x += fraction;
+		// ループ用
+		float deci = uvRect.x - (int)uvRect.x;
+		uvRect.x = (int)uvRect.x % (int)FinishAreaConsts::GoalLineTexSize;
+		uvRect.x += deci;
 
 		// 画像Rect
-		const Math::Rectangle rec = Math::Rectangle(uvRect.x, uvRect.y, static_cast<long>(totalTexSize.x * m_trailFaceProgress[i]), totalTexSize.y);
+		Math::Rectangle rec = Math::Rectangle(uvRect.x, uvRect.y, (long)(totalTexSize.x * m_trailFaceProgress[i]), totalTexSize.y);
 		m_polygon->SetUVRect(rec);
 
 		// 描画(Wrapバージョン使用)
@@ -80,87 +118,44 @@ void FinishArea::DrawUnLit()
 	}
 }
 
-// ============================================================
-// 初期化
-// ============================================================
-
-void FinishArea::SetupTrail()
-{
-	// トレイルポリゴン
-	m_polygon = std::make_shared<KdSquarePolygon>();
-	m_polygon->SetMaterial(FinishAreaConsts::GoalLineTexPath);
-
-	// 移動チェックポイント設定（四隅）
-	const float halfX = m_scale.x / 2.0f;
-	const float halfZ = m_scale.z / 2.0f;
-	m_trailCheckPoint[0] = Math::Vector3(m_pos.x + halfX, m_pos.y, m_pos.z + halfZ);
-	m_trailCheckPoint[1] = Math::Vector3(m_pos.x - halfX, m_pos.y, m_pos.z + halfZ);
-	m_trailCheckPoint[2] = Math::Vector3(m_pos.x - halfX, m_pos.y, m_pos.z - halfZ);
-	m_trailCheckPoint[3] = Math::Vector3(m_pos.x + halfX, m_pos.y, m_pos.z - halfZ);
-	m_lineLength = m_scale.x * 2 + m_scale.z * 2;
-
-	// 各面の行列（面ごとに X と Z のスケールを入れ替える）
-	Math::Vector3 faceScale = m_scale;
-	for (int i = 0; i < FinishAreaConsts::TrailCPCount; i++)
-	{
-		const int nextIndex = (i + 1) % FinishAreaConsts::TrailCPCount;
-		const float length = Math::Vector3::Distance(m_trailCheckPoint[i], m_trailCheckPoint[nextIndex]);
-
-		const Math::Matrix trans = Math::Matrix::CreateTranslation((m_trailCheckPoint[i] + m_trailCheckPoint[nextIndex]) / 2.0f);
-		const Math::Matrix rotat = Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(i * -90.0f));
-		const Math::Matrix scale = Math::Matrix::CreateScale(faceScale);
-		m_trailFaceMat[i] = scale * rotat * trans;
-
-		// 次の面のために X と Z を入れ替え
-		std::swap(faceScale.x, faceScale.z);
-
-		m_trailFaceProgress[i] = length / m_lineLength;
-	}
-}
-
-// ============================================================
-// トレイルの計算
-// ============================================================
-
-float FinishArea::CalcTrailStart() const
+float FinishArea::CalcTrailStart()
 {
 	// トレイルスタート位置生成
-	const float totalMoveDist = m_moveProgress * m_lineLength;
+	float totalMoveDist = m_moveProgress * m_lineLength;
 	float currentMoveDist = 0.0f;
+	float trailStartPoint = 0.0f;
 	float currentMoveProg = 0.0f;
-
+	
 	for (int i = 0; i < FinishAreaConsts::TrailCPCount; i++)
 	{
-		const Math::Vector3& lastPoint = m_trailCheckPoint[i];
-		const Math::Vector3& nextPoint = m_trailCheckPoint[(i + 1) % FinishAreaConsts::TrailCPCount];
+		Math::Vector3 lastPoint = m_trailCheckPoint[i];
+		Math::Vector3 nextPoint = m_trailCheckPoint[(i + 1) % 4];
+		
+		//次への移動距離を求める
+		float nextPointDist = (lastPoint - nextPoint).Length();
 
-		// 次への移動距離を求める
-		const float nextPointDist = (lastPoint - nextPoint).Length();
-
-		// 総移動距離が次のCPとの間にあるか
+		//総移動距離が次のCPとの間にあるか
 		if (totalMoveDist < currentMoveDist + nextPointDist)
 		{
+			float moveDistLeft = totalMoveDist - currentMoveDist;
+
 			// あれば現在の点から総移動距離-この点までの移動距離の位置に基準点を作成
-			const float moveDistLeft = totalMoveDist - currentMoveDist;
-			return currentMoveProg + moveDistLeft / nextPointDist * m_trailFaceProgress[i];
+			trailStartPoint = currentMoveProg + moveDistLeft / nextPointDist * m_trailFaceProgress[i];
+
+			return trailStartPoint;
 		}
 
 		// 無ければ次の点に
 		currentMoveDist += nextPointDist;
 		currentMoveProg += m_trailFaceProgress[i];
 	}
-
-	// 誤差でどの区間にも入らなかった場合は、1周したとみなして先頭に戻す
-	return 0.0f;
 }
 
-// ============================================================
-// 裏シミュレーション
-// ============================================================
-
+// 裏シミュレーション用のクローン生成
 std::shared_ptr<TerrainBase> FinishArea::CreateSimulationClone(PhysicsWorld* simWorld) const
 {
 	auto clone = std::shared_ptr<FinishArea>(new FinishArea());
 	clone->CopyBaseSimulationData(*this, simWorld);
+	clone->m_scale = m_scale;
 	return clone;
 }

@@ -1,22 +1,21 @@
 ﻿#pragma once
 #include "../../TerrainBase.h"
+#include "../../../../Component/PhysicsComponent/PhysicsComponent.h"
 
-class SpeedUpArea : public TerrainBase
+class SpeedUpArea :public TerrainBase
 {
 public:
 
-	SpeedUpArea(const Math::Vector3& pos, const Math::Vector3& rot, const Math::Vector3& size, int poolIndex);
-	~SpeedUpArea() override = default;
+	SpeedUpArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size, int poolIndex);
+	~SpeedUpArea()override {}
 
-	// --- 基本サイクル ---
-	void Update() override;
-	void DrawLit() override {}
-	void GenerateDepthMapFromLight() override {}	// 影は落とさない
-	void DrawUnLit() override;
-	void DrawEffect() override;
+	void Init()override;
+	void Update()override;
+	void DrawLit()override {};
+	void DrawUnLit()override;
+	void DrawEffect()override;
 
-	// --- 裏シミュレーション ---
-	// クローン生成
+	// 裏シミュレーション用のクローン生成
 	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
 
 private:
@@ -29,19 +28,10 @@ private:
 	{
 		// 体積1.0辺りの1秒あたりのパーティクル出現数
 		static constexpr float SpeedParticleBaseSpawnRate = 4.0f;
-
-		// モデル
-		static constexpr const char* AreaModelPath = "Asset/Models/Terrain/StageGimmicks/SpeedUpArea/SpeedUpArea.gltf";
-		static constexpr const char* FrameModelPath = "Asset/Models/Terrain/StageGimmicks/SpeedUpArea_Draw/SpeedUpArea_Draw.gltf";	// デバッグ用
 	};
 
-	// --- 初期化 ---
-	void SetupModels();
-
-	// --- パーティクル ---
-	Math::Vector3 CalcParticleSpawnPos() const;	// エリア内のランダムな出現位置（回転を考慮）
-
-	// --- メンバ変数 ---
+	//サイズ
+	Math::Vector3 m_scale = Math::Vector3::One;
 
 	// デバッグ用フレームモデル
 	std::shared_ptr<KdModelData> m_frameModel = nullptr;

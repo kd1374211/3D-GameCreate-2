@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// 地形
+//地形
 #include "MainTerrain/MainTerrain.h"
 #include "Island/Island.h"
 #include "IslandDecoration/IslandDecoration.h"
@@ -11,5 +11,5 @@
 #include "Gimmicks/FinishArea/FinishArea.h"
 #include "Gimmicks/SpeedUpArea/SpeedUpArea.h"
 
-// 天球
+//天球
 #include "SkySphere/SkySphere.h"

@@ -54,9 +54,6 @@ public:
 	void SetCamera(const std::shared_ptr<TPSCamera>& camera);
 	void SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI);
 
-	// 投球実行直前の通知コールバック登録（本番・Sim共通）
-	void SetOnThrowExecuted(const std::function<void()>& callback) { m_onThrowExecuted = callback; }
-
 	// シミュレーション用にクローンを生成（指定ワールドへ BodyID 維持で複製）
 	std::shared_ptr<BowlingBall> CreateSimulationClone(PhysicsWorld* simWorld) const
 	{
@@ -180,9 +177,6 @@ private:
 
 	// UI非表示モード判定用の弱参照
 	std::weak_ptr<GameUIObjects> m_wpGameUI;
-
-	// 投球実行直前コールバック
-	std::function<void()> m_onThrowExecuted = nullptr;
 
 	// サウンド・エフェクト
 	enum class RollingSoundState { None, Throw, Roll };

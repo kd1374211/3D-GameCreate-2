@@ -1,20 +1,21 @@
 ﻿#pragma once
 #include "../../TerrainBase.h"
+#include "../../../../Component/PhysicsComponent/PhysicsComponent.h"
 
-class FinishArea : public TerrainBase
+class FinishArea :public TerrainBase
 {
 public:
 
-	FinishArea(const Math::Vector3& pos, const Math::Vector3& rot, const Math::Vector3& size, int poolIndex);
-	~FinishArea() override = default;
+	FinishArea(Math::Vector3 pos, Math::Vector3 rot, Math::Vector3 size, int poolIndex);
+	~FinishArea()override {}
 
-	// --- 基本サイクル ---
-	void Update() override;
-	void DrawLit() override {}
-	void DrawUnLit() override;
+	void Init()override;
+	void Update()override;
 
-	// --- 裏シミュレーション ---
-	// クローン生成
+	void DrawLit()override {}
+	void DrawUnLit()override;
+
+	// 裏シミュレーション用のクローン生成
 	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
 
 private:
@@ -22,33 +23,29 @@ private:
 	// クローン生成用デフォルトコンストラクタ
 	FinishArea() = default;
 
-	// クラス内定数
+	float CalcTrailStart();
+
 	struct FinishAreaConsts
 	{
 		static constexpr float TrailMoveSpeed = 1.0f;
-		static constexpr int TrailCPCount = 4;						// トレイルのチェックポイント数（四隅）
+		static constexpr int TrailCPCount = 4;
 		static constexpr float TexLoopSize = 1.0f;
 		static constexpr float GoalLineTexSize = 32.0f;
-		static constexpr const char* GoalLineTexPath = "Asset/Textures/Goal/GoalLine.png";
 	};
 
-	// --- 初期化 ---
-	void SetupTrail();	// トレイルのポリゴン・チェックポイント・各面の行列を作る
-
-	// --- トレイルの計算 ---
-	float CalcTrailStart() const;	// トレイルの開始位置（0.0〜1.0）
-
-	// --- メンバ変数 ---
+	//サイズ
+	Math::Vector3 m_scale = Math::Vector3::One;
 
 	// トレイルポリゴン
 	std::shared_ptr<KdSquarePolygon> m_polygon;
 
-	// ラインの長さと移動進捗
+	// ラインの長さ
 	float m_lineLength = 0.0f;
 	float m_moveProgress = 0.0f;
 
 	// トレイルチェックポイント
-	Math::Vector3 m_trailCheckPoint[FinishAreaConsts::TrailCPCount] = {};
-	float m_trailFaceProgress[FinishAreaConsts::TrailCPCount] = {};
-	Math::Matrix m_trailFaceMat[FinishAreaConsts::TrailCPCount] = {};
+	Math::Vector3 m_trailCheckPoint[FinishAreaConsts::TrailCPCount];
+	float m_trailFaceProgress[FinishAreaConsts::TrailCPCount];
+	Math::Matrix m_trailFaceMat[FinishAreaConsts::TrailCPCount];
+
 };

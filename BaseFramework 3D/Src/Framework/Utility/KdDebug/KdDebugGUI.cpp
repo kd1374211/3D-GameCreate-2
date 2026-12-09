@@ -293,7 +293,7 @@ void KdDebugGUI::ToggleStageEditor(int& currentStageNo, int& currentLaneNo)
 			currentLaneNo = spScoreHandler->GetCurrentFrame();
 		}
 
-		// LoadStage(int stageNo) を使用
+		// ★ LoadStage(int stageNo) を使用
 		if (STAGEMGR.LoadStage(currentStageNo))
 		{
 			STAGEMGR.BuildStage(currentLaneNo);
@@ -384,7 +384,7 @@ void KdDebugGUI::DrawDebugScoreGUI()
 		}
 		ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, 65.0f);
 
-		// SetupColumn を反映するためにヘッダーコールを呼び出す
+		// ★ SetupColumn を反映するためにヘッダーコールを呼び出す
 		ImGui::TableHeadersRow(); // またはこの行を省略する場合は下記ヘッダー描画で自動適用されます
 
 		// -------------------------------------------------------------
