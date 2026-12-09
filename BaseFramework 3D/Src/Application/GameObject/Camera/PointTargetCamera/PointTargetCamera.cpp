@@ -1,102 +1,88 @@
 ﻿#include "PointTargetCamera.h"
-#include "../../../Cursor/CursorManager.h"
 
-void PointTargetCamera::Init(Math::Vector3 targetPos)
+// ============================================================
+// 初期化
+// ============================================================
+
+void PointTargetCamera::Init(const Math::Vector3& targetPos)
 {
 	// 親クラスの初期化呼び出し
 	CameraBase::Init();
 
 	// 基準位置
-	SetTarget(targetPos);
-	SetViewPoint(targetPos + Math::Vector3(0, 0.7f, -3.0f));
-	m_DegAng = Math::Vector3::Zero;
+	MoveTargetPoint(targetPos);
 }
+
+// ============================================================
+// 基本サイクル
+// ============================================================
 
 void PointTargetCamera::PostUpdate()
 {
-	//視点適応
-	Math::Vector3 _tmpPos = m_viewPoint;
-	Math::Matrix _shadowVP = DirectX::XMMatrixLookAtLH(_tmpPos, m_targetPoint, Math::Vector3::Up);
+	// 視点適応
+	const Math::Matrix viewMat = DirectX::XMMatrixLookAtLH(m_viewPoint, m_targetPoint, Math::Vector3::Up);
 
-	m_mWorld = _shadowVP.Invert();
+	m_mWorld = viewMat.Invert();
 }
+
+// ============================================================
+// 移動
+// ============================================================
 
 void PointTargetCamera::MoveCamera()
 {
-	Math::Vector3 currentView = GetCurrentViewPoint();
-	Math::Vector3 move = Math::Vector3::Zero;
+	const auto isKeyDown = [](int key) { return (GetAsyncKeyState(key) & 0x8000) != 0; };
 
-	//カメラ移動
-	if (GetAsyncKeyState(VK_UP) & 0x8000)
-	{
-		move.z += 1.0f;
-	}
-	if (GetAsyncKeyState(VK_DOWN) & 0x8000)
-	{
-		move.z -= 1.0f;
-	}
-	if (GetAsyncKeyState(VK_LEFT) & 0x8000)
-	{
-		move.x -= 1.0f;
-	}
-	if (GetAsyncKeyState(VK_RIGHT) & 0x8000)
-	{
-		move.x += 1.0f;
-	}
-	if (GetAsyncKeyState('Z') & 0x8000)
-	{
-		move.y += 1.0f;
-	}
-	if (GetAsyncKeyState('X') & 0x8000)
-	{
-		move.y -= 1.0f;
-	}
+	// カメラ移動
+	Math::Vector3 move = Math::Vector3::Zero;
+	if (isKeyDown(VK_UP))    move.z += 1.0f;
+	if (isKeyDown(VK_DOWN))  move.z -= 1.0f;
+	if (isKeyDown(VK_LEFT))  move.x -= 1.0f;
+	if (isKeyDown(VK_RIGHT)) move.x += 1.0f;
+	if (isKeyDown('Z'))      move.y += 1.0f;
+	if (isKeyDown('X'))      move.y -= 1.0f;
 
 	move.Normalize();
-	move *= 0.2f;
+	move *= PointTargetCameraConsts::MovePerFrame;
 
 	// 移動を歪める
-	Math::Vector3 moveNormal = Math::Vector3::TransformNormal(move, GetRotationYMatrix());
+	const Math::Vector3 moveNormal = Math::Vector3::TransformNormal(move, GetRotationYMatrix());
 
 	// 移動
-	SetTarget(m_targetPoint + moveNormal);
+	SetTargetPoint(m_targetPoint + moveNormal);
 	SetViewPoint(m_viewPoint + moveNormal);
 }
 
 void PointTargetCamera::RotateCamera()
 {
 	// 変更前のターゲット方向を保持
-	Math::Vector3 TargetDir = m_targetPoint - m_viewPoint;
+	const Math::Vector3 targetDir = m_targetPoint - m_viewPoint;
 
-	// TPSと同じように回転
-	// マウスでカメラを回転させる処理
-	POINT _nowPos = CURSOR.GetFixedCursorPos();
-
-	POINT _mouseMove{};
-	_mouseMove.x = _nowPos.x;
-	_mouseMove.y = _nowPos.y;
-
-	// 実際にカメラを回転させる処理(0.15はただの補正値)
-	float MoveAngY = _mouseMove.x * 0.15f;
-	m_DegAng.y += MoveAngY;
+	// TPSと同じように、マウスの横移動で回転（マウス固定中のみ）
+	const float moveAngY = UpdateRotateYOnlyByMouse();
+	if (moveAngY == 0.0f) return;
 
 	// 回転に合わせてターゲット位置を更新
-	SetTarget(m_viewPoint + Math::Vector3::TransformNormal(TargetDir, Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(MoveAngY))));
+	SetTargetPoint(m_viewPoint + Math::Vector3::TransformNormal(targetDir, Math::Matrix::CreateRotationY(DirectX::XMConvertToRadians(moveAngY))));
 }
 
-void PointTargetCamera::SetTarget(Math::Vector3 target)
+// ============================================================
+// ターゲット・視点
+// ============================================================
+
+void PointTargetCamera::SetTargetPoint(const Math::Vector3& target)
 {
 	m_targetPoint = target;
 }
 
-void PointTargetCamera::SetViewPoint(Math::Vector3 point)
+void PointTargetCamera::SetViewPoint(const Math::Vector3& point)
 {
 	m_viewPoint = point;
 }
 
-void PointTargetCamera::MoveTargetPoint(Math::Vector3 target)
+void PointTargetCamera::MoveTargetPoint(const Math::Vector3& target)
 {
-	SetTarget(target);
-	SetViewPoint(target + Math::Vector3(0, 0.7f, -3.0f));
-	m_DegAng = Math::Vector3::Zero;
+	SetTargetPoint(target);
+	SetViewPoint(target + Math::Vector3(0.0f, PointTargetCameraConsts::ViewOffsetY, PointTargetCameraConsts::ViewOffsetZ));
+	m_degAng = Math::Vector3::Zero;
 }

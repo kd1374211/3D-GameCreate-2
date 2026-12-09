@@ -20,6 +20,12 @@ public:
 	void Update(float deltaTime, JPH::JobSystem* jobSystem);
 	void Release();
 
+	// ブロードフェーズのツリー構造を最適化（全ボディ追加後に呼ぶ）
+	void OptimizeBroadPhase()
+	{
+		if (m_physicsSystem) m_physicsSystem->OptimizeBroadPhase();
+	}
+
 	// メインワールドのボディを静止障害物（Static）として BodyID 維持のまま複製する
 	bool CopyBodyAsStaticFromMainWorld(const JPH::BodyID& srcBodyID);
 

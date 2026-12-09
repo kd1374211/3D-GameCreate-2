@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "PhysicsWorld.h"
+#include <Jolt/Core/JobSystemSingleThreaded.h>	// ★Added
 
 // Jolt Physics の基礎初期化と、メインの物理ワールドを管理するシングルトン
 class PhysicsManager
@@ -45,8 +46,8 @@ private:
 	PhysicsManager() = default;
 	~PhysicsManager() = default;
 
-	std::unique_ptr<JPH::JobSystemThreadPool> m_jobSystem;	// 全ワールドで共有するスレッドプール
-	PhysicsWorld m_mainWorld;								// 画面に映るメインの物理空間
+	std::unique_ptr<JPH::JobSystemSingleThreaded> m_jobSystem;	// 決定論的再現（完全一致）のためシングルスレッド実行
+	PhysicsWorld m_mainWorld;									// 画面に映るメインの物理空間
 };
 
 #define PHYSICSMGR PhysicsManager::Instance()

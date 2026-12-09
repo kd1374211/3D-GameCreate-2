@@ -36,10 +36,8 @@ void PhysicsManager::Init()
 	JPH::Factory::sInstance = new JPH::Factory();
 	JPH::RegisterTypes();
 
-	// 2. スレッドプールの作成（全ワールドで共有する。メインスレッドの分を1つ減らす）
-	const unsigned int hardwareThreads = std::thread::hardware_concurrency();
-	const int numThreads = (hardwareThreads > 1) ? static_cast<int>(hardwareThreads - 1) : 1;
-	m_jobSystem = std::make_unique<JPH::JobSystemThreadPool>(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers, numThreads);
+	// 2. シングルスレッド JobSystem の作成（メインワールド・裏シミュレーション間のビット単位完全一致のため）	// ★Changed
+	m_jobSystem = std::make_unique<JPH::JobSystemSingleThreaded>(JPH::cMaxPhysicsJobs);
 
 	// 3. メインワールドの初期化
 	m_mainWorld.Init(false);

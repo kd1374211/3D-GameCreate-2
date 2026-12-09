@@ -780,16 +780,60 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 	// 世界の作成
 	const auto& simWorld = PHYSICSMGR.CreateSimulationWorld();
 
-	// 投球終了確認（simWorld を渡してログの BodyInterface 切り替えに対応
+	// 投球終了確認（simWorld を渡してログの BodyInterface 切り替えに対応）
 	std::shared_ptr<ThrowFlowHandler> throwFlowHandler = std::make_shared<ThrowFlowHandler>();
 	throwFlowHandler->Init(true, simWorld.get());
 	throwFlowHandler->BeginThrow();
+
+	// シミュレーション用オブジェクトの一括管理リスト
+	std::vector<std::shared_ptr<KdGameObject>> simObjects;
+
+	// --- 1. 実機の BuildStage と同じ順序で物理ボディを生成・追加する ---
+
+	// 島
+	std::shared_ptr<KdGameObject> simIsland;
+	if (const auto& spIsland = m_wpIsland.lock())
+	{
+		simIsland = spIsland->CreateSimulationClone(simWorld.get());
+	}
+
+	// 島デコレーション
+	std::vector<std::shared_ptr<KdGameObject>> simDecorations;
+	for (const auto& wpDeco : m_wpIslandDecorations)
+	{
+		if (const auto& spDeco = wpDeco.lock())
+		{
+			if (auto simDeco = spDeco->CreateSimulationClone(simWorld.get()))
+			{
+				simDecorations.push_back(simDeco);
+			}
+		}
+	}
+
+	// メイン地形
+	std::shared_ptr<KdGameObject> simMainTerrain;
+	if (const auto& spMainTerrain = m_wpMainTerrain.lock())
+	{
+		simMainTerrain = spMainTerrain->CreateSimulationClone(simWorld.get());
+	}
+
+	// ギミック
+	std::vector<std::shared_ptr<KdGameObject>> simGimmicks;
+	for (const auto& wpGimmick : m_wpStageGimmicks)
+	{
+		if (const auto& spGimmick = wpGimmick.lock())
+		{
+			if (auto simGimmick = spGimmick->CreateSimulationClone(simWorld.get()))
+			{
+				simGimmicks.push_back(simGimmick);
+			}
+		}
+	}
 
 	// ピンハンドラー
 	std::shared_ptr<PinHandler> simPinHandler;
 	if (auto spPinHandler = m_wpPinHandler.lock())
 	{
-		// ピンハンドラーのシミュレーション用クローンを作成
 		simPinHandler = spPinHandler->CreateSimulationClone(simWorld.get());
 	}
 	throwFlowHandler->RegistPinHandler(simPinHandler);
@@ -798,86 +842,31 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 	std::shared_ptr<CharaHandler> simCharaHandler;
 	if (auto spCharaHandler = m_wpCharaHandler.lock())
 	{
-		// キャラハンドラーのシミュレーション用クローンを作成
 		simCharaHandler = spCharaHandler->CreateSimulationClone(simWorld.get());
 	}
 	throwFlowHandler->RegistCharaHandler(simCharaHandler);
 
-	// シミュレーション用オブジェクトの一括管理リスト
-	std::vector<std::shared_ptr<KdGameObject>> simObjects;
+	// 全ボディ追加後にブロードフェーズのツリー構造を最適化
+	simWorld->OptimizeBroadPhase();
 
-	// 物理オブジェクトをsim世界に複製
-
-	// 島
-	if (const auto& spIsland = m_wpIsland.lock())
-	{
-		// クローン生成して一括管理リストへ追加
-		if (auto simIsland = spIsland->CreateSimulationClone(simWorld.get()))
-		{
-			simObjects.push_back(simIsland);
-		}
-	}
-
-	// 島デコレーション
-	for (const auto& wpDeco : m_wpIslandDecorations)
-	{
-		if (const auto& spDeco = wpDeco.lock())
-		{
-			// クローン生成して一括管理リストへ追加
-			if (auto simDeco = spDeco->CreateSimulationClone(simWorld.get()))
-			{
-				simObjects.push_back(simDeco);
-			}
-		}
-	}
-
-	// メイン地形
-	if (const auto& spMainTerrain = m_wpMainTerrain.lock())
-	{
-		// クローン生成して一括管理リストへ追加
-		if (auto simMainTerrain = spMainTerrain->CreateSimulationClone(simWorld.get()))
-		{
-			simObjects.push_back(simMainTerrain);
-		}
-	}
-
-	// ギミック（移動床・回転床も挙動パラメータを引き継いでクローン生成）
-	for (const auto& wpGimmick : m_wpStageGimmicks)
-	{
-		if (const auto& spGimmick = wpGimmick.lock())
-		{
-			// クローン生成して一括管理リストへ追加
-			if (auto simGimmick = spGimmick->CreateSimulationClone(simWorld.get()))
-			{
-				simObjects.push_back(simGimmick);
-			}
-		}
-	}
-
-	// ピン
-	// ハンドラーからアクティブピンを持ってくる
+	// --- 2. 実機の SceneManager (m_objList) と同じ順序で simObjects に登録する ---
+	// （GameScene::Init では CreatePinPool → CharaHandler::Init → BuildStage の順で AddObject される）
 	if (simPinHandler)
 	{
 		for (const auto& spPin : simPinHandler->GetActivePins())
 		{
 			if (spPin)
 			{
-				// 世界に追加済みなのでリストへの追加のみする
 				simObjects.push_back(spPin);
 			}
 		}
 	}
 
-	// 起動用にプレイヤーボールを取得
 	std::shared_ptr<BowlingBall> simBall;
-
-	// プレイヤー
-	// プレイヤーボールを一括管理リストへ追加
 	if (simCharaHandler)
 	{
 		if (const auto& spMainBall = simCharaHandler->GetPlayerBall())
 		{
-			// 世界に追加済み
 			simBall = spMainBall;
 			if (simBall)
 			{
@@ -885,6 +874,11 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 			}
 		}
 	}
+
+	if (simIsland) simObjects.push_back(simIsland);
+	for (auto& d : simDecorations) simObjects.push_back(d);
+	if (simMainTerrain) simObjects.push_back(simMainTerrain);
+	for (auto& g : simGimmicks) simObjects.push_back(g);
 
 	// ボールが存在しない場合は終了
 	if (!simBall)
@@ -906,10 +900,9 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 	// 投球リクエストをセット
 	simBall->Throw(direction, power);
 
-	// N秒分（例：3.0秒）を本番と同じ固定タイムステップで進める
+	// 本番と同じ固定タイムステップで進める
 	const float fixedDt = PhysicsConsts::PhysicsStepRate;
 
-	// 終了確認コンポーネントが存在しない場合はシミュレーションを行わない
 	if (!throwFlowHandler)
 	{
 		THROW_LOG_END();
@@ -939,7 +932,7 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 			obj->PostJoltUpdate();
 		}
 
-		// 4. 投球終了判定
+		// 5. 投球終了判定
 		throwFlowHandler->FixedUpdate();
 
 		// このステップでボールがピンに触れていたら最後の接触ステップを更新
@@ -965,6 +958,10 @@ SimulationResult StageManager::RunSimulationWorld(const Math::Vector3& startPos,
 	// simWorld が破棄される前に、全シミュレーションオブジェクトの PhysicsComponent を先に解放する
 	simBall.reset();
 	simObjects.clear();
+	simIsland.reset();
+	simDecorations.clear();
+	simMainTerrain.reset();
+	simGimmicks.clear();
 	simCharaHandler.reset();
 	simPinHandler.reset();
 

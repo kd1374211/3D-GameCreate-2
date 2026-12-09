@@ -1,6 +1,14 @@
 ﻿#include "CameraBase.h"
+
+// 定数
+#include "../../Const/DeviceAndKey.h"
+
+// カーソル
 #include "../../Cursor/CursorManager.h"
-#include "../../Scene/SceneManager.h"
+
+// ============================================================
+// 基本サイクル
+// ============================================================
 
 void CameraBase::Init()
 {
@@ -8,61 +16,65 @@ void CameraBase::Init()
 	{
 		m_spCamera = std::make_shared<KdCamera>();
 	}
-
-	// HitObjList生成
-	m_hitObjList = std::make_shared<AdditionTypeBodyFilter>(true);
 }
 
 void CameraBase::PreDraw()
 {
-	if (!m_spCamera) { return; }
-	
-	//追加
-	if (!m_isDefault)return;
+	// 有効なカメラだけを、描画用に設定する
+	if (!m_spCamera || !m_isDefault) return;
 
 	m_spCamera->SetCameraMatrix(m_mWorld);
 	m_spCamera->SetToShader();
 }
 
+// ============================================================
+// ターゲット
+// ============================================================
+
 void CameraBase::SetTarget(const std::shared_ptr<KdGameObject>& target)
 {
-	if (!target) { return; }
+	if (!target) return;
 
 	m_wpTarget = target;
 }
 
+// ============================================================
+// マウスによる回転
+// ============================================================
+
 void CameraBase::UpdateRotateByMouse()
 {
 	// マウス固定でないならリターン
-	if (!CURSOR.GetIsMouseLocked())return;
+	if (!CURSOR.GetIsMouseLocked()) return;
 
-	// マウスでカメラを回転させる処理
-	POINT _nowPos = CURSOR.GetFixedCursorPos();
+	// マウスでカメラを回転させる
+	const POINT mouseMove = CURSOR.GetFixedCursorPos();
+	m_degAng.x -= mouseMove.y * CameraBaseConsts::MouseRotateSpeed;
+	m_degAng.y += mouseMove.x * CameraBaseConsts::MouseRotateSpeed;
 
-	POINT _mouseMove{};
-	_mouseMove.x = _nowPos.x;
-	_mouseMove.y = _nowPos.y;
-
-	// 実際にカメラを回転させる処理(0.15はただの補正値)
-	m_DegAng.x -= _mouseMove.y * 0.15f;
-	m_DegAng.y += _mouseMove.x * 0.15f;
-
-	// 回転制御
-	m_DegAng.x = std::clamp(m_DegAng.x, -60.f, 60.f);
+	// 縦の回転制御
+	m_degAng.x = std::clamp(m_degAng.x, CameraBaseConsts::PitchMin, CameraBaseConsts::PitchMax);
 }
 
-void CameraBase::UpdateRotateYOnlyByMouse()
+float CameraBase::UpdateRotateYOnlyByMouse()
 {
 	// マウス固定でないならリターン
-	if (!CURSOR.GetIsMouseLocked())return;
+	if (!CURSOR.GetIsMouseLocked()) return 0.0f;
 
-	// マウスでカメラを回転させる処理
-	POINT _nowPos = CURSOR.GetFixedCursorPos();
+	// マウスの横移動だけでカメラを回転させる
+	const POINT mouseMove = CURSOR.GetFixedCursorPos();
+	const float moveAngY = mouseMove.x * CameraBaseConsts::MouseRotateSpeed;
+	m_degAng.y += moveAngY;
 
-	POINT _mouseMove{};
-	_mouseMove.x = _nowPos.x;
-	_mouseMove.y = _nowPos.y;
+	return moveAngY;
+}
 
-	// 実際にカメラを回転させる処理(0.15はただの補正値)
-	m_DegAng.y += _mouseMove.x * 0.15f;
+// ============================================================
+// 入力
+// ============================================================
+
+bool CameraBase::IsKeyDown(int key) const
+{
+	const std::string& keyName = GetKeyRegistName(key);
+	return KdInputManager::Instance().IsPress(keyName) || KdInputManager::Instance().IsHold(keyName);
 }

@@ -68,7 +68,13 @@ public:
 	// isCollide が true なら追加したボディだけが対象、false なら追加したボディ以外が対象
 	explicit AdditionTypeBodyFilter(bool isCollide) : m_isCollide(isCollide) {}
 
-	void AddBody(const JPH::BodyID& id) { m_bodyIDList.push_back(id); }
+	// ボディを追加する（同じ ID は重複して追加しない。BodyID が固定のため、同じ ID を繰り返し追加しうる）
+	void AddBody(const JPH::BodyID& id)
+	{
+		if (std::find(m_bodyIDList.begin(), m_bodyIDList.end(), id) != m_bodyIDList.end()) return;
+
+		m_bodyIDList.push_back(id);
+	}
 
 	// 後から変更したいとき用
 	void SetIsCollide(bool isCollide) { m_isCollide = isCollide; }
