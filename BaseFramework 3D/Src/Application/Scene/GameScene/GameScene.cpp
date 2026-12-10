@@ -224,6 +224,17 @@ void GameScene::UpdatePlaying()
 			m_countdownTimer = m_cThrowFlowHandler->IsStrikeFinish()
 				? GameSceneConsts::CountDownOnRollEnd_Strike
 				: GameSceneConsts::CountDownOnRollEnd;
+
+			// DEBUG
+			// 実際の結果をログ出力
+			KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "Main Throw Results\n");
+			KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "Total Steps : %d\n", m_cThrowFlowHandler->GetTotalThrowSteps());
+			KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "All Pins Fallen : %d\n", m_cThrowFlowHandler->IsStrikeFinish());
+			if (auto spBall = m_cCharaHandler->GetPlayerBall())
+			{
+				KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "PlayerPos : %.2f, %.2f, %.2f\n", spBall->GetPos().x, spBall->GetPos().y, spBall->GetPos().z);
+			}
+			KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "PinFallen : %d\n", m_cPinHandler->GetFallenPinCount());
 		}
 	}
 }

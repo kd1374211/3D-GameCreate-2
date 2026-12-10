@@ -29,17 +29,26 @@ RotatingTerrain::RotatingTerrain(const Math::Vector3& pos, const Math::Vector3& 
 	// バウンスなら追加情報を取得
 	if (m_isBounceMode)
 	{
-		// バウンド角度取得
-		m_bounceDeg = param.m_bounceDeg;
-
-		// プログレスの進行スピードを計算
-		m_progSpeed = param.m_rotateSpeed / m_bounceDeg;
-
-		// rotateSpeedが-なら反転
-		if (param.m_rotateSpeed < 0.0f)
+		if (std::fabs(param.m_bounceDeg) < RotatingTerrainConsts::MinBounceDeg)
 		{
-			m_bounceDeg *= -1.0f;
-			m_progSpeed *= -1.0f;
+			// バウンド角度が0度なら、動かさない（0除算を避ける）
+			m_isBounceMode = false;
+			m_cPhysics->SetAngularVelocity(JPH::Vec3::sZero());
+		}
+		else
+		{
+			// バウンド角度取得
+			m_bounceDeg = param.m_bounceDeg;
+
+			// プログレスの進行スピードを計算
+			m_progSpeed = param.m_rotateSpeed / m_bounceDeg;
+
+			// rotateSpeedが-なら反転
+			if (param.m_rotateSpeed < 0.0f)
+			{
+				m_bounceDeg *= -1.0f;
+				m_progSpeed *= -1.0f;
+			}
 		}
 	}
 }
@@ -78,11 +87,8 @@ void RotatingTerrain::JoltUpdate(float fixedDeltaTime)
 
 void RotatingTerrain::PostJoltUpdate()
 {
-	// 裏シミュレーション用なら同期しない
-	if (IsSimulation()) return;
-
-	// 停止中ならリターン
-	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
+	// エディターの停止中ならリターン（裏シミュレーション用は、停止の影響を受けずに同期する）
+	if (!IsSimulation() && STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
 
 	// Step直後の確定座標・回転と、補間に使う角速度を保存
 	SyncFromPhysics();

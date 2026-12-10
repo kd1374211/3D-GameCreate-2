@@ -129,8 +129,7 @@ void TerrainBase::SetupKinematicTerrain(const std::string& modelPath, const Math
 	SetupModelTerrain(modelPath, initData, true);
 }
 
-void TerrainBase::SetupSensorArea(const Math::Vector3& pos, const Math::Quaternion& rot, const Math::Vector3& size,
-	const JPH::ObjectLayer& layer, const JPH::BodyID& bodyID)
+void TerrainBase::SetupSensorArea(const Math::Vector3& pos, const Math::Quaternion& rot, const Math::Vector3& size, decltype(PhysicsInitData::layer) layer, const JPH::BodyID& bodyID)
 {
 	// 物理Initに投げるパラメータ設定（静的なセンサー）
 	PhysicsInitData initData = {};

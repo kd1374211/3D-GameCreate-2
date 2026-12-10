@@ -1,6 +1,9 @@
 ﻿#include "PhysicsWorld.h"
 #include "PhysicsManager.h"
 
+// 定数
+#include "../Const/PhysicsBodyIDs.h"
+
 namespace
 {
 	// テンポラリアロケータのサイズ（裏シミュレーション用のワールドは控えめ）
@@ -8,7 +11,7 @@ namespace
 	constexpr JPH::uint kTempAllocatorSizeSimulation = 4 * 1024 * 1024;
 
 	// 物理システムの上限
-	constexpr JPH::uint kMaxBodies = 1024;
+	constexpr JPH::uint kMaxBodies = PhysicsBodyIDs::kMaxBodyCount;	// 固定の BodyID の範囲と共通
 	constexpr JPH::uint kNumBodyMutexes = 0;			// 0 で自動
 	constexpr JPH::uint kMaxBodyPairs = 1024;
 	constexpr JPH::uint kMaxContactConstraints = 1024;

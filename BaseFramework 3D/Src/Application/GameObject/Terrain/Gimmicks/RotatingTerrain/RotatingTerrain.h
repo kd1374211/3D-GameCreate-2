@@ -29,6 +29,7 @@ private:
 	{
 		static constexpr float ProgSpeedMulti_Standard = 1.0f;
 		static constexpr float ProgSpeedMulti_Reverse = -1.0f;
+		static constexpr float MinBounceDeg = 1e-5f;	// バウンド角度がこれ未満なら、動かさない
 	};
 
 	// --- プログレスの向き ---

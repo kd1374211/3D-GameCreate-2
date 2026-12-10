@@ -534,11 +534,19 @@ bool PhysicsComponent::InitCopyFromMainWorld(const JPH::BodyID& srcBodyID, Physi
 			settings.mLinearDamping = motionProps->GetLinearDamping();
 			settings.mAngularDamping = motionProps->GetAngularDamping();
 
-			const float invMass = motionProps->GetInverseMass();
-			if (invMass > 0.0f)
+			if (srcBody.IsDynamic())
+			{
+				const float invMass = motionProps->GetInverseMass();
+				if (invMass > 0.0f)
+				{
+					settings.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
+					settings.mMassPropertiesOverride.mMass = 1.0f / invMass;
+				}
+			}
+			else if (!m_isStatic)
 			{
 				settings.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
-				settings.mMassPropertiesOverride.mMass = 1.0f / invMass;
+				settings.mMassPropertiesOverride.mMass = 1.0f;
 			}
 
 			if (!forceStatic)
@@ -725,7 +733,7 @@ float PhysicsComponent::GetMass() const
 	if (m_isStatic || !IsBodyValid()) return kDefaultMass;
 
 	JPH::BodyLockRead lock(GetTargetWorld().GetSystem().GetBodyLockInterface(), m_bodyID);
-	if (lock.Succeeded() && !lock.GetBody().IsStatic())
+	if (lock.Succeeded() && lock.GetBody().IsDynamic())
 	{
 		// Dynamic ボディの場合は MotionProperties から逆質量を取得
 		if (const auto* motionProps = lock.GetBody().GetMotionProperties())

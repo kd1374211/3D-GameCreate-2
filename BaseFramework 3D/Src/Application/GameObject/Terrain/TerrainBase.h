@@ -17,8 +17,7 @@ public:
 	void GenerateDepthMapFromLight() override;
 
 	// --- 設定 ---
-	void SetPos(const Math::Vector3& a_pos) { m_pos = a_pos; }	// 座標のメンバだけを変更する（物理ボディ・描画行列には反映しない）
-	void SetIsDraw(bool isDraw) { m_isDraw = isDraw; }			// 描画フラグ切り替え
+	void SetIsDraw(bool isDraw) { m_isDraw = isDraw; }	// 描画フラグ切り替え
 
 	// --- カメラ・物理ボディ ---
 	void RegistToCamera(bool isRegistToLDCamera = false);	// カメラに登録
@@ -58,7 +57,7 @@ protected:
 
 	// センサーの箱エリア（静的）：size の箱ボディを用意して、座標・スケール・行列を設定する
 	void SetupSensorArea(const Math::Vector3& pos, const Math::Quaternion& rot, const Math::Vector3& size,
-		const JPH::ObjectLayer& layer, const JPH::BodyID& bodyID);
+		decltype(PhysicsInitData::layer) layer, const JPH::BodyID& bodyID);
 
 	// --- 物理との同期・補間（動く地形向け） ---
 	void SyncFromPhysics();											// PostJoltUpdate から：Step直後の確定座標・回転と、補間に使う速度を保存する

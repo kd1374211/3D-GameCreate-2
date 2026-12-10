@@ -15,20 +15,20 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Cube"
+			"name":"SpeedUpZone"
 		}
 	],
 	"materials":[
 		{
 			"alphaMode":"BLEND",
 			"doubleSided":true,
-			"name":"Color",
+			"name":"SpeedUpZone_Mat",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.23462706804275513,
-					0.43620094656944275,
-					0.00011914379138033837,
-					0.4000000059604645
+					0.07000000029802322,
+					0.5649999976158142,
+					1,
+					0.5
 				],
 				"metallicFactor":0
 			}
@@ -36,15 +36,14 @@
 	],
 	"meshes":[
 		{
-			"name":"Cube",
+			"name":"SpeedUpZone",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+						"NORMAL":1
 					},
-					"indices":3,
+					"indices":2,
 					"material":0
 				}
 			]
@@ -75,12 +74,6 @@
 		},
 		{
 			"bufferView":2,
-			"componentType":5126,
-			"count":24,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
 			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
@@ -101,20 +94,14 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":192,
-			"byteOffset":576,
-			"target":34962
-		},
-		{
-			"buffer":0,
 			"byteLength":72,
-			"byteOffset":768,
+			"byteOffset":576,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":840,
+			"byteLength":648,
 			"uri":"SpeedUpArea.bin"
 		}
 	]
