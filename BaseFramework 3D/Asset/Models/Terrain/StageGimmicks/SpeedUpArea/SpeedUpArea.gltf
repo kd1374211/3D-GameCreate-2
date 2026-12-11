@@ -41,9 +41,10 @@
 				{
 					"attributes":{
 						"POSITION":0,
-						"NORMAL":1
+						"NORMAL":1,
+						"TEXCOORD_0":2
 					},
-					"indices":2,
+					"indices":3,
 					"material":0
 				}
 			]
@@ -74,6 +75,12 @@
 		},
 		{
 			"bufferView":2,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":3,
 			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
@@ -94,14 +101,20 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":72,
+			"byteLength":192,
 			"byteOffset":576,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":72,
+			"byteOffset":768,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":648,
+			"byteLength":840,
 			"uri":"SpeedUpArea.bin"
 		}
 	]

@@ -65,18 +65,6 @@ void SpeedUpArea::Update()
 	}
 }
 
-void SpeedUpArea::DrawUnLit()
-{
-	// デバッグ中でないなら描画しない
-	if (!STAGEMGR.IsEditMode()) return;
-
-	// 裏シミュレーション用や、モデル未生成なら描画しない
-	if (IsSimulation() || !m_frameModel) return;
-
-	// デバッグ用フレームの描画
-	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_frameModel, m_mWorld);
-}
-
 void SpeedUpArea::DrawEffect()
 {
 	if (IsSimulation() || !m_model || !m_isDraw) return;
@@ -93,9 +81,14 @@ void SpeedUpArea::SetupModels()
 {
 	m_model = KdAssets::Instance().m_modeldatas.GetData(SpeedUpAreaConsts::AreaModelPath);
 
-	// デバッグ用
-	m_frameModel = std::make_shared<KdModelData>();
-	m_frameModel->Load(SpeedUpAreaConsts::FrameModelPath);
+	const uint32_t groupID = static_cast<uint32_t>(SeamlessAreaType::SpeedUpArea);
+	if (!KdShaderManager::Instance().HasSeamlessAreaParams(groupID))
+	{
+		SeamlessTopWorldTexParams topParams;
+		topParams.topTex = KdAssets::Instance().m_textures.GetData(SpeedUpAreaConsts::TopArrowTexPath);
+		topParams.tileSize = SpeedUpAreaConsts::TopArrowTileSize;
+		KdShaderManager::Instance().SetSeamlessAreaParams(groupID, topParams);
+	}
 }
 
 // ============================================================

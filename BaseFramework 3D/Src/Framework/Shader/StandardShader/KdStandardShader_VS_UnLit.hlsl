@@ -25,6 +25,9 @@ VSOutputNoLighting main(
 	// 色
 	Out.Color = color;
 
+	// ワールド法線（ノード回転・ワールド行列適用後の上向き判定用）
+	Out.wN = normalize(mul(normal, (float3x3) g_mWorld));
+
 	// 出力
 	return Out;
 }

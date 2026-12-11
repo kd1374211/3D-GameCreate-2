@@ -38,7 +38,9 @@ public:
 		// アウトライン
 		int OutLineEnable = 0;
 
-		float dum[2] = { 0.0f,0.0f};
+		// 天面にテクスチャ貼り付け
+		int TopTexProjEnable = 0;
+		float TopTexProjSize = 4.0f;
 	};
 
 	// 定数バッファ(メッシュ単位更新)
@@ -150,6 +152,20 @@ public:
 	{
 		m_cb0_Obj.Work().OutLineEnable = enable;
 		m_dirtyCBObj = true;
+	}
+
+	// 箱の天面のみ描画する設定（タイルサイズも同時に指定）
+	void SetTopTexProjEnable(bool enable, float tileSize = 4.0f)
+	{
+		m_cb0_Obj.Work().TopTexProjEnable = enable ? 1 : 0;
+		m_cb0_Obj.Work().TopTexProjSize = tileSize;
+		m_dirtyCBObj = true;
+	}
+
+	// 次の1回の描画だけベースカラーテクスチャを差し替える（DrawModel末尾で自動リセット）
+	void SetOverrideBaseColorTex(const std::shared_ptr<KdTexture>& tex)
+	{
+		m_overrideBaseColorTex = tex;
 	}
 
 	//================================================
@@ -272,6 +288,7 @@ private:
 
 	// テクスチャ
 	std::shared_ptr<KdTexture>	m_dissolveTex = nullptr;	// ディゾルブで使用するデフォルトテクスチャ
+	std::shared_ptr<KdTexture> m_overrideBaseColorTex = nullptr;	// テクスチャを置き換えるために使う
 
 	// 定数バッファ
 	KdConstantBuffer<cbObject>		m_cb0_Obj;				// オブジェクト単位で更新

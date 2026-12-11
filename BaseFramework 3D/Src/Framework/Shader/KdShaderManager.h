@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <variant>
 
 #include "StandardShader/KdStandardShader.h"
 #include "PostProcessShader/KdPostProcessShader.h"
@@ -25,6 +26,18 @@ enum class SeamlessAreaType
 	Max
 };
 
+struct SeamlessTopWorldTexParams
+{
+	std::shared_ptr<KdTexture> topTex = nullptr;
+	float tileSize = 4.0f;
+};
+
+// 特殊描画切り替え用
+using SeamlessAreaVariantParams = std::variant<
+	std::monostate,
+	SeamlessTopWorldTexParams
+>;
+
 struct SeamlessAreaCommand
 {
 	std::shared_ptr<KdModelData> model;
@@ -45,6 +58,7 @@ enum class KdDepthStencilState
 	ZDisable,		// 手前の物に隠れる　×、自分の奥の物を隠す　×
 	SeamlessPass1,	// 追加・シームレスエリア表示用
 	SeamlessPass2,	// 追加
+	SeamlessPass3,	// 追加・天面描画用
 	Max
 };
 
@@ -228,6 +242,19 @@ public:
 		m_seamlessAreaMap[groupID].push_back({ model, worldMat, color });
 	}
 
+	// グループ固有の追加描画パラメータを設定（既に登録済みの場合は何もしない）
+	void SetSeamlessAreaParams(uint32_t groupID, const SeamlessAreaVariantParams& params)
+	{
+		if (m_seamlessAreaParamMap.contains(groupID)) { return; }
+		m_seamlessAreaParamMap[groupID] = params;
+	}
+
+	// グループ固有の追加描画パラメータが登録済みか確認
+	bool HasSeamlessAreaParams(uint32_t groupID) const
+	{
+		return m_seamlessAreaParamMap.contains(groupID);
+	}
+
 	// メインの描画ループ（3Dモデルの描画が終わった直後）に1回呼ぶ一括描画関数
 	void DrawSeamlessAreas();
 
@@ -252,20 +279,16 @@ private:
 	~KdShaderManager() {}
 
 	// 追加
-	// StencilRef査定
-	UINT GetStencilRef(ID3D11DepthStencilState* pState) const
+	// ステートに応じた StencilRef を返す（SeamlessPass3 のとき 1、それ以外は 0）
+	UINT GetStencilRef(KdDepthStencilState stateId) const
 	{
-		if (pState == m_depthStencilStates[(int)KdDepthStencilState::SeamlessPass1] ||
-			pState == m_depthStencilStates[(int)KdDepthStencilState::SeamlessPass2])
-		{
-			return 1;
-		}
-		return 0;
+		return (stateId == KdDepthStencilState::SeamlessPass3) ? 1 : 0;
 	}
 
 	// 追加
 	// シームレス描画用グループ別マップ
 	std::unordered_map<uint32_t, std::vector<SeamlessAreaCommand>> m_seamlessAreaMap;
+	std::unordered_map<uint32_t, SeamlessAreaVariantParams> m_seamlessAreaParamMap;
 
 	// カメラ定数バッファ
 	KdConstantBuffer<cbCamera>	m_cb7_Camera;
@@ -288,7 +311,7 @@ private:
 	 
 	//深度ステンシル（奥行情報の使い方・手前にあるものを無視して描画したりできる
 	ID3D11DepthStencilState* m_depthStencilStates[(int)KdDepthStencilState::Max] = {};
-	std::stack<ID3D11DepthStencilState*> m_ds_Undo;
+	std::stack<std::pair<ID3D11DepthStencilState*, UINT>> m_ds_Undo;
 
 	// ラスタライズステート（ポリゴンの任意の面の描画を省略できる、処理を軽減する目的で運用する事が多い
 	ID3D11RasterizerState* m_rasterizerStates[(int)KdRasterizerState::Max] = {};

@@ -663,8 +663,11 @@ void KdStandardShader::WriteMaterial(const KdMaterial& material, const Math::Vec
 	//-----------------------
 	// マテリアル情報を定数バッファへ書き込む
 	//-----------------------
-	m_cb2_Material.Work().BaseColor = material.m_baseColorRate * colRate;
-	m_cb2_Material.Work().Emissive = material.m_emissiveRate * emiRate;
+	const Math::Vector4 baseColorRate = m_overrideBaseColorTex ? Math::Vector4(1.0f, 1.0f, 1.0f, material.m_baseColorRate.w) : material.m_baseColorRate;
+	const Math::Vector3 emissiveRate = m_overrideBaseColorTex ? Math::Vector3(0.0f, 0.0f, 0.0f) : material.m_emissiveRate;
+
+	m_cb2_Material.Work().BaseColor = baseColorRate * colRate;
+	m_cb2_Material.Work().Emissive = emissiveRate * emiRate;
 	m_cb2_Material.Work().Metallic = material.m_metallicRate;
 	m_cb2_Material.Work().Roughness = material.m_roughnessRate;
 	m_cb2_Material.Write();
@@ -674,7 +677,10 @@ void KdStandardShader::WriteMaterial(const KdMaterial& material, const Math::Vec
 	//-----------------------
 	ID3D11ShaderResourceView* srvs[4];
 
-	srvs[0] = material.m_baseColorTex ? material.m_baseColorTex->WorkSRView() : KdDirect3D::Instance().GetWhiteTex()->WorkSRView();
+	// 0だけ変更
+	const std::shared_ptr<KdTexture>& baseTex = m_overrideBaseColorTex ? m_overrideBaseColorTex : material.m_baseColorTex;
+	srvs[0] = baseTex ? baseTex->WorkSRView() : KdDirect3D::Instance().GetWhiteTex()->WorkSRView();
+
 	srvs[1] = material.m_metallicRoughnessTex ? material.m_metallicRoughnessTex->WorkSRView() : KdDirect3D::Instance().GetWhiteTex()->WorkSRView();
 	srvs[2] = material.m_emissiveTex ? material.m_emissiveTex->WorkSRView() : KdDirect3D::Instance().GetWhiteTex()->WorkSRView();
 	srvs[3] = material.m_normalTex ? material.m_normalTex->WorkSRView() : KdDirect3D::Instance().GetNormalTex()->WorkSRView();
@@ -714,4 +720,8 @@ void KdStandardShader::ResetCBObject()
 	m_cb0_Obj.Write();
 
 	m_dirtyCBObj = false;
+
+	// 追加
+	// 置き換えテクスチャのリセット
+	m_overrideBaseColorTex = nullptr;
 }

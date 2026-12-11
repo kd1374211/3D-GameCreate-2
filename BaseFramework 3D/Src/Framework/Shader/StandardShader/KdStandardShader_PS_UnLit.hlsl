@@ -12,14 +12,30 @@ SamplerState g_ss : register(s0);
 
 float4 main(VSOutputNoLighting In) : SV_Target0
 {
+	// UV
+	float2 sampleUV = In.UV;
+	// 箱の「天面」のみを描画するモード
+	if (g_TopTexProjEnable != 0)
+	{
+		// ワールド法線のYが上向き（天面）でなければ破棄
+		if (normalize(In.wN).y <= 0.5f)
+		{
+			discard;
+		}
+
+		// ワールドXZ座標から指定タイルサイズ・Z+向きのUVを算出
+		float tile = max(g_TopTexProjSize, 0.0001f);
+		sampleUV = float2(In.wPos.x / tile, -In.wPos.z / tile) * g_UVTiling + g_UVOffset;
+	}
+	
 	// ディゾルブによる描画スキップ
-	float discardValue = g_dissolveTex.Sample(g_ss, In.UV).r;
+	float discardValue = g_dissolveTex.Sample(g_ss, sampleUV).r;
 	if (discardValue < g_dissolveValue)
 	{
 		discard;
 	}
 
-	float4 baseColor = g_tex.Sample(g_ss, In.UV) * In.Color * g_BaseColor;
+	float4 baseColor = g_tex.Sample(g_ss, sampleUV) * In.Color * g_BaseColor;
 	float3 outColor = baseColor.rgb;
 	
 	// Alphaテスト
@@ -31,11 +47,11 @@ float4 main(VSOutputNoLighting In) : SV_Target0
 	// 自己発光色の適応
 	if (g_OnlyEmissie)
 	{
-		outColor = g_emissiveTex.Sample(g_ss, In.UV).rgb * g_Emissive * In.Color.rgb;		
+		outColor = g_emissiveTex.Sample(g_ss, sampleUV).rgb * g_Emissive * In.Color.rgb;
 	}
 	else
 	{
-		outColor += g_emissiveTex.Sample(g_ss, In.UV).rgb * g_Emissive * In.Color.rgb;
+		outColor += g_emissiveTex.Sample(g_ss, sampleUV).rgb * g_Emissive * In.Color.rgb;
 	}
 	
 	// 全体の明度：環境光に1が設定されている場合は影響なし

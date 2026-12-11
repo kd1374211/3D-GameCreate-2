@@ -14,6 +14,9 @@ cbuffer cbObject : register(b0)
 
 	int g_ToonEnable;			// トゥーン
 	int g_OutLineEnable;		// アウトライン
+	
+	int g_TopTexProjEnable;		// 天面にテクスチャ貼り付け
+	float g_TopTexProjSize;		// 貼り付けるテクスチャのサイズ
 };
 
 // 定数バッファ(メッシュ単位)
@@ -58,6 +61,8 @@ struct VSOutputNoLighting
 
 	float2 UV	 : TEXCOORD1;	// UV座標
 	float4 Color : TEXCOORD2;	// 色
+
+	float3 wN : TEXCOORD3; // ワールド法線
 };
 
 struct VSOutputGenShadow

@@ -18,7 +18,7 @@ private:
 	struct SpeedParticleConsts
 	{
 		// 上昇速度
-		static constexpr float MoveSpeedY = 0.15f;
+		static constexpr float MoveSpeedY = 0.2f;
 
 		// 透明化速度
 		static constexpr float AlphaChangeSpeed = -0.9f;

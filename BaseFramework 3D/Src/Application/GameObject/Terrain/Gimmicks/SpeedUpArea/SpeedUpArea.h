@@ -10,9 +10,8 @@ public:
 
 	// --- 基本サイクル ---
 	void Update() override;
-	void DrawLit() override {}
+	void DrawLit() override {}						// 描画しない（エフェクトのみ）
 	void GenerateDepthMapFromLight() override {}	// 影は落とさない
-	void DrawUnLit() override;
 	void DrawEffect() override;
 
 	// --- 裏シミュレーション ---
@@ -32,7 +31,10 @@ private:
 
 		// モデル
 		static constexpr const char* AreaModelPath = "Asset/Models/Terrain/StageGimmicks/SpeedUpArea/SpeedUpArea.gltf";
-		static constexpr const char* FrameModelPath = "Asset/Models/Terrain/StageGimmicks/SpeedUpArea_Draw/SpeedUpArea_Draw.gltf";	// デバッグ用
+		
+		// モデル天面画像登録用
+		static constexpr const char* TopArrowTexPath = "Asset/Models/Terrain/StageGimmicks/SpeedUpArea/SpeedUpArrow.png";
+		static constexpr float TopArrowTileSize = 2.0f;
 	};
 
 	// --- 初期化 ---
@@ -42,9 +44,6 @@ private:
 	Math::Vector3 CalcParticleSpawnPos() const;	// エリア内のランダムな出現位置（回転を考慮）
 
 	// --- メンバ変数 ---
-
-	// デバッグ用フレームモデル
-	std::shared_ptr<KdModelData> m_frameModel = nullptr;
 
 	// パーティクル出現用
 	float m_particleCharge = 0.0f;
