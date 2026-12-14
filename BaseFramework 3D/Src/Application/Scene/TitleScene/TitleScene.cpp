@@ -1,22 +1,37 @@
 ﻿#include "TitleScene.h"
 #include "../SceneManager.h"
+
+// UI・ステージ・サウンド
 #include "../../GameObject/UI/SceneUIObjects/Title/TitleUIObjects.h"
 #include "../../StageManager/StageManager.h"
-#include "../../GameObject/Camera/StageViewCamera/StageViewCamera.h"
-#include "../../GameObject/Camera/CameraManager.h"
-#include "../../Const/DeviceAndKey.h"
-#include "../../Cursor/CursorManager.h"
 #include "../../Sound/SoundManager.h"
+
+void TitleScene::Init()
+{
+	// ランダムに背景ステージ読み込み・生成
+	BuildRandomBackStage();
+
+	// ステージ確認カメラ（生成した地形をターゲットにする）
+	CreateStageViewCamera(TitleSceneConsts::StageViewDistance);
+
+	// UI全般
+	const std::shared_ptr<TitleUIObject> spUI = std::make_shared<TitleUIObject>();
+	AddObject(spUI);
+	m_wpUI = spUI;
+
+	// カーソル表示・固定解除
+	UseMenuCursor();
+
+	// BGM再生
+	SOUNDMGR.Play(SoundType::BGM_Title);
+}
 
 void TitleScene::Event()
 {
-	//フェードアウト終了チェック(FADEMGRからオンにされる)
+	// フェードアウト終了チェック(FADEMGRからオンにされる)
 	if (m_isSceneChangeReady)
 	{
-		SceneManager::Instance().SetNextScene
-		(
-			SceneManager::SceneType::StageSelect
-		);
+		SCENEMGR.SetNextScene(SceneManager::SceneType::StageSelect);
 
 		// BGM停止
 		SOUNDMGR.Stop(SoundType::BGM_Title);
@@ -25,52 +40,36 @@ void TitleScene::Event()
 	}
 
 	// UI経由でスタートボタンが押されたかを確認
-	if (auto UIObj = m_wpUI.lock())
+	if (const auto spUI = m_wpUI.lock())
 	{
-		if (UIObj->IsStartButtonPressed())
+		if (spUI->IsStartButtonPressed())
 		{
-			//フェードアウト
+			// フェードアウト
 			FADEMGR.StartFadeOut(&m_isSceneChangeReady);
 		}
 	}
 }
 
-void TitleScene::Init()
+void TitleScene::BuildRandomBackStage()
 {
-	//ステージ確認カメラ
-	std::shared_ptr<StageViewCamera> camera = std::make_shared<StageViewCamera>();
-	camera->Init();
-	camera->SetViewDistance(30.0f);
+	// 読み込むステージをランダムで決定
+	const int minStageNo = STAGEMGR.GetMinStageNo();
+	const int maxStageNo = STAGEMGR.GetMaxStageNo();
+	if (maxStageNo < minStageNo) return;
 
-	//追加
-	AddObject(camera);
-
-	//マネージャー
-	CAMERAMGR.SetCamera(CameraType::Game_Normal, camera);
-	CAMERAMGR.SetDefaultCamera(CameraType::Game_Normal);
-
-	//ランダムに背景ステージ読み込み
-	//読み込むステージをランダムで決定
-	int backStageNo = (int)(rand() / RAND_MAX * (STAGEMGR.GetMaxStageNo() - STAGEMGR.GetMinStageNo()) + STAGEMGR.GetMinStageNo());
-	STAGEMGR.LoadStage(backStageNo);
-	//背景モードで生成
-	STAGEMGR.BuildAllStageObjects(KdRandom::GetInt(BowlingSystemConsts::StartFrame, BowlingSystemConsts::LastFrame), StageBuildMode::Background);
-
-	//さっき生成した地形をターゲットに
-	if (!STAGEMGR.GetTerrain().expired())
+	const int backStageNo = KdRandom::GetInt(minStageNo, maxStageNo);
+	if (!STAGEMGR.LoadStage(backStageNo))
 	{
-		camera->SetTarget(STAGEMGR.GetTerrain().lock());
+		KdDebugGUI::Instance().AddLog(LogSheet::System, "TitleScene: Failed to load the background stage (stage %d).\n", backStageNo);
+		return;
 	}
 
-	//UI全般
-	std::shared_ptr<TitleUIObject> UIObj = std::make_shared<TitleUIObject>();
-	AddObject(UIObj);
-	m_wpUI = UIObj;
+	// 実際にあるレーンの中から、ランダムに選ぶ
+	const int laneCount = static_cast<int>(STAGEMGR.WorkStageData().m_stageLaneData.size());
+	if (laneCount <= 0) return;
 
-	// カーソル表示・固定解除
-	CURSOR.SetIsShowCursor(true);
-	CURSOR.UnlockCursor();
-	
-	// BGM再生
-	SOUNDMGR.Play(SoundType::BGM_Title);
+	const int laneNumber = KdRandom::GetInt(BowlingSystemConsts::StartFrame, laneCount - 1);
+
+	// 背景モードで生成
+	STAGEMGR.BuildAllStageObjects(laneNumber, StageBuildMode::Background);
 }

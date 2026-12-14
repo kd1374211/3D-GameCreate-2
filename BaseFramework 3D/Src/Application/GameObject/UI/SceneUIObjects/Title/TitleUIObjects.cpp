@@ -1,30 +1,38 @@
 ﻿#include "TitleUIObjects.h"
+
+// UI・シーン
 #include "../../Button/Button.h"
 #include "../../../../Scene/SceneManager.h"
-#include "../../../../Const/MouseTexturesConst.h"
+
+// ============================================================
+// 基本サイクル
+// ============================================================
 
 void TitleUIObject::DrawSprite()
 {
-	//タイトルロゴ画像
-	Math::Vector2 texSize = Math::Vector2(m_titleLogoTex->GetWidth(), m_titleLogoTex->GetHeight());
-	KdShaderManager::Instance().m_spriteShader.DrawTex(m_titleLogoTex, 0, 150, texSize.x, texSize.y);
+	auto& spriteShader = KdShaderManager::Instance().m_spriteShader;
+
+	// タイトルロゴ画像
+	const Math::Vector2 texSize = Math::Vector2(static_cast<float>(m_titleLogoTex->GetWidth()), static_cast<float>(m_titleLogoTex->GetHeight()));
+	spriteShader.DrawTex(m_titleLogoTex, TitleUIConsts::LogoDrawPos.x, TitleUIConsts::LogoDrawPos.y, texSize.x, texSize.y);
 
 	// 操作ガイド
-	KdShaderManager::Instance().m_spriteShader.DrawTex(m_mouseIconTex_Select, TitleUIConsts::MouseGuideIconPos_Select.x, TitleUIConsts::MouseGuideIconPos_Select.y);
-	KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Title_Guide, TitleUIConsts::MouseGuideTextPos_Select, &kWhiteColor, ": 決定", TextAlign::Right);
+	SceneUIHelper::DrawGuide(m_mouseIconTex_Select, SceneUIHelper::SceneUIConsts::SelectGuideIconPos,
+		FontTypeConst::Title_Guide, SceneUIHelper::SceneUIConsts::SelectGuideTextPos, ": 決定");
 }
 
-void TitleUIObject::Init()
-{
-	//画像ロード
-	m_titleLogoTex = std::make_shared<KdTexture>();
-	m_titleLogoTex->Load("Asset/Textures/UI/SceneUI/Title/TitleLogo.png");
+// ============================================================
+// 初期化
+// ============================================================
 
-	m_mouseIconTex_Select = std::make_shared<KdTexture>();
-	m_mouseIconTex_Select->Load(GetMouseAndKeyTexPath(MouseTexturesConsts::MouseAndKeyTexType::Mouse_LeftClick));
+void TitleUIObject::Setup()
+{
+	// 画像ロード
+	m_titleLogoTex = SceneUIHelper::LoadTex(TitleUIConsts::TitleLogoPath);
+	m_mouseIconTex_Select = SceneUIHelper::LoadGuideTex(MouseTexturesConsts::MouseAndKeyTexType::Mouse_LeftClick);
 
 	// スタートボタン生成
-	std::shared_ptr<Button> startButton = std::make_shared<Button>();
+	const std::shared_ptr<Button> startButton = std::make_shared<Button>();
 	startButton->SetDrawPos(TitleUIConsts::StartButtonPos);
 	startButton->SetDrawScale(TitleUIConsts::StartButtonScale);
 	startButton->SetButtonText("START");

@@ -5,6 +5,7 @@ struct PhysicsConsts
 {
 	static constexpr int StepPerSecond = 60;							// 1秒あたりのステップ数
 	static constexpr float PhysicsStepRate = 1.0f / StepPerSecond;		// 物理更新の基準レート（60Hz）
+	static constexpr int MaxStepPerFrame = 10;							// 1フレームで進める物理ステップ数の上限（大きな DT が来たときに固まらないようにする）
 };
 
 // ボウリングのルール

@@ -1,6 +1,5 @@
 ﻿#pragma once
-
-#include"../BaseScene/BaseScene.h"
+#include "../BaseScene/BaseScene.h"
 
 class ResultUIObject;
 
@@ -8,16 +7,24 @@ class ResultScene : public BaseScene
 {
 public:
 
-	ResultScene() {}
-	~ResultScene() {}
+	ResultScene() = default;
+	~ResultScene() override = default;
 
-	void Init()  override;
+	void Init() override;
 
 private:
 
+	// クラス内定数
+	struct ResultSceneConsts
+	{
+		static constexpr float StageViewDistance = 30.0f;	// 背景ステージを見るカメラの距離
+	};
+
 	void Event() override;
 
-	//フェードイン終了フラグ
+	// --- メンバ変数 ---
+
+	// フェードイン終了フラグ
 	bool m_isFadeInEnd = false;
 
 	// シーン移行確認

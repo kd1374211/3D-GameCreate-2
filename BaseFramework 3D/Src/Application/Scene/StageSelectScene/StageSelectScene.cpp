@@ -1,23 +1,23 @@
 ﻿#include "StageSelectScene.h"
 #include "../SceneManager.h"
+
+// UI・定数・サウンド
 #include "../../GameObject/UI/SceneUIObjects/StageSelect/StageSelectUIObjects.h"
-#include "../../Cursor/CursorManager.h"
 #include "../../Const/DeviceAndKey.h"
 #include "../../Sound/SoundManager.h"
 
 void StageSelectScene::Init()
 {
-	//UI全般
-	std::shared_ptr<StageSelectUIObject> UIObj = std::make_shared<StageSelectUIObject>();
-	m_wpUI = UIObj;
-	AddObject(UIObj);
+	// UI全般
+	const std::shared_ptr<StageSelectUIObject> spUI = std::make_shared<StageSelectUIObject>();
+	m_wpUI = spUI;
+	AddObject(spUI);
 
-	//フェードイン
+	// フェードイン
 	FADEMGR.StartFadeIn(&m_isFadeInEnd);
 
 	// カーソル表示・固定解除
-	CURSOR.SetIsShowCursor(true);
-	CURSOR.UnlockCursor();
+	UseMenuCursor();
 
 	// BGM再生
 	SOUNDMGR.Play(SoundType::BGM_Select);
@@ -25,13 +25,10 @@ void StageSelectScene::Init()
 
 void StageSelectScene::Event()
 {
-	//フェードインが終わってかつフェードアウトも終わったら
+	// フェードアウトが終わったら、ゲームシーンへ
 	if (m_isSceneChangeReady)
 	{
-		SceneManager::Instance().SetNextScene
-		(
-			SceneManager::SceneType::Game
-		);
+		SCENEMGR.SetNextScene(SceneManager::SceneType::Game);
 
 		// BGM停止
 		SOUNDMGR.Stop(SoundType::BGM_Select);
@@ -39,51 +36,31 @@ void StageSelectScene::Event()
 		return;
 	}
 
-	// 押されたことを確認
+	// フェードインが終わっていない、またはステージ選択が終わっているなら、入力は受け付けない
+	if (!m_isFadeInEnd || m_isStageSelected) return;
+
+	// 押されたことを確認して、決定
 	if (KdInputManager::Instance().IsPress(GetKeyRegistName(VK_LBUTTON)))
 	{
-		//フェードインが終わっているかつステージ選択が終わっていないなら
-		if (m_isFadeInEnd && !m_isStageSelected)
-		{
-			auto spUI = m_wpUI.lock();
-
-			// いずれかのステージが選択状態なことを確認
-			if (spUI && spUI->GetIsSelect())
-			{
-				// 効果音
-				SOUNDMGR.Play(SoundType::SE_Decide);
-
-				//ステージ準備
-				if (!m_wpUI.expired())
-				{
-					SCENEMGR.SetStageNo(m_wpUI.lock()->GetSelectedStageNo());
-				}
-
-				//フェードアウト
-				FADEMGR.StartFadeOut(&m_isSceneChangeReady);
-
-				// ステージ選択完了
-				m_isStageSelected = true;
-			}
-		}
+		DecideStage();
 	}
+}
 
-	// DEBUG
-	if (GetAsyncKeyState('T') & 0x8000)
-	{
-		//フェードインが終わっているかつステージ選択が終わっていないなら
-		if (m_isFadeInEnd && !m_isStageSelected)
-		{
-			// タイトルに
-			SceneManager::Instance().SetNextScene
-			(
-				SceneManager::SceneType::Title
-			);
+void StageSelectScene::DecideStage()
+{
+	// いずれかのステージが選択状態なことを確認
+	const auto spUI = m_wpUI.lock();
+	if (!spUI || !spUI->GetIsSelect()) return;
 
-			// BGM停止
-			SOUNDMGR.Stop(SoundType::BGM_Select);
+	// 効果音
+	SOUNDMGR.Play(SoundType::SE_Decide);
 
-			return;
-		}
-	}
+	// ステージ準備
+	SCENEMGR.SetStageNo(spUI->GetSelectedStageNo());
+
+	// フェードアウト
+	FADEMGR.StartFadeOut(&m_isSceneChangeReady);
+
+	// ステージ選択完了
+	m_isStageSelected = true;
 }

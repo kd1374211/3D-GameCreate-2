@@ -1,24 +1,29 @@
 ﻿#include "StageListBox.h"
+
+// カーソル・サウンド・定数
 #include "../../../../../Cursor/CursorManager.h"
-#include "../../../../../Const/WindowConsts.h"
-#include "../../../../../main.h"
 #include "../../../../../Sound/SoundManager.h"
+#include "../../../../../main.h"
+
+// ============================================================
+// 基本サイクル
+// ============================================================
 
 void StageListBox::Update()
 {
 	// dt取得
-	float dt = Application::Instance().GetDeltaTime();
+	const float dt = Application::Instance().GetDeltaTime();
 
 	// フラグリセット
 	m_wasCursorLastFrame = m_isCursorThisFrame;
 	m_isCursorThisFrame = false;
 
 	// カーソル位置を確認
-	Math::Vector2 cursorPos = CURSOR.GetFixedCursorPosVec2();
+	const Math::Vector2 cursorPos = CURSOR.GetFixedCursorPosVec2();
 
 	// マウス位置が自分の判定内にあるならフラグをtrueに
-	if (fabs(m_drawPos.x - cursorPos.x) <= (StageListBoxConsts::BoxHitSizeHalf.x * m_sizeMulti) &&
-		fabs(m_drawPos.y - cursorPos.y) <= (StageListBoxConsts::BoxHitSizeHalf.y * m_sizeMulti))
+	if (std::fabs(m_drawPos.x - cursorPos.x) <= (StageListBoxConsts::BoxHitSizeHalf.x * m_sizeMulti) &&
+		std::fabs(m_drawPos.y - cursorPos.y) <= (StageListBoxConsts::BoxHitSizeHalf.y * m_sizeMulti))
 	{
 		// このフレームが最初なら効果音
 		if (!m_wasCursorLastFrame)
@@ -29,73 +34,64 @@ void StageListBox::Update()
 		m_isCursorThisFrame = true;
 	}
 
-	// カーソルが乗っているなら拡大
 	if (m_isCursorThisFrame)
 	{
+		// カーソルが乗っているなら拡大
 		m_sizeMulti = std::min(m_sizeMulti + StageListBoxConsts::SizeChangeSpeed * dt, StageListBoxConsts::OnCursorSizeMultiMax);
 	}
-	// 載っていないなら縮小
 	else
 	{
+		// 載っていないなら縮小
 		m_sizeMulti = std::max(m_sizeMulti - StageListBoxConsts::SizeChangeSpeed * dt, StageListBoxConsts::OnCursorSizeMultiMin);
 	}
 }
 
-void StageListBox::DrawSprite()
+void StageListBox::Draw(SceneUIHelper::WindowCanvas& canvas)
 {
-	//ウィンドウ作る
-	std::shared_ptr<KdTexture> tmpTex = std::make_shared<KdTexture>();
+	auto& spriteShader = KdShaderManager::Instance().m_spriteShader;
 
-	//レンダー作成
-	Math::Vector2 renderBase = WindowSizeConsts::WindowSize;
-	tmpTex->CreateRenderTarget(renderBase.x, renderBase.y);
-
-	//透明塗り
-	KdDirect3D::Instance().WorkDevContext()->ClearRenderTargetView(tmpTex->WorkRTView(), Math::Color(0, 0, 0, 0));
-
-	//ターゲット設定
-	KdDirect3D::Instance().WorkDevContext()->OMSetRenderTargets(1, tmpTex->WorkRTViewAddress(), tmpTex->WorkDSView());
-
-	// 先にサムネイル貼り
-	Math::Vector2 drawSize;
-	if (m_stageThumbTex)
+	// キャンバスに描画
+	canvas.Begin();
 	{
-		drawSize = StageListBoxConsts::ThumbTexSize;
-		KdShaderManager::Instance().m_spriteShader.DrawTex(m_stageThumbTex, 0, 0, drawSize.x, drawSize.y);
+		// 先にサムネイル貼り
+		if (m_stageThumbTex)
+		{
+			spriteShader.DrawTex(m_stageThumbTex, 0, 0, StageListBoxConsts::ThumbTexSize.x, StageListBoxConsts::ThumbTexSize.y);
+		}
+
+		// 上からフレームを重ねる
+		spriteShader.DrawTex(m_stageListFrameTex, 0, 0, StageListBoxConsts::ListBoxTexSize.x, StageListBoxConsts::ListBoxTexSize.y);
+
+		// さらに上からボックスを召喚
+		spriteShader.DrawBox(StageListBoxConsts::StageNamePosOfs.x, StageListBoxConsts::StageNamePosOfs.y,
+			StageListBoxConsts::StageNameBoxSize.x, StageListBoxConsts::StageNameBoxSize.y, &StageListBoxConsts::StageNameBoxColor, true);
+
+		// ステージ名表示
+		spriteShader.DrawFont(FontTypeConst::StageSelect_StageListName, StageListBoxConsts::StageNamePosOfs, &kWhiteColor, m_stageName.c_str(), TextAlign::Center);
 	}
+	canvas.End();
 
-	// 上からフレームを重ねる
-	drawSize = StageListBoxConsts::ListBoxTexSize;
-	KdShaderManager::Instance().m_spriteShader.DrawTex(m_stageListFrameTex, 0, 0, drawSize.x, drawSize.y);
-
-	// さらに上からボックスを召喚
-	Math::Vector2 drawPos = StageListBoxConsts::StageNamePosOfs;
-	drawSize = StageListBoxConsts::StageNameBoxSize;
-	KdShaderManager::Instance().m_spriteShader.DrawBox(drawPos.x, drawPos.y, drawSize.x, drawSize.y, &StageListBoxConsts::StageNameBoxColor, true);
-
-	// ステージ名表示
-	KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::StageSelect_StageListName, drawPos, &kWhiteColor, m_stageName.c_str(), TextAlign::Center);
-
-	//ターゲット戻す
-	KdDirect3D::Instance().WorkDevContext()->OMSetRenderTargets(1, KdDirect3D::Instance().WorkBackBuffer()->WorkRTViewAddress(), KdDirect3D::Instance().WorkZBuffer()->WorkDSView());
-
-	//tmpTexをサイズ変えて描画
-	drawSize = renderBase * m_sizeMulti;
-	KdShaderManager::Instance().m_spriteShader.DrawTex(tmpTex, m_drawPos.x, m_drawPos.y, drawSize.x, drawSize.y);
+	// キャンバスをサイズ変えて描画
+	const Math::Vector2 drawSize = WindowSizeConsts::WindowSize * m_sizeMulti;
+	spriteShader.DrawTex(canvas.GetTex(), m_drawPos.x, m_drawPos.y, drawSize.x, drawSize.y);
 }
 
-void StageListBox::LoadStageThumbPath(std::string path)
+// ============================================================
+// 設定
+// ============================================================
+
+void StageListBox::LoadStageThumbPath(const std::string& path)
 {
 	// サムネイルロード
 	m_stageThumbTex = KdAssets::Instance().m_textures.GetData(path);
 }
 
-void StageListBox::Init()
-{
-	// 画像ロード
-	m_stageListFrameTex = std::make_shared<KdTexture>();
-	m_stageListFrameTex->Load("Asset/Textures/UI/SceneUI/StageSelect/StageFrame.png");
+// ============================================================
+// 初期化
+// ============================================================
 
-	// サムネイルはパスがまだないので準備のみ
-	m_stageThumbTex = std::make_shared<KdTexture>();
+void StageListBox::Setup()
+{
+	// 画像ロード（サムネイルはパスがまだないので、後から LoadStageThumbPath で読み込む）
+	m_stageListFrameTex = SceneUIHelper::LoadTex(StageListBoxConsts::ListFramePath);
 }

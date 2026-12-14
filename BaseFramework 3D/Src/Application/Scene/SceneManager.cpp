@@ -1,13 +1,13 @@
 ﻿#include "SceneManager.h"
 
+// シーン
 #include "BaseScene/BaseScene.h"
 #include "TitleScene/TitleScene.h"
 #include "StageSelectScene/StageSelectScene.h"
 #include "GameScene/GameScene.h"
 #include "ResultScene/ResultScene.h"
 
-//追加7/17
-//使うインクルード達
+// マネージャー
 #include "../main.h"
 #include "../Physics/PhysicsManager.h"
 #include "../StageManager/StageManager.h"
@@ -15,6 +15,26 @@
 #include "../Cursor/CursorManager.h"
 #include "../Sound/SoundManager.h"
 #include "../GameObject/Effect/EffectManager.h"
+
+// ============================================================
+// 初期化・終了
+// ============================================================
+
+void SceneManager::Init()
+{
+	// 開始シーンに切り替え
+	ChangeScene(m_currentSceneType);
+}
+
+void SceneManager::Release()
+{
+	// シーン破壊
+	m_currentScene = nullptr;
+}
+
+// ============================================================
+// 更新
+// ============================================================
 
 void SceneManager::PreUpdate()
 {
@@ -26,21 +46,9 @@ void SceneManager::PreUpdate()
 
 	// エフェクト消滅確認
 	EFFECTMGR.PreUpdate();
-	
-	// 前のフレームでのステップカウントを破棄
-	m_stepThisFrame = 0;
 
-	// デルタ貯金計算
-	// 貯金追加
-	m_accumulator += GetDeltaGameTime();
-	while (m_accumulator > PhysicsConsts::PhysicsStepRate)
-	{
-		// ステップ数を増加
-		m_stepThisFrame++;
-
-		// 貯金を減らす
-		m_accumulator -= PhysicsConsts::PhysicsStepRate;
-	}
+	// このフレームで進める物理ステップ数を計算
+	CalcStepThisFrame();
 
 	// シーン切替
 	if (m_currentSceneType != m_nextSceneType)
@@ -53,8 +61,7 @@ void SceneManager::PreUpdate()
 
 void SceneManager::Update()
 {
-	//追加8/20
-	//暗転用
+	// 暗転用
 	FADEMGR.Update();
 
 	// 呼ぶ必要がある
@@ -75,7 +82,7 @@ void SceneManager::JoltUpdate()
 	{
 		for (int adv = 0; adv < GetStepThisFrame(); adv++)
 		{
-			// 各オブジェクトのJoltPhysics関連の更新（PreUpdate）
+			// 各オブジェクトのJoltPhysics関連の更新（PreJoltUpdate）
 			m_currentScene->PreJoltUpdate();
 
 			// 各オブジェクトのJoltPhysics関連の更新
@@ -84,22 +91,26 @@ void SceneManager::JoltUpdate()
 			// JoltPhysicsを1ステップ進める
 			PHYSICSMGR.Update(PhysicsConsts::PhysicsStepRate);
 
-			// 各オブジェクトのJoltPhysics関連の更新（PostUpdate）
+			// 各オブジェクトのJoltPhysics関連の更新（PostJoltUpdate）
 			m_currentScene->PostJoltUpdate();
 		}
 	}
 
-	//追加8/10
-	KdDebugGUI::Instance().Watch(LogSheet::General,"Object Count", "%d", m_currentScene->GetObjList().size());
-	KdDebugGUI::Instance().Watch(LogSheet::Physics,"Current Body Num", "%d", PHYSICSMGR.GetSystem().GetNumBodies());
-	KdDebugGUI::Instance().Watch(LogSheet::Physics,"Advanced Steps", "%d", GetStepThisFrame());
-	KdDebugGUI::Instance().Watch(LogSheet::Physics,"Accumulate Time", "%.2f", GetAccumulateTime());
+	// DEBUG
+	KdDebugGUI::Instance().Watch(LogSheet::General, "Object Count", "%d", static_cast<int>(m_currentScene->GetObjList().size()));
+	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Current Body Num", "%d", static_cast<int>(PHYSICSMGR.GetSystem().GetNumBodies()));
+	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Advanced Steps", "%d", GetStepThisFrame());
+	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Accumulate Time", "%.2f", GetAccumulateTime());
 }
 
 void SceneManager::PostUpdate()
 {
 	m_currentScene->PostUpdate();
 }
+
+// ============================================================
+// 描画
+// ============================================================
 
 void SceneManager::PreDraw()
 {
@@ -117,11 +128,9 @@ void SceneManager::DrawSprite()
 {
 	m_currentScene->DrawSprite();
 
-	//追加8/20
-	//暗転用
+	// 暗転用
 	FADEMGR.DrawFade();
 
-	// 追加9/30
 	// カーソル用
 	CURSOR.DrawCursor();
 }
@@ -131,31 +140,37 @@ void SceneManager::DrawDebug()
 	m_currentScene->DrawDebug();
 }
 
+// ============================================================
+// オブジェクト
+// ============================================================
+
 const std::list<std::shared_ptr<KdGameObject>>& SceneManager::GetObjList()
 {
 	return m_currentScene->GetObjList();
 }
 
-void SceneManager::AddObject(const std::shared_ptr<KdGameObject>& _obj)
+void SceneManager::AddObject(const std::shared_ptr<KdGameObject>& obj)
 {
-	m_currentScene->AddObject(_obj);
+	m_currentScene->AddObject(obj);
 }
 
-void SceneManager::Release()
-{
-	//シーン破壊
-	m_currentScene = nullptr;
-}
+// ============================================================
+// ゲームスピード
+// ============================================================
 
 float SceneManager::GetDeltaGameTime() const
 {
 	return Application::Instance().GetDeltaTime() * m_gameSpeedMulti;
 }
 
-void SceneManager::ChangeScene(SceneType _sceneType)
+// ============================================================
+// 内部処理
+// ============================================================
+
+void SceneManager::ChangeScene(SceneType sceneType)
 {
 	// 次のシーンを作成し、現在のシーンにする
-	switch (_sceneType)
+	switch (sceneType)
 	{
 	case SceneType::Title:
 		m_currentScene = std::make_shared<TitleScene>();
@@ -175,5 +190,30 @@ void SceneManager::ChangeScene(SceneType _sceneType)
 	m_currentScene->Init();
 
 	// 現在のシーン情報を更新
-	m_currentSceneType = _sceneType;
+	m_currentSceneType = sceneType;
+}
+
+void SceneManager::CalcStepThisFrame()
+{
+	// 前のフレームでのステップカウントを破棄
+	m_stepThisFrame = 0;
+
+	// 貯金追加
+	m_accumulator += GetDeltaGameTime();
+
+	// 貯金が貯まっている分だけ、1フレームの上限までステップ数を進める
+	while (m_accumulator > PhysicsConsts::PhysicsStepRate && m_stepThisFrame < PhysicsConsts::MaxStepPerFrame)
+	{
+		// ステップ数を増加
+		m_stepThisFrame++;
+
+		// 貯金を減らす
+		m_accumulator -= PhysicsConsts::PhysicsStepRate;
+	}
+
+	// 上限に達して、まだ貯金が溜まっている場合は、残りの時間を捨てる（大きな DT で固まるのを防ぐ）
+	if (m_accumulator > PhysicsConsts::PhysicsStepRate)
+	{
+		m_accumulator = 0.0f;
+	}
 }

@@ -1,28 +1,26 @@
 ﻿#pragma once
+#include "../../SceneUIHelper.h"
 
-class StageListBox :public KdGameObject
+class StageListBox : public KdGameObject
 {
 public:
 
-	StageListBox() { Init(); }
-	~StageListBox()override {}
+	StageListBox() { Setup(); }
+	~StageListBox() override = default;
 
-	void Update()override;
-	void DrawSprite()override;
+	// --- 基本サイクル ---
+	void Update() override;
+	void Draw(SceneUIHelper::WindowCanvas& canvas);	// 描画（キャンバスは、呼び出し側のものを共有する）
 
-	// 描画位置設定
-	void SetPos(Math::Vector2 pos) { m_drawPos = pos; }
+	// --- 設定 ---
+	void SetDrawPos(const Math::Vector2& pos) { m_drawPos = pos; }				// 描画位置設定
+	void SetStageNo(int no) { m_stageNo = no; }									// ステージ番号設定
+	void SetStageListName(const std::string& name) { m_stageName = name; }		// ステージ名設定
+	void LoadStageThumbPath(const std::string& path);							// サムネイルのロード
 
-	// このフレームでカーソルがあるかの確認
-	bool GetIsCursor()const { return m_isCursorThisFrame; }
-
-	// 番号確認
-	int GetStageNo()const { return m_stageNo; }
-
-	// ステージ情報設定
-	void SetStageListName(std::string name) { m_stageName = name; }
-	void LoadStageThumbPath(std::string path);
-	void SetStageNo(int no) { m_stageNo = no; }
+	// --- 確認 ---
+	bool GetIsCursor() const { return m_isCursorThisFrame; }	// このフレームでカーソルがあるかの確認
+	int GetStageNo() const { return m_stageNo; }				// 番号確認
 
 private:
 
@@ -47,11 +45,16 @@ private:
 
 		// 拡大・縮小速度
 		static constexpr float SizeChangeSpeed = 0.5f;
+
+		// 画像
+		static constexpr const char* ListFramePath = "Asset/Textures/UI/SceneUI/StageSelect/StageFrame.png";
 	};
 
-	void Init()override;
+	void Setup();
 
-	//ステージリストフレーム
+	// --- メンバ変数 ---
+
+	// ステージリストフレーム
 	std::shared_ptr<KdTexture> m_stageListFrameTex = nullptr;
 
 	// ステージサムネイル画像

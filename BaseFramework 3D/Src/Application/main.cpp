@@ -232,6 +232,7 @@ bool Application::Init(int w, int h)
 	//===================================================================
 	// シーン初期化
 	//===================================================================
+	STAGEMGR.Init();
 	SceneManager::Instance().Init();
 
 	//===================================================================
@@ -240,12 +241,10 @@ bool Application::Init(int w, int h)
 	// 例えばカーソルを消したい場合
 	ShowCursor(false);
 	CURSOR.Init();
-	STAGEMGR.Init();
 	FADEMGR.Init();
 	CAMERAMGR.Init();
 	SAVEMGR.Init();
 	EFFECTMGR.Init();
-	srand(timeGetTime());
 
 	// インプットコレクター
 	KdInputCollector* device = new KdInputCollector();

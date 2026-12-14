@@ -1,66 +1,47 @@
 ﻿#include "ResultScene.h"
 #include "../SceneManager.h"
+
+// UI・ステージ・サウンド・セーブ
 #include "../../GameObject/UI/SceneUIObjects/Result/ResultUIObjects.h"
 #include "../../StageManager/StageManager.h"
-#include "../../Const/BowlingSystemConst.h"
-
-#include "../../GameObject/Camera/StageViewCamera/StageViewCamera.h"
-#include "../../FadeManager/FadeManager.h"
-#include "../../GameObject/Camera/CameraManager.h"
-#include "../../Cursor/CursorManager.h"
 #include "../../Sound/SoundManager.h"
 #include "../../UserSave/UserSaveManager.h"
 
 void ResultScene::Init()
 {
-	//背景ステージ読み込み
-	STAGEMGR.LoadStage(SCENEMGR.GetStageNo());
-	//背景モードで生成
-	STAGEMGR.BuildAllStageObjects(0, StageBuildMode::Background);
-
-	//ステージ確認カメラ
-	std::shared_ptr<StageViewCamera> camera = std::make_shared<StageViewCamera>();
-	camera->Init();
-	camera->SetViewDistance(30.0f);
-
-	//さっき生成した地形をターゲットに
-	if (!STAGEMGR.GetTerrain().expired())
+	// 背景ステージ読み込み
+	const int stageNo = SCENEMGR.GetStageNo();
+	if (!STAGEMGR.LoadStage(stageNo))
 	{
-		camera->SetTarget(STAGEMGR.GetTerrain().lock());
+		KdDebugGUI::Instance().AddLog(LogSheet::System, "ResultScene: Failed to load the background stage (stage %d).\n", stageNo);
 	}
 
-	//追加
-	AddObject(camera);
+	// 背景モードで生成
+	STAGEMGR.BuildAllStageObjects(BowlingSystemConsts::StartFrame, StageBuildMode::Background);
 
-	//マネージャーに追加
-	CAMERAMGR.SetCamera(CameraType::Game_Normal, camera);
-	CAMERAMGR.SetDefaultCamera(CameraType::Game_Normal);
+	// ステージ確認カメラ（生成した地形をターゲットにする）
+	CreateStageViewCamera(ResultSceneConsts::StageViewDistance);
 
-	//UI全般
-	std::shared_ptr<ResultUIObject> UIObj = std::make_shared<ResultUIObject>();
-	AddObject(UIObj);
-	m_wpUI = UIObj;
+	// UI全般
+	const std::shared_ptr<ResultUIObject> spUI = std::make_shared<ResultUIObject>();
+	AddObject(spUI);
+	m_wpUI = spUI;
 
-	//ゲーム速度戻す
+	// ゲーム速度戻す
 	SCENEMGR.SetGameSpeed(1.0f);
 
-	//フェードイン
+	// フェードイン
 	FADEMGR.StartFadeIn(&m_isFadeInEnd);
 
-	// SCENEMGRからリザルトを取得
-	ScoreDatas::GameResult result = SCENEMGR.GetGameResult();
+	// SCENEMGRからリザルトを取得してUIに送信し、セーブ確認（ハイスコアか）
+	const ScoreDatas::GameResult& result = SCENEMGR.GetGameResult();
+	spUI->SetGameResult(result);
+	spUI->SetIsNewRecord(SAVEMGR.UpdateSave(result.m_totalScore));
 
-	// UIに送信
-	UIObj->SetGameResult(result);
-	// セーブ確認
-	UIObj->SetIsNewRecord(SAVEMGR.UpdateSave(result.m_totalScore));
+	// カーソル表示・固定解除
+	UseMenuCursor();
 
-	// カーソル表示
-	CURSOR.SetIsShowCursor(true);
-	// カーソル固定解除
-	CURSOR.UnlockCursor();
-
-	// 再生
+	// BGM再生
 	SOUNDMGR.Play(SoundType::BGM_Result);
 }
 
@@ -68,26 +49,20 @@ void ResultScene::Event()
 {
 	if (m_isSceneChangeReady)
 	{
-		SceneManager::Instance().SetNextScene
-		(
-			SceneManager::SceneType::StageSelect
-		);
+		SCENEMGR.SetNextScene(SceneManager::SceneType::StageSelect);
 
-		// 停止
+		// BGM停止
 		SOUNDMGR.Stop(SoundType::BGM_Result);
 
 		return;
 	}
 
-	// ボタンが押されたことを確認
-	if (auto UIObj = m_wpUI.lock())
+	// ボタンが押されたことを確認（フェードインが終わっていれば、フェードアウト）
+	if (const auto spUI = m_wpUI.lock())
 	{
-		if (UIObj->IsButtonPressed())
+		if (spUI->IsButtonPressed() && m_isFadeInEnd)
 		{
-			if (m_isFadeInEnd)
-			{
-				FADEMGR.StartFadeOut(&m_isSceneChangeReady);
-			}
+			FADEMGR.StartFadeOut(&m_isSceneChangeReady);
 		}
 	}
 }

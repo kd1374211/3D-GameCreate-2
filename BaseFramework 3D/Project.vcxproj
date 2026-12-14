@@ -697,6 +697,7 @@
     <ClInclude Include="Src\Application\GameObject\UI\MouseCursor\MouseCursor.h" />
     <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\Game\GameUIObjects.h" />
     <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\Result\ResultUIObjects.h" />
+    <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\SceneUIHelper.h" />
     <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\StageSelect\StageListBox\StageListBox.h" />
     <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\StageSelect\StageSelectUIObjects.h" />
     <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\Title\TitleUIObjects.h" />
