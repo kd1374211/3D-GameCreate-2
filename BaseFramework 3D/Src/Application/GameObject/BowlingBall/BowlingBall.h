@@ -3,7 +3,6 @@
 
 // 前方宣言
 class BowlingBallInput;
-class PhysicsWorld;
 class TPSCamera;
 class ShotCursor;
 class ShotPowerBar;
@@ -18,9 +17,7 @@ public:
 
 	// 基本サイクル
 	void Init(float a_radius);
-	void InitAsSimulationClone(const BowlingBall& srcBall, PhysicsWorld* simWorld);
 	void Update()override;
-	void PreJoltUpdate()override;
 	void JoltUpdate(float fixedDeltaTime)override;
 	void PostJoltUpdate()override;
 	void PostUpdate()override;
@@ -40,6 +37,7 @@ public:
 	bool IsRolling() const { return m_isRolling; }
 	bool GetIsHitPin()const { return m_isHitPin; }
 	Math::Vector3 GetPos() const override { return m_pos; }
+	Math::Vector3 GetPrevDrawPos()const { return m_prevDrawPos; }
 	const JPH::BodyID& GetBodyID()const { return m_cPhysics->GetBodyID(); }
 
 	// 接触・ギミックからの通知
@@ -54,19 +52,8 @@ public:
 	void SetCamera(const std::shared_ptr<TPSCamera>& camera);
 	void SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI);
 
-	// 投球実行直前の通知コールバック登録（本番・Sim共通）
+	// 投球実行直前の通知コールバック登録
 	void SetOnThrowExecuted(const std::function<void()>& callback) { m_onThrowExecuted = callback; }
-
-	// シミュレーション用にクローンを生成（指定ワールドへ BodyID 維持で複製）
-	std::shared_ptr<BowlingBall> CreateSimulationClone(PhysicsWorld* simWorld) const
-	{
-		auto clone = std::make_shared<BowlingBall>();
-		clone->InitAsSimulationClone(*this, simWorld);
-		return clone;
-	}
-
-	// シミュレーションの再生
-	void StartSimulation();
 
 private:
 
@@ -146,7 +133,7 @@ private:
 	// 物理・投球ステート
 	std::shared_ptr<PhysicsComponent> m_cPhysics;
 
-	// 入力・カメラ・UIコンポーネント（シミュレーション用クローンでは nullptr）
+	// 入力・カメラ・UIコンポーネント
 	std::shared_ptr<BowlingBallInput> m_cInput;
 
 	bool m_isThrown = false;

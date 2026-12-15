@@ -2,8 +2,6 @@
 #include "../../Physics/PhysicsLayer.h"
 #include "../../Const/PhysicsBodyIDs.h"
 
-class PhysicsWorld;
-
 // 物理ボディの初期化内容
 struct PhysicsInitData
 {
@@ -73,17 +71,10 @@ public:
 	void Init(float radius, PhysicsInitData initData);								// 球体型Init
 	void Init(const Math::Vector3& halfExtents, const PhysicsInitData& initData);	// 箱型Init
 
-	// --- メインワールドの既存ボディから BodyID を維持したまま指定ワールドへ複製する初期化 ---
-	bool InitCopyFromMainWorld(const JPH::BodyID& srcBodyID, PhysicsWorld* targetWorld, uint64_t userData = 0, bool forceStatic = false);
-
 	// --- ステータスの設定 ---
 	void SetFriction(float friction);						// 摩擦力
 	void SetRestitution(float restitution);					// 反発力
 	void SetDamping(float linearDamp, float angularDamp);	// 抵抗
-
-	// --- シミュレーション用フラグの設定・取得 ---
-	void SetIsSimulation(bool flg) { m_isSimulation = flg; }
-	bool IsSimulation() const { return m_isSimulation; }
 
 	// --- 位置・回転・速度の操作 ---
 	void SetPosition(const JPH::RVec3& pos);				// 座標
@@ -124,13 +115,6 @@ private:
 	// ボディを持っているか
 	bool IsBodyValid() const { return !m_bodyID.IsInvalid(); }
 
-	// 操作対象の物理ワールドを取得（未指定時はメインワールド）
-	PhysicsWorld& GetTargetWorld() const;
-
 	JPH::BodyID m_bodyID;		// ボディID
 	bool m_isStatic = false;	// 静的かどうか
-
-	// 所属する物理ワールド（nullptr の場合はメインワールド）とシミュレーションフラグ
-	PhysicsWorld* m_pWorld = nullptr;
-	bool m_isSimulation = false;
 };

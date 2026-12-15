@@ -14,14 +14,7 @@ public:
 	void GenerateDepthMapFromLight() override {}	// 影は落とさない
 	void DrawEffect() override;
 
-	// --- 裏シミュレーション ---
-	// クローン生成
-	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
-
 private:
-
-	// クローン生成用デフォルトコンストラクタ
-	SpeedUpArea() = default;
 
 	// クラス内定数
 	struct SpeedUpAreaConsts
@@ -31,7 +24,7 @@ private:
 
 		// モデル
 		static constexpr const char* AreaModelPath = "Asset/Models/Terrain/StageGimmicks/SpeedUpArea/SpeedUpArea.gltf";
-		
+
 		// モデル天面画像登録用
 		static constexpr const char* TopArrowTexPath = "Asset/Models/Terrain/StageGimmicks/SpeedUpArea/SpeedUpArrow.png";
 		static constexpr float TopArrowTileSize = 2.0f;

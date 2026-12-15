@@ -3,7 +3,6 @@
 
 class PinBase;
 struct LanePinData;
-class PhysicsWorld;
 
 class PinHandler
 {
@@ -14,11 +13,7 @@ public:
 
 	// --- 初期化・ピンプール ---
 	void Init();															// 初期化
-	void InitAsSimulationClone(const PinHandler& srcPinHandler, PhysicsWorld* simWorld);	// 裏シミュレーション用のクローンとして初期化
 	void CreatePinPool(PinType type, size_t amount);						// ピンプールに必要な量だけ追加
-
-	// --- ハンドラークローンの作成 ---
-	std::shared_ptr<PinHandler> CreateSimulationClone(PhysicsWorld* simWorld) const;
 
 	// --- ピンの召喚・非活性化 ---
 	void SpawnPinsForThisFrame(const std::vector<LanePinData>& pinsToSpawn);		// このフレームのピンを召喚

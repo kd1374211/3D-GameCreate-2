@@ -1713,9 +1713,6 @@
     <ClInclude Include="Src\Application\GameObject\Terrain\Gimmicks\SpeedUpArea\SpeedUpArea.h">
       <Filter>Src\Application\GameObject\Terrain\Gimmicks\SpeedUpArea</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Application\Physics\PhysicsWorld.h">
-      <Filter>Src\Application\Physics</Filter>
-    </ClInclude>
     <ClInclude Include="Src\Application\GameObject\Camera\LookingDownCamera\LookingDownCamera.h">
       <Filter>Src\Application\GameObject\Camera\LookingDownCamera</Filter>
     </ClInclude>
@@ -2494,9 +2491,6 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\Terrain\Gimmicks\SpeedUpArea\SpeedUpArea.cpp">
       <Filter>Src\Application\GameObject\Terrain\Gimmicks\SpeedUpArea</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Application\Physics\PhysicsWorld.cpp">
-      <Filter>Src\Application\Physics</Filter>
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\Camera\LookingDownCamera\LookingDownCamera.cpp">
       <Filter>Src\Application\GameObject\Camera\LookingDownCamera</Filter>

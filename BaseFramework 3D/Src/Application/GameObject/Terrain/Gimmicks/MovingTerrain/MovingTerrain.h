@@ -15,14 +15,7 @@ public:
 	void PostUpdate() override;							// 補間した描画行列の作成
 	void DrawUnLit() override;
 
-	// --- 裏シミュレーション ---
-	// クローン生成（移動パラメータ・現在進捗も複製）
-	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
-
 private:
-
-	// クローン生成用デフォルトコンストラクタ
-	MovingTerrain() = default;
 
 	// クラス内定数
 	struct MovingTerrainConsts

@@ -13,14 +13,7 @@ public:
 	void DrawLit() override {}
 	void DrawUnLit() override;
 
-	// --- 裏シミュレーション ---
-	// クローン生成
-	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
-
 private:
-
-	// クローン生成用デフォルトコンストラクタ
-	FinishArea() = default;
 
 	// クラス内定数
 	struct FinishAreaConsts

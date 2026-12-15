@@ -213,29 +213,6 @@ Math::Vector3 TerrainBase::GetModelCenterPos() const
 }
 
 // ============================================================
-// 裏シミュレーション
-// ============================================================
-
-void TerrainBase::CopyBaseSimulationData(const TerrainBase& src, PhysicsWorld* simWorld)
-{
-	m_pos = src.m_pos;
-	m_rot = src.m_rot;
-	m_scale = src.m_scale;
-	m_isDraw = false;
-
-	if (src.m_cPhysics)
-	{
-		m_cPhysics = std::make_shared<PhysicsComponent>();
-		m_cPhysics->InitCopyFromMainWorld(
-			src.GetBodyID(),
-			simWorld,
-			reinterpret_cast<JPH::uint64>(this),
-			false	// forceStatic（true なら生成時に static へ置き換える。現在は未使用）
-		);
-	}
-}
-
-// ============================================================
 // 初期化の共通処理
 // ============================================================
 

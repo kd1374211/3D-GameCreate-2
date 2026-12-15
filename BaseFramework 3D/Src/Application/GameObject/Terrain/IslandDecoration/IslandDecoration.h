@@ -8,16 +8,10 @@ public:
 	IslandDecoration(const std::string& modelPath, const Math::Vector3& pos, const Math::Vector3& rot, const Math::Vector3& scale, int poolIndex);
 	~IslandDecoration() override = default;
 
-	// 裏シミュレーション用のクローン生成
-	std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* simWorld) const override;
-
 	// 管理番号の取得
 	int GetIndex() const { return m_index; }
 
 private:
-
-	// クローン生成用デフォルトコンストラクタ
-	IslandDecoration() = default;
 
 	// 管理番号（コンストラクタで渡された poolIndex）
 	int m_index = 0;

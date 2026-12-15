@@ -182,30 +182,6 @@ void PinBase::Reset()
 	m_prevPos = Math::Vector3::Zero;
 }
 
-// 裏シミュレーション用のクローン初期化
-void PinBase::InitAsSimulationClone(const PinBase& srcPin, PhysicsWorld* simWorld)
-{
-	m_pos = srcPin.m_pos;
-	m_rot = srcPin.m_rot;
-	m_spawnPos = srcPin.m_spawnPos;
-	m_prevPos = srcPin.m_prevPos;
-	m_isActive = srcPin.m_isActive;
-	m_isDraw = false;
-	m_isHit = srcPin.m_isHit;
-	m_isFallen = srcPin.m_isFallen;
-	m_isCheckFallen = srcPin.m_isCheckFallen;
-	m_isMoving = srcPin.m_isMoving;
-	m_pinIndex = srcPin.m_pinIndex;
-
-	m_cPhysics = std::make_shared<PhysicsComponent>();
-	m_cPhysics->InitCopyFromMainWorld(
-		srcPin.GetBodyID(),
-		simWorld,
-		reinterpret_cast<JPH::uint64>(this),
-		false
-	);
-}
-
 // ============================================================
 // 物理ボディの活性・非活性
 // ============================================================
@@ -272,9 +248,6 @@ void PinBase::OnHit(JPH::Vec3 vel)
 	m_isHitPending = true;
 	m_isHit = true;
 	m_pendingVelocity = vel * PinBaseConsts::OnHitVelocityMulti;
-
-	// シミュレーション中はログ出力・エフェクト・SE をスキップ
-	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
 
 	THROW_LOG("  ONHIT pin=%d in=%.9g,%.9g,%.9g pending=%.9g,%.9g,%.9g", m_pinIndex,
 		vel.GetX(), vel.GetY(), vel.GetZ(),

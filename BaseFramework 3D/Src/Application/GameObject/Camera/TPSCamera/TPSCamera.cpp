@@ -3,6 +3,7 @@
 // 物理・シーン
 #include "../../../Physics/PhysicsManager.h"
 #include "../../../Scene/SceneManager.h"
+#include "../../BowlingBall/BowlingBall.h"
 
 // ============================================================
 // 基本サイクル
@@ -30,9 +31,9 @@ void TPSCamera::PostUpdate()
 
 	// ターゲットがいれば、ピボット位置を更新
 	const auto spTarget = m_wpTarget.lock();
-	if (spTarget)
+	if (auto spPlayer = std::dynamic_pointer_cast<BowlingBall>(spTarget))
 	{
-		UpdatePivotPos(spTarget->GetPos(), gameDt);
+		UpdatePivotPos(spPlayer->GetPrevDrawPos(), gameDt);
 	}
 
 	// カメラの回転（ロックされていなければマウス操作で角度を更新）

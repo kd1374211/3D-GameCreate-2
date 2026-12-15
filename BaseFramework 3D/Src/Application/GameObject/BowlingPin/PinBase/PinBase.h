@@ -2,9 +2,6 @@
 #include "../../../Component/PhysicsComponent/PhysicsComponent.h"
 #include "../../../Physics/PhysicsManager.h"
 
-// 前方宣言
-class PhysicsWorld;
-
 class PinBase : public KdGameObject
 {
 public:
@@ -33,15 +30,6 @@ public:
 	void Spawn(const Math::Vector3& pos, const Math::Quaternion& rot, int index);	// 召喚
 	void Despawn();																	// プールに返す（削除）
 	void Reset();																	// 状態・速度のリセット
-
-	// 裏シミュレーション用のクローン初期化（指定ワールドへ BodyID 維持で複製）
-	void InitAsSimulationClone(const PinBase& srcPin, PhysicsWorld* simWorld);
-	std::shared_ptr<PinBase> CreateSimulationClone(PhysicsWorld* simWorld) const
-	{
-		auto clone = std::make_shared<PinBase>();
-		clone->InitAsSimulationClone(*this, simWorld);
-		return clone;
-	}
 
 	// --- 物理ボディの活性・非活性 ---
 	void ActivateBody();
@@ -74,7 +62,7 @@ public:
 protected:
 
 	// モデルの読み込みと物理ボディの生成（派生クラスのコンストラクタから呼ぶ）
-	void SetupPin(const std::string& modelPath, const PinPhysicsParams& params, const JPH::BodyID& bodyID, 
+	void SetupPin(const std::string& modelPath, const PinPhysicsParams& params, const JPH::BodyID& bodyID,
 		const Math::Vector3& startPos, const Math::Quaternion& startRot);
 
 	void Init() override;

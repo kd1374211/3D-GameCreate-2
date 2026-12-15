@@ -7,11 +7,10 @@
 #ifdef THROW_DEBUG_LOG
 #include "../../GameObject/BowlingPin/PinBase/PinBase.h"
 #include "../../Physics/PhysicsManager.h"
-#include "../../Physics/PhysicsWorld.h" 
 
 namespace
 {
-	// 物理ボディ1つぶんの状態をログに出す（本番・SimのBodyInterfaceを共通化）
+	// 物理ボディ1つぶんの状態をログに出す
 	void LogBody(JPH::BodyInterface& bodyInterface, const char* tag, int index, const JPH::BodyID& id)
 	{
 		if (id.IsInvalid()) return;
@@ -51,13 +50,9 @@ namespace
 // 初期化・リセット
 // ============================================================
 
-void ThrowFlowHandler::Init(bool isSimulation, PhysicsWorld* simWorld)
+void ThrowFlowHandler::Init()
 {
 	Reset();
-
-	// シミュレーション用かどうかとシミュレーションワールドを保持
-	m_isSimulation = isSimulation;
-	m_pSimWorld = simWorld; 
 }
 
 void ThrowFlowHandler::Reset()
@@ -77,43 +72,30 @@ void ThrowFlowHandler::BeginThrow()
 	m_evaluator.Reset();
 	m_state = State::Ready;
 
-	// シミュレーション時は入力有効化を行わない
-	if (m_isSimulation) return;
-
 	if (const auto chara = m_wpCharaHandler.lock())
 	{
 		chara->StartThrow();
 	}
 }
 
-void ThrowFlowHandler::OnThrowExecuted() 
-{ 
+void ThrowFlowHandler::OnThrowExecuted()
+{
 #ifdef THROW_DEBUG_LOG 
-	// 本番・Sim共通：実際に投球が実行されたタイミングでログを開始し、READYスナップショットを出力 
-	if (m_isSimulation) 
-	{ 
-		THROW_LOG_BEGIN_SIM(); 
-	} 
-	else 
-	{ 
-		THROW_LOG_BEGIN(); 
-	} 
+	THROW_LOG_BEGIN();
 
-	const auto logChara = m_wpCharaHandler.lock(); 
-	const auto logPin = m_wpPinHandler.lock(); 
-	if (logChara && logPin) 
-	{ 
-		JPH::BodyInterface& bodyInterface = (m_isSimulation && m_pSimWorld) 
-			? m_pSimWorld->GetBodyInterface() 
-			: PHYSICSMGR.GetBodyInterface(); 
-		LogSnapshot(bodyInterface, "READY", *logChara, *logPin); 
-	} 
+	const auto logChara = m_wpCharaHandler.lock();
+	const auto logPin = m_wpPinHandler.lock();
+	if (logChara && logPin)
+	{
+		JPH::BodyInterface& bodyInterface = PHYSICSMGR.GetBodyInterface();
+		LogSnapshot(bodyInterface, "READY", *logChara, *logPin);
+	}
 #endif
 }
 
 void ThrowFlowHandler::FixedUpdate()
 {
-	if ((m_state == State::Idle || m_state == State::Finished) && !m_isSimulation) return;
+	if (m_state == State::Idle || m_state == State::Finished) return;
 
 	const auto chara = m_wpCharaHandler.lock();
 	const auto pin = m_wpPinHandler.lock();
@@ -165,9 +147,7 @@ void ThrowFlowHandler::UpdateRolling(CharaHandler& chara, PinHandler& pin)
 
 	if (ThrowDebugLog::IsActive())
 	{
-		JPH::BodyInterface& bodyInterface = (m_isSimulation && m_pSimWorld)
-			? m_pSimWorld->GetBodyInterface()
-			: PHYSICSMGR.GetBodyInterface();
+		JPH::BodyInterface& bodyInterface = PHYSICSMGR.GetBodyInterface();
 		char label[64];
 		snprintf(label, sizeof(label), "STEP %d", currentStep);
 		LogSnapshot(bodyInterface, label, chara, pin);

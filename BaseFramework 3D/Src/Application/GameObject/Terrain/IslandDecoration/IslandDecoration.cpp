@@ -14,12 +14,3 @@ IslandDecoration::IslandDecoration(const std::string& modelPath, const Math::Vec
 	// 召喚したボディのIDをログに追加
 	AddLogBodyID("IslandDecoration" + std::to_string(poolIndex));
 }
-
-// 裏シミュレーション用のクローン生成
-std::shared_ptr<TerrainBase> IslandDecoration::CreateSimulationClone(PhysicsWorld* simWorld) const
-{
-	auto clone = std::shared_ptr<IslandDecoration>(new IslandDecoration());
-	clone->CopyBaseSimulationData(*this, simWorld);
-	clone->m_index = m_index;
-	return clone;
-}

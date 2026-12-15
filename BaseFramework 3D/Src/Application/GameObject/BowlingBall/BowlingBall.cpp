@@ -98,40 +98,10 @@ void BowlingBall::Init(float a_radius)
 	m_cPhysics->AddLogBodyID("Player");
 }
 
-// 裏シミュレーション用のクローン初期化
-void BowlingBall::InitAsSimulationClone(const BowlingBall& srcBall, PhysicsWorld* simWorld)
-{
-	// 状態・座標・回転をメインボールから引き継ぐ（m_cInput は生成しない）
-	m_pos = srcBall.m_pos;
-	m_rot = srcBall.m_rot;
-	m_prevDrawPos = srcBall.m_prevDrawPos;
-	m_isThrown = srcBall.m_isThrown;
-	m_isRolling = srcBall.m_isRolling;
-	m_isCheckRolling = srcBall.m_isCheckRolling;
-	m_canRoll = srcBall.m_canRoll;
-	m_isHitPin = srcBall.m_isHitPin;
-	m_isHitPinThisStep = false;
-	m_rollingResistance = srcBall.m_rollingResistance;
-	m_isHitSpeedUpAreaLastFrame = srcBall.m_isHitSpeedUpAreaLastFrame;
-	m_isHitSpeedUpAreaThisStep = srcBall.m_isHitSpeedUpAreaThisStep;
-
-	// BodyID を維持したまま裏ワールドに複製（userData はこのクローン自身のポインタを登録）
-	m_cPhysics = std::make_shared<PhysicsComponent>();
-	m_cPhysics->InitCopyFromMainWorld(
-		srcBall.GetBodyID(),
-		simWorld,
-		reinterpret_cast<JPH::uint64>(this),
-		false
-	);
-}
-
 void BowlingBall::Update()
 {
 	// エディットモード中はプレイヤーの操作を停止
 	if (STAGEMGR.IsEditMode()) { return; }
-
-	// シミュレーション用ボディの場合は通常Updateを行わない
-	if (m_cPhysics && m_cPhysics->IsSimulation()) { return; }
 
 	// ゲームタイム
 	const float gameDt = SCENEMGR.GetDeltaGameTime();
@@ -145,14 +115,6 @@ void BowlingBall::Update()
 	{
 		m_cInput->Update(*this, gameDt, m_isThrown, m_canRoll);
 	}
-}
-
-void BowlingBall::PreJoltUpdate()
-{
-	// シミュレーションの場合はスキップ
-	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
-
-	StartSimulation();
 }
 
 void BowlingBall::JoltUpdate(float fixedDeltaTime)
@@ -422,19 +384,6 @@ void BowlingBall::SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI)
 	if (m_cInput) m_cInput->SetGameUI(gameUI);
 }
 
-void BowlingBall::StartSimulation()
-{
-	// 念のため2回目のチェック
-	// シミュレーション用ボディの場合は再帰呼びで無限ループするためスキップ
-	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
-	// 投球待ち状態の確認
-	if (!m_isThrowPending) return;
-
-	// DEBUG
-	// シミュレーションして結果を確認する
-	STAGEMGR.RunSimulationWorld(m_pos, m_pendingThrowDir, m_pendingThrowPower);
-}
-
 // ============================================================
 // Jolt 関連（JoltUpdate / PostJoltUpdate から呼ぶ）
 // ============================================================
@@ -498,9 +447,9 @@ void BowlingBall::ExecuteThrow()
 	// 3. 物理ボディを再アクティブ化
 	ActivateBody();
 
-	// 投球実行直前の通知（ログ開始・READYスナップショット出力など：本番・Sim共通）
+	// 投球実行直前の通知（ログ開始・READYスナップショット出力など）
 	if (m_onThrowExecuted)
-	{ 
+	{
 		m_onThrowExecuted();
 	}
 
@@ -654,9 +603,7 @@ void BowlingBall::HitFinishArea()
 void BowlingBall::HitSpeedUpArea()
 {
 	// 前のフレームで加速エリアに触れていなければ音を鳴らす
-	// シミュレーション中は音を鳴らさない
-	const bool isSim = (m_cPhysics && m_cPhysics->IsSimulation());
-	if (!m_isHitSpeedUpAreaLastFrame && !isSim)
+	if (!m_isHitSpeedUpAreaLastFrame)
 	{
 		SOUNDMGR.Play(SoundType::SE_SpeedUp);
 	}
@@ -778,9 +725,6 @@ void BowlingBall::UpdateAirTimeAndSmoke(const Math::Vector3& drawPos)
 
 void BowlingBall::StartRollingSound()
 {
-	// シミュレーション中は音を鳴らさない
-	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
-
 	// もし残っていたら削除
 	if (auto spSound = m_wpStoredSound.lock())
 	{
@@ -824,9 +768,6 @@ void BowlingBall::UpdateRollingSound()
 
 void BowlingBall::SpawnImpactEffectAndSound(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound)
 {
-	// シミュレーション中はエフェクト・音を召喚しない
-	if (m_cPhysics && m_cPhysics->IsSimulation()) return;
-
 	const Math::Vector3 hitPos = ToVec3(pos);
 	Math::Vector3 hitNormal = ToVec3(normal);
 	hitNormal.Normalize();

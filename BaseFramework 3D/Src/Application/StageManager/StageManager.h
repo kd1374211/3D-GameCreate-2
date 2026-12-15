@@ -26,14 +26,6 @@ struct StageInfo
 	float m_fallOutLine = -8.0f;	// 落下死境界
 };
 
-// 事前シミュレーション結果まとめ構造体（削除予定）
-struct SimulationResult
-{
-	int m_totalSteps = 0;			// 総ステップ数
-	bool m_isAllPinsFallen = false;	// ピンが全部倒れたか（ストライク終了か）
-	int m_lastPinHitStep = -1;		// ボールが最後にピンに触れたステップ（未接触時は -1）
-};
-
 class PinHandler;
 class CharaHandler;
 enum class PinType;
@@ -123,9 +115,6 @@ public:
 	// --- デバッグ ---
 	void BuildStage_D(int laneNumber = 0);
 
-	// --- シミュレーション（削除予定） ---
-	// シミュレーション世界の作成と実行
-	SimulationResult RunSimulationWorld(const Math::Vector3& startPos, const Math::Vector3& direction, float power);
 
 private:
 

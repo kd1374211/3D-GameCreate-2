@@ -48,13 +48,6 @@ namespace ThrowDebugLog
 		return counter;
 	}
 
-	// 現在開いているログがシミュレーション用かどうか
-	inline bool& IsSimLogFlag()
-	{
-		static bool isSimLog = false;
-		return isSimLog;
-	}
-
 	// スコープの間だけ、ログ出力を止める
 	struct ScopedMute
 	{
@@ -79,7 +72,7 @@ namespace ThrowDebugLog
 		return GetFile() != nullptr && !MuteFlag() && StepAllowedFlag();
 	}
 
-	// 出力を終える（本投球ログ終了時は次の投球番号へ進める）
+	// 出力を終える（ログを閉じたタイミングで次の投球番号へ進める）
 	inline void End()
 	{
 		if (MuteFlag()) return;
@@ -88,19 +81,13 @@ namespace ThrowDebugLog
 		{
 			fclose(GetFile());
 			GetFile() = nullptr;
-
-			// 本投球ログを閉じたタイミングで投球番号を進める（Simと本番を同じフォルダに入れるため）
-			if (!IsSimLogFlag())
-			{
-				GetCounter()++;
-			}
+			GetCounter()++;
 		}
-		IsSimLogFlag() = false;
 		StepAllowedFlag() = true;
 	}
 
-	// 投球ごとにフォルダ（ThrowLog/ThrowLog000/）を作り、本投球またはシミュレーション用ファイルを開く
-	inline void Begin(bool isSimulation = false)
+	// 投球ごとにフォルダ（ThrowLog/ThrowLog000/）を作り、ログファイルを開く
+	inline void Begin()
 	{
 		if (MuteFlag()) return;
 
@@ -114,12 +101,11 @@ namespace ThrowDebugLog
 		std::error_code errorCode;
 		std::filesystem::create_directories(dirPath, errorCode);
 
-		// 本投球なら ThrowLog_000.txt、シミュレーションなら ThrowLog_000Sim.txt
+		// ThrowLog_000.txt
 		char path[128];
-		snprintf(path, sizeof(path), "%s/ThrowLog_%03d%s.txt", dirPath, index, isSimulation ? "Sim" : "");
+		snprintf(path, sizeof(path), "%s/ThrowLog_%03d.txt", dirPath, index);
 
 		fopen_s(&GetFile(), path, "w");
-		IsSimLogFlag() = isSimulation;
 		StepAllowedFlag() = true;		// READY などの開始時ログを許可
 	}
 
@@ -164,8 +150,7 @@ namespace ThrowDebugLog
 #define THROW_LOG(...)			ThrowDebugLog::Write(__VA_ARGS__)
 #define THROW_LOG_ALWAYS(...)	ThrowDebugLog::WriteAlways(__VA_ARGS__)
 #define THROW_LOG_STEP(step)	ThrowDebugLog::SetStep(step)
-#define THROW_LOG_BEGIN()		ThrowDebugLog::Begin(false)
-#define THROW_LOG_BEGIN_SIM()	ThrowDebugLog::Begin(true)
+#define THROW_LOG_BEGIN()		ThrowDebugLog::Begin()
 #define THROW_LOG_END()			ThrowDebugLog::End()
 
 #else
@@ -174,7 +159,6 @@ namespace ThrowDebugLog
 #define THROW_LOG_ALWAYS(...)	((void)0)
 #define THROW_LOG_STEP(step)	((void)0)
 #define THROW_LOG_BEGIN()		((void)0)
-#define THROW_LOG_BEGIN_SIM()	((void)0)
 #define THROW_LOG_END()			((void)0)
 
 #endif

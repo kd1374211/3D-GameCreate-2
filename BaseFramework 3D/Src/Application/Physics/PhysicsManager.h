@@ -1,8 +1,9 @@
 ﻿#pragma once
-#include "PhysicsWorld.h"
-#include <Jolt/Core/JobSystemSingleThreaded.h>	// ★Added
+#include "GameContactListener.h"
+#include "PhysicsLayer.h"
+#include <Jolt/Core/JobSystemSingleThreaded.h>
 
-// Jolt Physics の基礎初期化と、メインの物理ワールドを管理するシングルトン
+// Jolt Physics の基礎初期化と、物理ワールドを管理するシングルトン
 class PhysicsManager
 {
 public:
@@ -24,30 +25,40 @@ public:
 	void Update(float deltaTime);
 	void Release();
 
-	// --- メインワールドへのアクセス（既存コードとの完全互換） ---
-	JPH::PhysicsSystem& GetSystem() { return m_mainWorld.GetSystem(); }
-	JPH::BodyInterface& GetBodyInterface() { return m_mainWorld.GetBodyInterface(); }
-	PhysicsWorld& GetMainWorld() { return m_mainWorld; }
+	// --- 物理システムへのアクセス ---
+	JPH::PhysicsSystem& GetSystem() { return *m_physicsSystem; }
+	JPH::BodyInterface& GetBodyInterface() { return m_physicsSystem->GetBodyInterface(); }
 
-	// --- 裏シミュレーション用 ---
-	// 独立したワールドを生成して返す（Init() の後に呼ぶ。返したワールドは、Release() より先に破棄すること）
-	std::unique_ptr<PhysicsWorld> CreateSimulationWorld()
+	// ブロードフェーズのツリー構造を最適化（全ボディ追加後に呼ぶ）
+	void OptimizeBroadPhase()
 	{
-		auto simWorld = std::make_unique<PhysicsWorld>();
-		simWorld->Init(true);	// isSimulationOnly = true で初期化
-		return simWorld;
+		if (m_physicsSystem) m_physicsSystem->OptimizeBroadPhase();
 	}
 
-	// 裏ワールドで Update を回す際に渡す共有 JobSystem
-	JPH::JobSystem* GetJobSystem() { return m_jobSystem.get(); }
+	// --- リスナー ---
+	void SetContactListener(JPH::ContactListener* listener)
+	{
+		if (m_physicsSystem) m_physicsSystem->SetContactListener(listener);
+	}
 
 private:
 
 	PhysicsManager() = default;
 	~PhysicsManager() = default;
 
-	std::unique_ptr<JPH::JobSystemSingleThreaded> m_jobSystem;	// 決定論的再現（完全一致）のためシングルスレッド実行
-	PhysicsWorld m_mainWorld;									// 画面に映るメインの物理空間
+	// レイヤーインターフェース・フィルター
+	// （物理システムが参照するため、物理システムより先に宣言する＝後に破棄される）
+	BPLayerInterfaceImpl              m_BPLayerInterface;
+	ObjectVsBroadPhaseLayerFilterImpl m_objectVsBroadPhaseLayerFilter;
+	ObjectLayerPairFilterImpl         m_objectLayerPairFilter;
+
+	// コンタクトリスナー
+	GameContactListener               m_contactListener;
+
+	// Jolt コアシステム（物理システムが参照するため、TempAllocator と JobSystem を先に宣言する）
+	std::unique_ptr<JPH::TempAllocatorImpl>       m_tempAllocator;
+	std::unique_ptr<JPH::JobSystemSingleThreaded> m_jobSystem;
+	std::unique_ptr<JPH::PhysicsSystem>           m_physicsSystem;
 };
 
 #define PHYSICSMGR PhysicsManager::Instance()

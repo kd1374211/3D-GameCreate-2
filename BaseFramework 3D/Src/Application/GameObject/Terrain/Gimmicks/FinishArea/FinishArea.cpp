@@ -27,9 +27,6 @@ FinishArea::FinishArea(const Math::Vector3& pos, const Math::Vector3& rot, const
 
 void FinishArea::Update()
 {
-	// 裏シミュレーション用なら動かさない
-	if (IsSimulation()) return;
-
 	const float gameDt = SCENEMGR.GetDeltaGameTime();
 
 	// 移動進捗追加
@@ -44,8 +41,8 @@ void FinishArea::DrawUnLit()
 	// デバッグ中でないなら描画しない
 	if (!STAGEMGR.IsEditMode()) return;
 
-	// 裏シミュレーション用や、ポリゴン未生成なら描画しない
-	if (IsSimulation() || !m_polygon) return;
+	// ポリゴン未生成なら描画しない
+	if (!m_polygon) return;
 
 	// 初期位置
 	const float trailStart = CalcTrailStart();
@@ -152,15 +149,4 @@ float FinishArea::CalcTrailStart() const
 
 	// 誤差でどの区間にも入らなかった場合は、1周したとみなして先頭に戻す
 	return 0.0f;
-}
-
-// ============================================================
-// 裏シミュレーション
-// ============================================================
-
-std::shared_ptr<TerrainBase> FinishArea::CreateSimulationClone(PhysicsWorld* simWorld) const
-{
-	auto clone = std::shared_ptr<FinishArea>(new FinishArea());
-	clone->CopyBaseSimulationData(*this, simWorld);
-	return clone;
 }

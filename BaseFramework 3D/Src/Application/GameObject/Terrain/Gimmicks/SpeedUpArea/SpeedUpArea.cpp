@@ -31,9 +31,6 @@ SpeedUpArea::SpeedUpArea(const Math::Vector3& pos, const Math::Vector3& rot, con
 
 void SpeedUpArea::Update()
 {
-	// 裏シミュレーション用ならエフェクトを出さない
-	if (IsSimulation()) return;
-
 	// ゲームdt取得
 	const float gameDt = SCENEMGR.GetDeltaGameTime();
 
@@ -67,7 +64,7 @@ void SpeedUpArea::Update()
 
 void SpeedUpArea::DrawEffect()
 {
-	if (IsSimulation() || !m_model || !m_isDraw) return;
+	if (!m_model || !m_isDraw) return;
 
 	// 一括描画に登録
 	KdShaderManager::Instance().RegisterSeamlessArea(static_cast<uint32_t>(SeamlessAreaType::SpeedUpArea), m_model, m_mWorld);
@@ -107,15 +104,4 @@ Math::Vector3 SpeedUpArea::CalcParticleSpawnPos() const
 
 	// エリアの回転を加えて、ワールド座標にする
 	return m_pos + Math::Vector3::Transform(localPos, m_rot);
-}
-
-// ============================================================
-// 裏シミュレーション
-// ============================================================
-
-std::shared_ptr<TerrainBase> SpeedUpArea::CreateSimulationClone(PhysicsWorld* simWorld) const
-{
-	auto clone = std::shared_ptr<SpeedUpArea>(new SpeedUpArea());
-	clone->CopyBaseSimulationData(*this, simWorld);
-	return clone;
 }

@@ -3,7 +3,6 @@
 
 class CharaHandler;
 class PinHandler;
-class PhysicsWorld;
 
 class ThrowFlowHandler
 {
@@ -18,7 +17,7 @@ public:
 	};
 
 	// --- 初期化・リセット ---
-	void Init(bool isSimulation = false, PhysicsWorld* simWorld = nullptr);
+	void Init();
 	void Reset();
 
 	// --- 投球フローの制御 ---
@@ -51,8 +50,4 @@ private:
 
 	std::weak_ptr<CharaHandler> m_wpCharaHandler;
 	std::weak_ptr<PinHandler> m_wpPinHandler;
-
-	// シミュレーション用
-	bool m_isSimulation = false;
-	PhysicsWorld* m_pSimWorld = nullptr;
 };

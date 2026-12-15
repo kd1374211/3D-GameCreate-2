@@ -8,7 +8,6 @@
 
 // マネージャー
 #include "../../Physics/PhysicsManager.h"
-#include "../../Physics/PhysicsWorld.h"
 
 // ============================================================
 // 内部ヘルパー
@@ -32,12 +31,6 @@ namespace
 			return h;
 		}
 	};
-
-	// 指定されたワールド（未指定時はメインワールド）の BodyInterface を返す
-	JPH::BodyInterface& BodyIF(PhysicsWorld* world = nullptr)
-	{
-		return world ? world->GetBodyInterface() : PHYSICSMGR.GetBodyInterface();
-	}
 
 	// ---------- ボディ生成 ----------
 
@@ -70,7 +63,7 @@ namespace
 		}
 
 		const JPH::EActivation activation = initData.isStatic ? JPH::EActivation::DontActivate : JPH::EActivation::Activate;
-		auto& bodyInterface = BodyIF();
+		auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 
 		// ID の指定があれば、その ID で作る（毎回同じ ID になり、接触を解く順番がそろう）
 		if (!initData.bodyID.IsInvalid())
@@ -490,87 +483,6 @@ void PhysicsComponent::Init(const Math::Vector3& halfExtents, const PhysicsInitD
 	m_bodyID = CreateBody(shapeResult.Get(), initData, false);
 }
 
-// メインワールドのボディを BodyID 維持のまま指定ワールドへ複製する初期化
-bool PhysicsComponent::InitCopyFromMainWorld(const JPH::BodyID& srcBodyID, PhysicsWorld* targetWorld, uint64_t userData, bool forceStatic)
-{
-	if (srcBodyID.IsInvalid() || !targetWorld) return false;
-
-	m_pWorld = targetWorld;
-	m_isSimulation = true;
-
-	// メインワールドから読み取りロックで全パラメータを取得
-	JPH::BodyLockRead lock(PHYSICSMGR.GetSystem().GetBodyLockInterface(), srcBodyID);
-	if (!lock.Succeeded()) return false;
-
-	const JPH::Body& srcBody = lock.GetBody();
-	const JPH::EMotionType motionType = forceStatic ? JPH::EMotionType::Static : srcBody.GetMotionType();
-	m_isStatic = (motionType == JPH::EMotionType::Static);
-
-	// OffsetCenterOfMassShape 適用時でもワールド座標・回転軸が完全一致するよう姿勢を取得
-	const JPH::RVec3 srcPos = srcBody.GetPosition();
-	const JPH::Quat srcRot = srcBody.GetRotation();
-
-	JPH::BodyCreationSettings settings(
-		srcBody.GetShape(),
-		srcPos,
-		srcRot,
-		motionType,
-		srcBody.GetObjectLayer()
-	);
-
-	settings.mFriction = srcBody.GetFriction();
-	settings.mRestitution = srcBody.GetRestitution();
-	settings.mIsSensor = srcBody.IsSensor();
-	settings.mEnhancedInternalEdgeRemoval = srcBody.GetEnhancedInternalEdgeRemoval();
-	settings.mUserData = userData;
-
-	// 動的・キネマティックボディの場合は質量・減衰・モーションクオリティ・現在速度を引き継ぐ
-	if (!srcBody.IsStatic())
-	{
-		if (const auto* motionProps = srcBody.GetMotionProperties())
-		{
-			settings.mMotionQuality = motionProps->GetMotionQuality();
-			settings.mAllowSleeping = motionProps->GetAllowSleeping();
-			settings.mLinearDamping = motionProps->GetLinearDamping();
-			settings.mAngularDamping = motionProps->GetAngularDamping();
-
-			if (srcBody.IsDynamic())
-			{
-				const float invMass = motionProps->GetInverseMass();
-				if (invMass > 0.0f)
-				{
-					settings.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
-					settings.mMassPropertiesOverride.mMass = 1.0f / invMass;
-				}
-			}
-			else if (!m_isStatic)
-			{
-				settings.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
-				settings.mMassPropertiesOverride.mMass = 1.0f;
-			}
-
-			if (!forceStatic)
-			{
-				settings.mLinearVelocity = motionProps->GetLinearVelocity();
-				settings.mAngularVelocity = motionProps->GetAngularVelocity();
-			}
-		}
-	}
-
-	// メインワールドとまったく同じ BodyID を指定して生成
-	JPH::BodyInterface& dstBI = targetWorld->GetBodyInterface();
-	JPH::Body* newBody = dstBI.CreateBodyWithID(srcBodyID, settings);
-	if (!newBody) return false;
-
-	const JPH::EActivation activation = (!m_isStatic && srcBody.IsActive())
-		? JPH::EActivation::Activate
-		: JPH::EActivation::DontActivate;
-	dstBI.AddBody(srcBodyID, activation);
-
-	m_bodyID = srcBodyID;
-	return true;
-}
-
 // ============================================================
 // ステータスの設定
 // ============================================================
@@ -579,14 +491,14 @@ void PhysicsComponent::SetFriction(float friction)
 {
 	if (!IsBodyValid()) return;
 
-	BodyIF(m_pWorld).SetFriction(m_bodyID, friction);
+	PHYSICSMGR.GetBodyInterface().SetFriction(m_bodyID, friction);
 }
 
 void PhysicsComponent::SetRestitution(float restitution)
 {
 	if (!IsBodyValid()) return;
 
-	BodyIF(m_pWorld).SetRestitution(m_bodyID, restitution);
+	PHYSICSMGR.GetBodyInterface().SetRestitution(m_bodyID, restitution);
 }
 
 void PhysicsComponent::SetDamping(float linearDamp, float angularDamp)
@@ -594,8 +506,7 @@ void PhysicsComponent::SetDamping(float linearDamp, float angularDamp)
 	// 動かないものには設定しない
 	if (m_isStatic || !IsBodyValid()) return;
 
-	// 所属ワールドの PhysicsSystem から BodyLockInterface を取得
-	JPH::BodyLockWrite lock(GetTargetWorld().GetSystem().GetBodyLockInterface(), m_bodyID);
+	JPH::BodyLockWrite lock(PHYSICSMGR.GetSystem().GetBodyLockInterface(), m_bodyID);
 	if (!lock.Succeeded()) return;
 
 	// 静的ボディ以外なら MotionProperties を取得して変更できる
@@ -615,7 +526,7 @@ void PhysicsComponent::SetPosition(const JPH::RVec3& pos)
 	if (!IsBodyValid()) return;
 
 	// 座標だけを書き換える（休止状態のボディは起こさない）
-	BodyIF(m_pWorld).SetPosition(m_bodyID, pos, JPH::EActivation::DontActivate);
+	PHYSICSMGR.GetBodyInterface().SetPosition(m_bodyID, pos, JPH::EActivation::DontActivate);
 }
 
 void PhysicsComponent::SetRotation(const JPH::Quat& rotation)
@@ -623,7 +534,7 @@ void PhysicsComponent::SetRotation(const JPH::Quat& rotation)
 	if (!IsBodyValid()) return;
 
 	// 回転だけを書き換える（休止状態のボディは起こさない）
-	BodyIF(m_pWorld).SetRotation(m_bodyID, rotation, JPH::EActivation::DontActivate);
+	PHYSICSMGR.GetBodyInterface().SetRotation(m_bodyID, rotation, JPH::EActivation::DontActivate);
 }
 
 void PhysicsComponent::SetPositionAndRotation(const JPH::RVec3& pos, const JPH::Quat& rotation)
@@ -631,28 +542,28 @@ void PhysicsComponent::SetPositionAndRotation(const JPH::RVec3& pos, const JPH::
 	if (!IsBodyValid()) return;
 
 	// 座標と回転だけを書き換える（休止状態のボディは起こさない）
-	BodyIF(m_pWorld).SetPositionAndRotation(m_bodyID, pos, rotation, JPH::EActivation::DontActivate);
+	PHYSICSMGR.GetBodyInterface().SetPositionAndRotation(m_bodyID, pos, rotation, JPH::EActivation::DontActivate);
 }
 
 void PhysicsComponent::SetLinearVelocity(const JPH::Vec3& newVel)
 {
 	if (!IsBodyValid()) return;
 
-	BodyIF(m_pWorld).SetLinearVelocity(m_bodyID, newVel);
+	PHYSICSMGR.GetBodyInterface().SetLinearVelocity(m_bodyID, newVel);
 }
 
 void PhysicsComponent::SetAngularVelocity(const JPH::Vec3& newVel)
 {
 	if (!IsBodyValid()) return;
 
-	BodyIF(m_pWorld).SetAngularVelocity(m_bodyID, newVel);
+	PHYSICSMGR.GetBodyInterface().SetAngularVelocity(m_bodyID, newVel);
 }
 
 void PhysicsComponent::AddImpulse(const JPH::Vec3& inForce)
 {
 	if (!IsBodyValid() || m_isStatic) return;
 
-	BodyIF(m_pWorld).AddImpulse(m_bodyID, inForce);
+	PHYSICSMGR.GetBodyInterface().AddImpulse(m_bodyID, inForce);
 }
 
 // ============================================================
@@ -663,19 +574,19 @@ void PhysicsComponent::ActivateBody()
 {
 	if (!IsBodyValid()) return;
 
-	BodyIF(m_pWorld).ActivateBody(m_bodyID);
+	PHYSICSMGR.GetBodyInterface().ActivateBody(m_bodyID);
 }
 
 void PhysicsComponent::DeactivateBody()
 {
 	if (!IsBodyValid()) return;
 
-	BodyIF(m_pWorld).DeactivateBody(m_bodyID);
+	PHYSICSMGR.GetBodyInterface().DeactivateBody(m_bodyID);
 }
 
 bool PhysicsComponent::IsActive() const
 {
-	return IsBodyValid() && BodyIF(m_pWorld).IsActive(m_bodyID);
+	return IsBodyValid() && PHYSICSMGR.GetBodyInterface().IsActive(m_bodyID);
 }
 
 void PhysicsComponent::RemoveBody() const
@@ -683,7 +594,7 @@ void PhysicsComponent::RemoveBody() const
 	// BodyIDが有効で、世界に存在しているときだけ取り除く
 	if (!IsBodyValid()) return;
 
-	auto& bodyInterface = BodyIF(m_pWorld);
+	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 	if (bodyInterface.IsAdded(m_bodyID))
 	{
 		bodyInterface.RemoveBody(m_bodyID);
@@ -695,7 +606,7 @@ void PhysicsComponent::AddBody() const
 	// BodyIDが有効で、世界に存在していないときだけ追加する
 	if (!IsBodyValid()) return;
 
-	auto& bodyInterface = BodyIF(m_pWorld);
+	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 	if (!bodyInterface.IsAdded(m_bodyID))
 	{
 		bodyInterface.AddBody(m_bodyID, m_isStatic ? JPH::EActivation::DontActivate : JPH::EActivation::Activate);
@@ -711,7 +622,7 @@ void PhysicsComponent::Sync(Math::Vector3& outPos, Math::Quaternion& outRot)
 	// 静的なものは同期不要
 	if (m_isStatic || !IsBodyValid()) return;
 
-	auto& bodyInterface = BodyIF(m_pWorld);
+	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 	if (!bodyInterface.IsAdded(m_bodyID)) return;
 
 	// Joltから値を取得して、呼び出し元の変数に格納
@@ -732,7 +643,7 @@ float PhysicsComponent::GetMass() const
 
 	if (m_isStatic || !IsBodyValid()) return kDefaultMass;
 
-	JPH::BodyLockRead lock(GetTargetWorld().GetSystem().GetBodyLockInterface(), m_bodyID);
+	JPH::BodyLockRead lock(PHYSICSMGR.GetSystem().GetBodyLockInterface(), m_bodyID);
 	if (lock.Succeeded() && lock.GetBody().IsDynamic())
 	{
 		// Dynamic ボディの場合は MotionProperties から逆質量を取得
@@ -750,28 +661,28 @@ JPH::Vec3 PhysicsComponent::GetPosition() const
 {
 	if (!IsBodyValid()) return JPH::Vec3::sZero();
 
-	return BodyIF(m_pWorld).GetPosition(m_bodyID);
+	return PHYSICSMGR.GetBodyInterface().GetPosition(m_bodyID);
 }
 
 JPH::Quat PhysicsComponent::GetRotation() const
 {
 	if (!IsBodyValid()) return JPH::Quat::sIdentity();
 
-	return BodyIF(m_pWorld).GetRotation(m_bodyID);
+	return PHYSICSMGR.GetBodyInterface().GetRotation(m_bodyID);
 }
 
 JPH::Vec3 PhysicsComponent::GetLinearVelocity() const
 {
 	if (!IsBodyValid()) return JPH::Vec3::sZero();
 
-	return BodyIF(m_pWorld).GetLinearVelocity(m_bodyID);
+	return PHYSICSMGR.GetBodyInterface().GetLinearVelocity(m_bodyID);
 }
 
 JPH::Vec3 PhysicsComponent::GetAngularVelocity() const
 {
 	if (!IsBodyValid()) return JPH::Vec3::sZero();
 
-	return BodyIF(m_pWorld).GetAngularVelocity(m_bodyID);
+	return PHYSICSMGR.GetBodyInterface().GetAngularVelocity(m_bodyID);
 }
 
 // ============================================================
@@ -782,7 +693,7 @@ void PhysicsComponent::Release()
 {
 	if (!IsBodyValid()) return;
 
-	auto& bodyInterface = BodyIF(m_pWorld);
+	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 
 	// 世界に存在していたら削除する
 	if (bodyInterface.IsAdded(m_bodyID))
@@ -791,7 +702,7 @@ void PhysicsComponent::Release()
 
 		// DEBUG
 		// ログに追加
-		if (!m_isSimulation) KdDebugGUI::Instance().AddLog(LogSheet::System, "BodyID %u is removed from the world\n", m_bodyID.GetIndexAndSequenceNumber());
+		KdDebugGUI::Instance().AddLog(LogSheet::System, "BodyID %u is removed from the world\n", m_bodyID.GetIndexAndSequenceNumber());
 	}
 
 	// メモリを解放して、IDを無効化する
@@ -799,22 +710,16 @@ void PhysicsComponent::Release()
 	m_bodyID = JPH::BodyID();
 }
 
-// 操作対象の物理ワールドを取得するヘルパー
-PhysicsWorld& PhysicsComponent::GetTargetWorld() const
-{
-	return m_pWorld ? *m_pWorld : PHYSICSMGR.GetMainWorld();
-}
-
 void PhysicsComponent::AddLogBodyID(const std::string& name) const
 {
 	if (!IsBodyValid()) return;
-	auto& bodyInterface = BodyIF(m_pWorld);
+	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 	if (bodyInterface.IsAdded(m_bodyID))
 	{
-		KdDebugGUI::Instance().AddLog(m_isSimulation ? LogSheet::Simulation : LogSheet::System, "BodyID %u (%s) is added to the world\n", m_bodyID.GetIndexAndSequenceNumber(), name.c_str());
+		KdDebugGUI::Instance().AddLog(LogSheet::System, "BodyID %u (%s) is added to the world\n", m_bodyID.GetIndexAndSequenceNumber(), name.c_str());
 	}
 	else
 	{
-		KdDebugGUI::Instance().AddLog(m_isSimulation ? LogSheet::Simulation : LogSheet::System, "BodyID %u (%s) is NOT added to the world\n", m_bodyID.GetIndexAndSequenceNumber(), name.c_str());
+		KdDebugGUI::Instance().AddLog(LogSheet::System, "BodyID %u (%s) is NOT added to the world\n", m_bodyID.GetIndexAndSequenceNumber(), name.c_str());
 	}
 }

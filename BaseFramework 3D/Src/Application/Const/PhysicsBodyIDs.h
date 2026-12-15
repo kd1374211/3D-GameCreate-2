@@ -3,12 +3,12 @@
 // 決まった ID でボディを作るための、ID の割り当て。
 // Jolt は、接触を解く順番を BodyID から決めるので、毎回同じ ID にすると、結果が毎回同じになる。
 // 自動で割り当てられる ID は小さい番号から使われるので、ここでは大きい番号を使って、ぶつからないようにする。
-// 番号は、PhysicsWorld の最大ボディ数（kMaxBodyCount）未満にすること
+// 番号は最大ボディ数（kMaxBodyCount）未満にすること
 namespace PhysicsBodyIDs
 {
 	inline constexpr JPH::uint8 kSequenceNumber = 1;
 
-	// 物理ワールドが持てるボディの最大数（PhysicsWorld の上限と共通）
+	// 物理ワールドが持てるボディの最大数
 	inline constexpr JPH::uint32 kMaxBodyCount = 1024;
 
 	// --- 番号の割り当て（各範囲の開始番号） ---

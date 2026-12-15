@@ -10,11 +10,3 @@ Island::Island(const std::string& modelPath, const Math::Vector3& pos)
 	// 召喚したボディのIDをログに追加
 	AddLogBodyID("Island");
 }
-
-// 裏シミュレーション用のクローン生成
-std::shared_ptr<TerrainBase> Island::CreateSimulationClone(PhysicsWorld* simWorld) const
-{
-	auto clone = std::shared_ptr<Island>(new Island());
-	clone->CopyBaseSimulationData(*this, simWorld);
-	return clone;
-}

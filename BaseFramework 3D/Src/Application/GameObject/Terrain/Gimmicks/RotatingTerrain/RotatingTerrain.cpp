@@ -87,8 +87,8 @@ void RotatingTerrain::JoltUpdate(float fixedDeltaTime)
 
 void RotatingTerrain::PostJoltUpdate()
 {
-	// エディターの停止中ならリターン（裏シミュレーション用は、停止の影響を受けずに同期する）
-	if (!IsSimulation() && STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
+	// エディターの停止中ならリターン
+	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
 
 	// Step直後の確定座標・回転と、補間に使う角速度を保存
 	SyncFromPhysics();
@@ -96,9 +96,6 @@ void RotatingTerrain::PostJoltUpdate()
 
 void RotatingTerrain::PostUpdate()
 {
-	// 裏シミュレーション用なら描画行列を作らない
-	if (IsSimulation()) return;
-
 	// 停止中ならリターン
 	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
 
@@ -111,30 +108,10 @@ void RotatingTerrain::DrawUnLit()
 	// デバッグ中でないなら描画しない
 	if (!STAGEMGR.IsEditMode()) return;
 
-	// 裏シミュレーション用や、モデル未生成なら描画しない
-	if (IsSimulation() || !m_rotatePivotDotModel) return;
+	// モデル未生成なら描画しない
+	if (!m_rotatePivotDotModel) return;
 
 	// 回転軸に点オブジェクトを配置
 	const Math::Matrix pivotDotWorld = Math::Matrix::CreateTranslation(m_rotatePivotPos);
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_rotatePivotDotModel, pivotDotWorld);
-}
-
-// ============================================================
-// 裏シミュレーション
-// ============================================================
-
-std::shared_ptr<TerrainBase> RotatingTerrain::CreateSimulationClone(PhysicsWorld* simWorld) const
-{
-	auto clone = std::shared_ptr<RotatingTerrain>(new RotatingTerrain());
-	clone->CopyBaseSimulationData(*this, simWorld);
-
-	// 回転挙動に関係するパラメータ・現在進捗をすべてコピー
-	// （通常円回転の角速度は InitCopyFromMainWorld 内で AngularVelocity として引き継がれる）
-	clone->m_isBounceMode = m_isBounceMode;
-	clone->m_bounceProg = m_bounceProg;
-	clone->m_progSpeed = m_progSpeed;
-	clone->m_progSpeedMulti = m_progSpeedMulti;
-	clone->m_bounceDeg = m_bounceDeg;
-
-	return clone;
 }

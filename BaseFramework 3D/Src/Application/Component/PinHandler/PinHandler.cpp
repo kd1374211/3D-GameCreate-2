@@ -7,9 +7,6 @@
 #include "../../Scene/SceneManager.h"
 #include "../../StageManager/StageManager.h"
 
-// 物理
-#include "../../Physics/PhysicsWorld.h"
-
 // ============================================================
 // 内部ヘルパー
 // ============================================================
@@ -71,24 +68,6 @@ void PinHandler::Init()
 	m_activePins.clear();
 }
 
-void PinHandler::InitAsSimulationClone(const PinHandler& srcPinHandler, PhysicsWorld* simWorld)
-{
-	// 複製前にリストをクリア
-	m_activePins.clear();
-
-	// 現在アクティブなピンのクローンを生成
-	ForEachPin(srcPinHandler.m_activePins, [&](PinBase& srcPin)
-		{
-			// クローン生成
-			const auto spClonePin = srcPin.CreateSimulationClone(simWorld);
-			if (!spClonePin) return;
-
-			// シミュレーション用クローンはメインシーン(SCENEMGR)に追加しない
-			// アクティブピンリストに追加
-			m_activePins.push_back(spClonePin);
-		});
-}
-
 void PinHandler::CreatePinPool(PinType type, size_t amount)
 {
 	// 全ての種類を通した、ピンの通し番号
@@ -99,17 +78,10 @@ void PinHandler::CreatePinPool(PinType type, size_t amount)
 	{
 		const std::shared_ptr<PinBase> pin = CreatePin(type, poolIndex++);
 		if (!pin) return;	// 無効なタイプ
-		
+
 		m_pinPool[static_cast<size_t>(type)].push_back(pin);
 		SCENEMGR.AddObject(pin);
 	}
-}
-
-std::shared_ptr<PinHandler> PinHandler::CreateSimulationClone(PhysicsWorld* simWorld) const
-{
-	auto clone = std::make_shared<PinHandler>();
-	clone->InitAsSimulationClone(*this, simWorld);
-	return clone;
 }
 
 // ============================================================

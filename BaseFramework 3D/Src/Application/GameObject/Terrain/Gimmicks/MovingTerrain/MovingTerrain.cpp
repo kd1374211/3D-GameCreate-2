@@ -139,9 +139,6 @@ void MovingTerrain::JoltUpdate(float fixedDeltaTime)
 
 void MovingTerrain::PostJoltUpdate()
 {
-	// 裏シミュレーション用なら同期しない
-	if (IsSimulation()) return;
-
 	// 停止中ならリターン
 	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
 
@@ -151,9 +148,6 @@ void MovingTerrain::PostJoltUpdate()
 
 void MovingTerrain::PostUpdate()
 {
-	// 裏シミュレーション用なら描画行列を作らない
-	if (IsSimulation()) return;
-
 	// 停止中ならリターン
 	if (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) return;
 
@@ -166,8 +160,8 @@ void MovingTerrain::DrawUnLit()
 	// デバッグ中でないなら描画しない
 	if (!STAGEMGR.IsEditMode()) return;
 
-	// 裏シミュレーション用や、モデル未生成なら描画しない
-	if (IsSimulation() || !m_wayPointDotModel) return;
+	// モデル未生成なら描画しない
+	if (!m_wayPointDotModel) return;
 
 	// 各ウェイポイント(スタートゴール含む)に点オブジェクトを配置
 	for (const auto& point : m_combinedWayPoints)
@@ -226,27 +220,4 @@ void MovingTerrain::CalcTotalCycleTime()
 	// 合計距離/速度で合計移動時間を求め、停止点の数*待機時間を追加する
 	m_totalCycleTime = totalMoveDist / m_param.m_speed;
 	m_totalCycleTime += m_param.m_stopTime * m_totalStopPoint;
-}
-
-// ============================================================
-// 裏シミュレーション
-// ============================================================
-
-std::shared_ptr<TerrainBase> MovingTerrain::CreateSimulationClone(PhysicsWorld* simWorld) const
-{
-	auto clone = std::shared_ptr<MovingTerrain>(new MovingTerrain());
-	clone->CopyBaseSimulationData(*this, simWorld);
-
-	// 移動挙動に関係するパラメータ・現在進捗をすべてコピー
-	clone->m_param = m_param;
-	clone->m_isWait = m_isWait;
-	clone->m_waitTime = m_waitTime;
-	clone->m_totalStopPoint = m_totalStopPoint;
-	clone->m_currentPointIndex = m_currentPointIndex;
-	clone->m_combinedWayPoints = m_combinedWayPoints;
-	clone->m_totalCycleTime = m_totalCycleTime;
-	clone->m_progress = m_progress;
-	clone->m_distToNextPoint = m_distToNextPoint;
-
-	return clone;
 }

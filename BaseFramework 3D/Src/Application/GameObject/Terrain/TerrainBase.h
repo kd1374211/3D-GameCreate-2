@@ -2,9 +2,6 @@
 #include "../../Component/PhysicsComponent/PhysicsComponent.h"
 #include "../../Const/PhysicsMaterialConsts.h"
 
-// 前方宣言
-class PhysicsWorld;
-
 class TerrainBase : public KdGameObject
 {
 public:
@@ -23,10 +20,6 @@ public:
 	void RegistToCamera(bool isRegistToLDCamera = false);	// カメラに登録
 	const JPH::BodyID& GetBodyID() const;					// BodyID取得（ボディが無い場合は無効な ID）
 	void ReleasePhysics();									// 物理ボディを今すぐ解放する（同じ BodyID でボディを作り直す前など）
-
-	// --- 裏シミュレーション ---
-	// クローン生成（派生クラスでオーバーライド）
-	virtual std::shared_ptr<TerrainBase> CreateSimulationClone(PhysicsWorld* /*simWorld*/) const { return nullptr; }
 
 	// DEBUG
 	// 生成した地形のBodyIDをログに追加
@@ -65,10 +58,6 @@ protected:
 
 	// --- モデル ---
 	Math::Vector3 GetModelCenterPos() const;	// モデルの中心点ノードの位置（無ければゼロ）
-
-	// --- 裏シミュレーション ---
-	bool IsSimulation() const { return m_cPhysics && m_cPhysics->IsSimulation(); }	// 裏シミュレーション用のオブジェクトか
-	void CopyBaseSimulationData(const TerrainBase& src, PhysicsWorld* simWorld);	// 基底クラス共通の物理ボディ・座標・スケールの複製ヘルパー
 
 	// --- メンバ ---
 	std::shared_ptr<KdModelData> m_model = nullptr;

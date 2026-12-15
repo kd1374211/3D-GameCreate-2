@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 class BowlingBall;
-class PhysicsWorld;
 
 class CharaHandler
 {
@@ -12,11 +11,6 @@ public:
 
 	// 初期化（ボールを生成してシーンに追加）
 	void Init();
-	void InitAsSimulationClone(const CharaHandler& srcCharaHandler, PhysicsWorld* simWorld);
-
-	// --- ハンドラークローンの作成 ---
-	std::shared_ptr<CharaHandler> CreateSimulationClone(PhysicsWorld* simWorld) const;
-
 	// 次の投球を開始（リセット＆位置・方向設定）
 	void SetNextThrow(const Math::Vector3& pos, const Math::Vector3& rot);
 
