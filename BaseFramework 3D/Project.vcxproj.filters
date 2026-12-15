@@ -256,6 +256,12 @@
     <Filter Include="Src\Application\Component\BowlingBallInput">
       <UniqueIdentifier>{bd81d624-320c-48f5-871f-b8cca2a0957d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\GameObject\BackGround">
+      <UniqueIdentifier>{f8f65d31-3b6d-45d7-bd3c-26ce5baae8c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Src\Application\GameObject\BackGround\SpeedBack">
+      <UniqueIdentifier>{bc5d383f-cd05-44aa-8d1f-f657c6604459}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -1743,6 +1749,9 @@
     <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\SceneUIHelper.h">
       <Filter>Src\Application\GameObject\UI\SceneUIObjects</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\BackGround\SpeedBack\SpeedBack.h">
+      <Filter>Src\Application\GameObject\BackGround\SpeedBack</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -2512,6 +2521,9 @@
     </ClCompile>
     <ClCompile Include="Src\Application\Component\BowlingBallInput\BowlingBallInput.cpp">
       <Filter>Src\Application\Component\BowlingBallInput</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\BackGround\SpeedBack\SpeedBack.cpp">
+      <Filter>Src\Application\GameObject\BackGround\SpeedBack</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -110,6 +110,15 @@ void BowlingBallInput::OnRespawn(const Math::Quaternion& quat, const Math::Vecto
 	}
 }
 
+void BowlingBallInput::SetCamDistMulti(float multi)
+{
+	// ズーム設定
+	if (const auto gameCam = m_wpCamera.lock())
+	{
+		gameCam->SetCamDistMulti(multi);
+	}
+}
+
 // ============================================================
 // 投球入力
 // ============================================================

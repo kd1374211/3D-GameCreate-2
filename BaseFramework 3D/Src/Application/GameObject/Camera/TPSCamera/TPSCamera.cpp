@@ -50,6 +50,9 @@ void TPSCamera::PostUpdate()
 
 	m_mRotation = GetRotationMatrix();
 
+	// 距離マルチからLocalPos再設定
+	m_mLocalPos = Math::Matrix::CreateTranslation(0.0f, TPSCameraConsts::LocalPosY * m_camDistMulti, TPSCameraConsts::LocalPosZ * m_camDistMulti);
+
 	// ピボットを中心に、カメラ自身の向きと距離を適用
 	m_mWorld = m_mLocalPos * m_mLocalRot * m_mRotation * Math::Matrix::CreateTranslation(m_currentPivotPos);
 

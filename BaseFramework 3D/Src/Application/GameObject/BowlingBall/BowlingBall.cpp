@@ -8,6 +8,7 @@
 #include "../../Scene/SceneManager.h"
 #include "../../Sound/SoundManager.h"
 #include "../../StageManager/StageManager.h"
+#include "../BackGround/SpeedBack/SpeedBack.h"
 
 #include "../../Const/ThrowDebugLog.h"
 
@@ -93,6 +94,11 @@ void BowlingBall::Init(float a_radius)
 	m_cInput = std::make_shared<BowlingBallInput>();
 	m_cInput->Init();
 
+	// 加速用背景
+	std::shared_ptr<SpeedBack> speedBack = std::make_shared<SpeedBack>();
+	SCENEMGR.AddObject(speedBack);
+	m_wpSpeedBack = speedBack;
+
 	// DEBUG
 	// 召喚したボディのIDをログに追加
 	m_cPhysics->AddLogBodyID("Player");
@@ -105,10 +111,6 @@ void BowlingBall::Update()
 
 	// ゲームタイム
 	const float gameDt = SCENEMGR.GetDeltaGameTime();
-
-	// 接地フラグリセット前に音の更新
-	UpdateRollingSound();
-	m_isOnGroundThisFrame = false;
 
 	// 入力コンポーネントを持っている場合のみ操作・カメラ・UIを更新
 	if (m_cInput)
@@ -165,6 +167,21 @@ void BowlingBall::PostUpdate()
 	{
 		InterpolateTransform(drawPos, drawRot);
 		UpdateAirTimeAndSmoke(drawPos);
+
+		// 接地フラグリセット前に音の更新
+		UpdateRollingSound();
+
+		// 加速を確認して演出
+		UpdateSpeedUpAreaInteraction();
+	}
+
+	// 1ステップ以上進んでいれば
+	if (SCENEMGR.IsStepThisFrame())
+	{
+		// フラグの更新
+		m_isOnGroundThisFrame = false;
+		m_wasHitSpeedUpAreaLastFrame = m_isHitSpeedUpAreaThisFrame;
+		m_isHitSpeedUpAreaThisFrame = false;
 	}
 
 	// 煙の移動距離計算用に今回の描画位置を保存
@@ -263,9 +280,11 @@ void BowlingBall::Reset()
 	m_isHitPinThisStep = false;
 	m_canRoll = true;
 	m_isDraw = true;
-	m_isHitSpeedUpAreaLastFrame = false;
 	m_isHitSpeedUpAreaThisStep = false;
+	m_isHitSpeedUpAreaThisFrame = false;
+	m_wasHitSpeedUpAreaLastFrame = false;
 	m_rollingResistance = -1.0f;
+	m_camDistMulti = 1.0f;
 	m_prevDrawPos = m_pos;
 	m_isSmokeSpawn = false;
 
@@ -495,7 +514,6 @@ void BowlingBall::CheckSpeedUpArea(float deltaTime)
 {
 	// 前ステップで加速エリアに触れていたかを確認
 	const bool isHit = m_isHitSpeedUpAreaThisStep;
-	m_isHitSpeedUpAreaLastFrame = isHit;
 	m_isHitSpeedUpAreaThisStep = false;
 
 	if (!isHit) return;
@@ -602,14 +620,9 @@ void BowlingBall::HitFinishArea()
 
 void BowlingBall::HitSpeedUpArea()
 {
-	// 前のフレームで加速エリアに触れていなければ音を鳴らす
-	if (!m_isHitSpeedUpAreaLastFrame)
-	{
-		SOUNDMGR.Play(SoundType::SE_SpeedUp);
-	}
-
-	// このフレームで加速エリアに触れたことを通知
+	// このステップで加速エリアに触れたことを通知
 	m_isHitSpeedUpAreaThisStep = true;
+	m_isHitSpeedUpAreaThisFrame = true;
 }
 
 void BowlingBall::HitGround(const std::string& matName, float velocityY, JPH::Vec3 pos, JPH::Vec3 normal)
@@ -763,6 +776,30 @@ void BowlingBall::UpdateRollingSound()
 	else
 	{
 		if (sound->IsPlaying()) sound->Pause();
+	}
+}
+
+void BowlingBall::UpdateSpeedUpAreaInteraction()
+{
+	// このフレームで加速エリアに触れていて
+	// 前のフレームで加速エリアに触れていなければ音を鳴らす
+	if (m_isHitSpeedUpAreaThisFrame && !m_wasHitSpeedUpAreaLastFrame)
+	{
+		SOUNDMGR.Play(SoundType::SE_SpeedUp);
+	}
+
+	// 加速背景に通知
+	if (auto spSpeedBack = m_wpSpeedBack.lock())
+	{
+		spSpeedBack->SetIsHitSpeedArea(m_isHitSpeedUpAreaThisFrame);
+	}
+
+	// カメラのズーム処理
+	m_camDistMulti -= BowlingBallConsts::CamDistMultiChangeSpeed * SCENEMGR.GetDeltaGameTime() * (m_isHitSpeedUpAreaThisFrame ? 1.0f : -1.0f);
+	m_camDistMulti = std::clamp(m_camDistMulti, BowlingBallConsts::CamDistMultiMin, BowlingBallConsts::CamDistMultiMax);
+	if (m_cInput)
+	{
+		m_cInput->SetCamDistMulti(m_camDistMulti);
 	}
 }
 

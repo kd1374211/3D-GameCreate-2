@@ -39,6 +39,7 @@ public:
 	void SetIsInputEnabled(bool flg) { m_isInputEnabled = flg; }
 	void SetCamera(const std::shared_ptr<TPSCamera>& camera) { m_wpCamera = camera; }
 	void SetGameUI(const std::shared_ptr<GameUIObjects>& gameUI) { m_wpGameUI = gameUI; }
+	void SetCamDistMulti(float multi);
 
 private:
 

@@ -662,6 +662,7 @@
     <ClInclude Include="Src\Application\Const\WindowConsts.h" />
     <ClInclude Include="Src\Application\Cursor\CursorManager.h" />
     <ClInclude Include="Src\Application\FadeManager\FadeManager.h" />
+    <ClInclude Include="Src\Application\GameObject\BackGround\SpeedBack\SpeedBack.h" />
     <ClInclude Include="Src\Application\GameObject\BowlingBall\BowlingBall.h" />
     <ClInclude Include="Src\Application\GameObject\BowlingPin\NormalPin\NormalPin.h" />
     <ClInclude Include="Src\Application\GameObject\BowlingPin\PinBase\PinBase.h" />
@@ -927,6 +928,7 @@
     <ClCompile Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.cpp" />
     <ClCompile Include="Src\Application\Cursor\CursorManager.cpp" />
     <ClCompile Include="Src\Application\FadeManager\FadeManager.cpp" />
+    <ClCompile Include="Src\Application\GameObject\BackGround\SpeedBack\SpeedBack.cpp" />
     <ClCompile Include="Src\Application\GameObject\BowlingBall\BowlingBall.cpp" />
     <ClCompile Include="Src\Application\GameObject\BowlingPin\NormalPin\NormalPin.cpp" />
     <ClCompile Include="Src\Application\GameObject\BowlingPin\PinBase\PinBase.cpp" />

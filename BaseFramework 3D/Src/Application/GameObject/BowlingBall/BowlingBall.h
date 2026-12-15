@@ -4,9 +4,8 @@
 // 前方宣言
 class BowlingBallInput;
 class TPSCamera;
-class ShotCursor;
-class ShotPowerBar;
 class GameUIObjects;
+class SpeedBack;
 
 class BowlingBall :public KdGameObject
 {
@@ -71,6 +70,9 @@ private:
 		// 加速床
 		static constexpr float SpeedUpAreaMulti = 5.0f;
 		static constexpr float SpeedUpAreaMaxSpeed = 20.0f;
+		static constexpr float CamDistMultiMax = 1.0f;
+		static constexpr float CamDistMultiMin = 0.75f;
+		static constexpr float CamDistMultiChangeSpeed = 0.6f;
 
 		// エフェクト・サウンド演出
 		static constexpr float CountAsNotGroundedTime = 0.1f;
@@ -117,6 +119,7 @@ private:
 	// --- サウンド・エフェクト ---
 	void StartRollingSound();
 	void UpdateRollingSound();
+	void UpdateSpeedUpAreaInteraction();
 	void SpawnImpactEffectAndSound(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound);
 
 	// ===== メンバ変数 =====
@@ -135,6 +138,8 @@ private:
 
 	// 入力・カメラ・UIコンポーネント
 	std::shared_ptr<BowlingBallInput> m_cInput;
+	// カメラズームイン処理用
+	float m_camDistMulti = 1.0f;
 
 	bool m_isThrown = false;
 	bool m_isRolling = false;
@@ -162,11 +167,15 @@ private:
 	bool m_isOnGroundThisFrame = false;
 	float m_notGroundedTime = 0.0f;
 	float m_rollingResistance = 0.0f;
-	bool m_isHitSpeedUpAreaLastFrame = false;
 	bool m_isHitSpeedUpAreaThisStep = false;
+	bool m_isHitSpeedUpAreaThisFrame = false;
+	bool m_wasHitSpeedUpAreaLastFrame = false;
 
 	// UI非表示モード判定用の弱参照
 	std::weak_ptr<GameUIObjects> m_wpGameUI;
+
+	// 加速時背景
+	std::weak_ptr<SpeedBack> m_wpSpeedBack;
 
 	// 投球実行直前コールバック
 	std::function<void()> m_onThrowExecuted = nullptr;

@@ -18,6 +18,9 @@ public:
 	// --- 回転 ---
 	void SetIsCamLocked(bool flg) { m_isCamLocked = flg; }
 
+	// --- 距離 ---
+	void SetCamDistMulti(float multi) { m_camDistMulti = multi; }
+
 private:
 
 	// クラス内定数
@@ -46,4 +49,5 @@ private:
 	bool m_isCamLocked = false;
 	Math::Matrix m_mLocalRot = Math::Matrix::Identity;
 	Math::Vector3 m_currentPivotPos = Math::Vector3::Zero;
+	float m_camDistMulti = 1.0f;
 };

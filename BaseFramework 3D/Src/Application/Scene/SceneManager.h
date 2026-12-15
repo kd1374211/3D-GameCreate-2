@@ -73,6 +73,7 @@ public:
 		m_accumulator = 0.0f;
 	}
 	int GetStepThisFrame() const { return m_stepThisFrame; }
+	bool IsStepThisFrame()const { return m_stepThisFrame >= 1; }
 	float GetAccumulateTime() const { return m_accumulator; }
 
 	// --- ステージ番号 ---
