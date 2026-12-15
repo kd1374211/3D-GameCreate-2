@@ -31,9 +31,15 @@ void TPSCamera::PostUpdate()
 
 	// ターゲットがいれば、ピボット位置を更新
 	const auto spTarget = m_wpTarget.lock();
+	// プレイヤーなことを確認してPrevDrawPos取得
 	if (auto spPlayer = std::dynamic_pointer_cast<BowlingBall>(spTarget))
 	{
 		UpdatePivotPos(spPlayer->GetPrevDrawPos(), gameDt);
+	}
+	// 無いはずだがプレイヤー以外の場合はDrawPos
+	else
+	{
+		UpdatePivotPos(spTarget->GetPos(), gameDt);
 	}
 
 	// カメラの回転（ロックされていなければマウス操作で角度を更新）

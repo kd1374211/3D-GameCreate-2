@@ -1,48 +1,50 @@
 ﻿#include "Button.h"
+
+// カーソル・定数・サウンド
 #include "../../../Cursor/CursorManager.h"
 #include "../../../main.h"
 #include "../../../Const/DeviceAndKey.h"
 #include "../../../Const/WindowConsts.h"
 #include "../../../Sound/SoundManager.h"
 
+// ============================================================
+// 基本サイクル
+// ============================================================
+
 void Button::Update()
 {
 	// ボタンが有効でないならリターン
-	if (!m_isEnable)return;
+	if (!m_isEnable) return;
 
 	// dt取得
-	float dt = Application::Instance().GetDeltaTime();
+	const float dt = Application::Instance().GetDeltaTime();
 
 	// カーソルが自分の判定内にあるか確認
-	if(fabs(CursorManager::Instance().GetFixedCursorPosVec2().x - m_drawPos.x) < HITSIZE.x &&
-	   fabs(CursorManager::Instance().GetFixedCursorPosVec2().y - m_drawPos.y) < HITSIZE.y)
-	{
-		// もしこのフレームが最初なら効果音
-		if (!m_isCursor)
-		{
-			SOUNDMGR.Play(SoundType::SE_Cursor);
-		}
+	const Math::Vector2 cursorPos = CURSOR.GetFixedCursorPosVec2();
+	const Math::Vector2 hitHalfSize = CalcHitHalfSize();
+	const bool isHit = std::fabs(cursorPos.x - m_drawPos.x) < hitHalfSize.x &&
+		std::fabs(cursorPos.y - m_drawPos.y) < hitHalfSize.y;
 
-		m_isCursor = true;
-	}
-	else
+	// もしこのフレームが最初なら効果音
+	if (isHit && !m_isCursor)
 	{
-		m_isCursor = false;
+		SOUNDMGR.Play(SoundType::SE_Cursor);
 	}
+	m_isCursor = isHit;
 
-	// カーソルが乗っているなら拡大
 	if (m_isCursor)
 	{
+		// カーソルが乗っているなら拡大
 		m_sizeMulti = std::min(m_sizeMulti + ButtonConsts::SizeChangeSpeed * dt, ButtonConsts::MaxSizeMulti);
 	}
-	// 載っていないなら縮小
 	else
 	{
+		// 載っていないなら縮小
 		m_sizeMulti = std::max(m_sizeMulti - ButtonConsts::SizeChangeSpeed * dt, ButtonConsts::MinSizeMulti);
 	}
 
-	// ボタンが押されたか確認
-	if (m_isCursor && KdInputManager::Instance().IsPress(GetKeyRegistName(VK_LBUTTON)))
+	// ボタンが押されたか確認（通知先のフラグが設定されている場合）
+	if (m_isCursor && m_onClickFlg && KdInputManager::Instance().IsPress(GetKeyRegistName(VK_LBUTTON)))
 	{
 		// もしまだ押されていなければ(通知先のフラグがfalseなら)
 		if (!*m_onClickFlg)
@@ -58,43 +60,30 @@ void Button::Update()
 
 void Button::DrawSprite()
 {
-	// 現在のレンダーターゲットを保存
-	ID3D11RenderTargetView* spCurrentRT = nullptr;
-	ID3D11DepthStencilView* spCurrentDS = nullptr;
-	KdDirect3D::Instance().WorkDevContext()->OMGetRenderTargets(1, &spCurrentRT, &spCurrentDS);
+	auto& spriteShader = KdShaderManager::Instance().m_spriteShader;
 
-	// レンダー作成
-	std::shared_ptr<KdTexture> tmpTex = std::make_shared<KdTexture>();
-	Math::Vector2 renderBase = WindowSizeConsts::WindowSize;
-	tmpTex->CreateRenderTarget(renderBase.x, renderBase.y);
+	// ボタン用のキャンバスに描画（描画先は保存して戻すので、別のキャンバスの中でも使える）
+	m_canvas.Begin();
+	{
+		// ボタン描画
+		spriteShader.DrawTex(m_buttonTex, 0, 0);
 
-	//透明塗り
-	KdDirect3D::Instance().WorkDevContext()->ClearRenderTargetView(tmpTex->WorkRTView(), Math::Color(0, 0, 0, 0));
+		// テキスト表示
+		spriteShader.DrawFont(FontTypeConst::Other_ButtonText, Math::Vector2::Zero, &kWhiteColor, m_buttonText.c_str(), TextAlign::Center);
+	}
+	m_canvas.End();
 
-	//ターゲット設定
-	KdDirect3D::Instance().WorkDevContext()->OMSetRenderTargets(1, tmpTex->WorkRTViewAddress(), tmpTex->WorkDSView());
-
-	// ボタン描画
-	KdShaderManager::Instance().m_spriteShader.DrawTex(m_buttonTex, 0, 0);
-
-	// テキスト表示
-	KdShaderManager::Instance().m_spriteShader.DrawFont(FontTypeConst::Other_ButtonText, Math::Vector2::Zero, &kWhiteColor, m_buttonText.c_str(), TextAlign::Center);
-
-	//ターゲット戻す
-	KdDirect3D::Instance().WorkDevContext()->OMSetRenderTargets(1, &spCurrentRT, spCurrentDS);
-
-	//tmpTexをサイズ変えて描画
-	Math::Vector2 drawSize = renderBase * m_drawScale * m_sizeMulti;
-	KdShaderManager::Instance().m_spriteShader.DrawTex(tmpTex, m_drawPos.x, m_drawPos.y, drawSize.x, drawSize.y);
-
-	// 仮保存したレンダーターゲットを解放
-	if (spCurrentRT)spCurrentRT->Release();
-	if (spCurrentDS)spCurrentDS->Release();
+	// キャンバスをサイズ変えて描画
+	const Math::Vector2 drawSize = WindowSizeConsts::WindowSize * m_drawScale * m_sizeMulti;
+	spriteShader.DrawTex(m_canvas.GetTex(), m_drawPos.x, m_drawPos.y, drawSize.x, drawSize.y);
 }
 
-void Button::Init()
+// ============================================================
+// 初期化
+// ============================================================
+
+void Button::Setup()
 {
 	// ボタンのテクスチャをロード
-	m_buttonTex = std::make_shared<KdTexture>();
-	m_buttonTex->Load("Asset/Textures/UI/Buttons/KariButton.png");
+	m_buttonTex = SceneUIHelper::LoadTex(ButtonConsts::ButtonTexPath);
 }

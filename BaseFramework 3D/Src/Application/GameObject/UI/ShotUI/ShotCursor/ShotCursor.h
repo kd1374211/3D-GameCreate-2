@@ -1,24 +1,30 @@
 ﻿#pragma once
 
-class ShotCursor :public KdGameObject
+class ShotCursor : public KdGameObject
 {
 public:
 
-	ShotCursor() { Init(); }
-	~ShotCursor()override {}
+	ShotCursor() { Setup(); }
+	~ShotCursor() override = default;
 
-	void Update()override;
-	void DrawSprite()override;
+	// --- 基本サイクル ---
+	void DrawSprite() override;
 
-	// 描画フラグセッター
-	void SetIsDraw(bool isDraw) { m_isDraw = isDraw; }
-
-	// 描画位置セッター
-	void SetDrawPos(Math::Vector2 pos) { m_drawPos = pos; }
+	// --- 設定 ---
+	void SetIsDraw(bool isDraw) { m_isDraw = isDraw; }					// 描画フラグセッター
+	void SetDrawPos(const Math::Vector2& pos) { m_drawPos = pos; }		// 描画位置セッター
 
 private:
 
-	void Init()override;
+	struct ShotCursorConsts
+	{
+		// 画像
+		static constexpr const char* RingTexPath = "Asset/Textures/ShotUI/Ring.png";
+	};
+
+	void Setup();
+
+	// --- メンバ変数 ---
 
 	// リング
 	std::shared_ptr<KdTexture> m_shotCursorTex = nullptr;

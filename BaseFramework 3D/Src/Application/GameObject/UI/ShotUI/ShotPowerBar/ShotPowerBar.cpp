@@ -3,24 +3,29 @@
 void ShotPowerBar::DrawSprite()
 {
 	// 描画オフならリターン
-	if (!m_isDraw)return;
+	if (!m_isDraw) return;
+
+	auto& spriteShader = KdShaderManager::Instance().m_spriteShader;
 
 	// フレーム描画
-	KdShaderManager::Instance().m_spriteShader.DrawTex(m_powerBarFrameTex, ShotBarConsts::DrawPos.x, ShotBarConsts::DrawPos.y);
+	spriteShader.DrawTex(m_powerBarFrameTex, ShotBarConsts::DrawPos.x, ShotBarConsts::DrawPos.y);
 
-	// パワーから描画切り取り
-	float UVStartY = m_powerBarTex->GetHeight() * (1.0f - m_drawPower);
-	float DrawPosY = ShotBarConsts::DrawPos.y - UVStartY / 2.0f;
-	Math::Vector2 DrawSize = Math::Vector2(m_powerBarTex->GetWidth(), m_powerBarTex->GetHeight() - UVStartY);
-	Math::Rectangle rec = Math::Rectangle(0, UVStartY, DrawSize.x, DrawSize.y);
-	KdShaderManager::Instance().m_spriteShader.DrawTex(m_powerBarTex, ShotBarConsts::DrawPos.x, DrawPosY, DrawSize.x, DrawSize.y, &rec);
+	// パワーに応じて、バーの上側を切り取って描画する（下から伸びるように見せる）
+	const float barWidth = static_cast<float>(m_powerBarTex->GetWidth());
+	const float barHeight = static_cast<float>(m_powerBarTex->GetHeight());
+	const float cutHeight = barHeight * (1.0f - m_drawPower);
+	const float drawPosY = ShotBarConsts::DrawPos.y - cutHeight / 2.0f;
+	const Math::Vector2 drawSize = Math::Vector2(barWidth, barHeight - cutHeight);
+	const Math::Rectangle rec = Math::Rectangle(0, static_cast<long>(cutHeight), static_cast<long>(drawSize.x), static_cast<long>(drawSize.y));
+
+	spriteShader.DrawTex(m_powerBarTex, ShotBarConsts::DrawPos.x, drawPosY, drawSize.x, drawSize.y, &rec);
 }
 
-void ShotPowerBar::Init()
+void ShotPowerBar::Setup()
 {
 	m_powerBarFrameTex = std::make_shared<KdTexture>();
-	m_powerBarFrameTex->Load("Asset/Textures/ShotUI/PowerBarFrame.png");
+	m_powerBarFrameTex->Load(ShotBarConsts::FrameTexPath);
 
 	m_powerBarTex = std::make_shared<KdTexture>();
-	m_powerBarTex->Load("Asset/Textures/ShotUI/PowerBar.png");
+	m_powerBarTex->Load(ShotBarConsts::BarTexPath);
 }

@@ -1,26 +1,29 @@
 ﻿#pragma once
 
-class SkySphere :public KdGameObject
+class SkySphere : public KdGameObject
 {
 public:
 
-	SkySphere(std::string modelPath);
-	~SkySphere()override {}
+	explicit SkySphere(const std::string& modelPath);
+	~SkySphere() override = default;
 
-	void Update()override;
-	void DrawUnLit()override;
+	// --- 基本サイクル ---
+	void Update() override;
+	void DrawUnLit() override;
 
 private:
 
 	struct SkySphereConsts
 	{
-		// 回転速度
-		static constexpr float RotationSpeed = 36.0f;
+		// 回転速度（度/秒）
+		static constexpr float RotationSpeed = 1.0f;
 	};
+
+	// --- メンバ変数 ---
 
 	// 回転
 	float m_angleDeg = 0.0f;
 
-	//モデル
+	// モデル
 	std::shared_ptr<KdModelData> m_model = nullptr;
 };

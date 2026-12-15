@@ -1,10 +1,16 @@
 ﻿#include "BowlingBallInput.h"
+
+// ゲームオブジェクト・カメラ
 #include "../../GameObject/BowlingBall/BowlingBall.h"
 #include "../../GameObject/Camera/CameraManager.h"
 #include "../../GameObject/Camera/TPSCamera/TPSCamera.h"
+
+// UI
 #include "../../GameObject/UI/SceneUIObjects/Game/GameUIObjects.h"
 #include "../../GameObject/UI/ShotUI/ShotCursor/ShotCursor.h"
 #include "../../GameObject/UI/ShotUI/ShotPowerBar/ShotPowerBar.h"
+
+// 定数・カーソル・シーン
 #include "../../Const/DeviceAndKey.h"
 #include "../../Cursor/CursorManager.h"
 #include "../../Scene/SceneManager.h"
@@ -18,35 +24,43 @@ namespace
 	// weak_ptr のロックを毎回書かずに済ませるヘルパー
 	void SetCamLocked(const std::weak_ptr<TPSCamera>& wpCam, bool locked)
 	{
-		if (auto cam = wpCam.lock()) cam->SetIsCamLocked(locked);
+		if (const auto cam = wpCam.lock()) cam->SetIsCamLocked(locked);
 	}
 
 	void SetGuideMode(const std::weak_ptr<GameUIObjects>& wpUI, MouseGuideMode mode)
 	{
-		if (auto ui = wpUI.lock()) ui->ChangeGuideMode(mode);
+		if (const auto ui = wpUI.lock()) ui->ChangeGuideMode(mode);
 	}
 
 	bool IsNoUIMode(const std::weak_ptr<GameUIObjects>& wpUI)
 	{
-		auto ui = wpUI.lock();
+		const auto ui = wpUI.lock();
 		return ui && ui->GetIsNoUIMode();
 	}
 }
 
+// ============================================================
+// 初期化
+// ============================================================
+
 void BowlingBallInput::Init()
 {
 	// カーソル生成
-	std::shared_ptr<ShotCursor> cursor = std::make_shared<ShotCursor>();
+	const std::shared_ptr<ShotCursor> cursor = std::make_shared<ShotCursor>();
 	SCENEMGR.AddObject(cursor);
 	m_wpCursor = cursor;
 
 	// バー生成
-	std::shared_ptr<ShotPowerBar> bar = std::make_shared<ShotPowerBar>();
+	const std::shared_ptr<ShotPowerBar> bar = std::make_shared<ShotPowerBar>();
 	SCENEMGR.AddObject(bar);
 	bar->SetIsDraw(true);
 	bar->SetPower(0.0f);
 	m_wpPowerBar = bar;
 }
+
+// ============================================================
+// 更新
+// ============================================================
 
 void BowlingBallInput::Update(BowlingBall& owner, float gameDt, bool isThrown, bool canRoll)
 {
@@ -66,6 +80,10 @@ void BowlingBallInput::UpdateVisuals(const Math::Vector3& drawPos)
 	UpdatePowerBarVisibility();
 }
 
+// ============================================================
+// リセット・リスポーン
+// ============================================================
+
 void BowlingBallInput::OnReset()
 {
 	m_isInputEnabled = false;
@@ -76,7 +94,7 @@ void BowlingBallInput::OnReset()
 	m_isCamUnlockWait = false;
 
 	SetCamLocked(m_wpCamera, false);
-	if (auto powerBar = m_wpPowerBar.lock())
+	if (const auto powerBar = m_wpPowerBar.lock())
 	{
 		powerBar->SetPower(0.0f);
 	}
@@ -85,7 +103,7 @@ void BowlingBallInput::OnReset()
 void BowlingBallInput::OnRespawn(const Math::Quaternion& quat, const Math::Vector3& eulerRot)
 {
 	// カメラの向きも合わせる
-	if (auto gameCam = m_wpCamera.lock())
+	if (const auto gameCam = m_wpCamera.lock())
 	{
 		gameCam->SetRotationMatrix(Math::Matrix::CreateFromQuaternion(quat));
 		gameCam->SetDegAng(eulerRot);
@@ -100,8 +118,8 @@ void BowlingBallInput::UpdatePreThrowInput(BowlingBall& owner, float gameDt, boo
 {
 	if (!canRoll) return;
 
-	// フリーカメラモード切り替え
-	if (KdInputManager::Instance().IsPress(GetKeyRegistName(VK_RBUTTON)))
+	// フリーカメラモード切り替え（チャージ中は切り替えない）
+	if (!m_isShootStart && KdInputManager::Instance().IsPress(GetKeyRegistName(VK_RBUTTON)))
 	{
 		ToggleFreeCamMode();
 	}
@@ -149,7 +167,7 @@ void BowlingBallInput::TrimSpeedSamples()
 		(m_totalStoredTime - m_speedStoreData.front().m_gameDt > InputConsts::AverageCalcTime))
 	{
 		m_totalStoredTime -= m_speedStoreData.front().m_gameDt;
-		m_speedStoreData.erase(m_speedStoreData.begin());
+		m_speedStoreData.pop_front();
 	}
 }
 
@@ -158,7 +176,7 @@ void BowlingBallInput::UpdateCharge(float gameDt, float cursorY)
 	PushSpeedSample(gameDt, cursorY);
 	TrimSpeedSamples();
 
-	if (auto powerBar = m_wpPowerBar.lock())
+	if (const auto powerBar = m_wpPowerBar.lock())
 	{
 		const float powerRatio = std::clamp(CalcAvgMoveSpeed() / InputConsts::ThrowSpeedDiv, 0.0f, InputConsts::ThrowSpeedMax);
 		powerBar->SetPower(powerRatio);
@@ -187,7 +205,7 @@ void BowlingBallInput::ReleaseCharge(BowlingBall& owner, float gameDt, float cur
 	owner.Throw(debugRotY.Backward(), 1.0f);
 #else
 	Math::Vector3 direction = Math::Vector3::Backward;
-	if (auto gameCam = m_wpCamera.lock())
+	if (const auto gameCam = m_wpCamera.lock())
 	{
 		direction = gameCam->GetRotationYMatrix().Backward();
 	}
@@ -214,7 +232,7 @@ float BowlingBallInput::CalcAvgMoveSpeed() const
 	}
 
 	// gdtが0に近い場合は0を返す
-	if (gdt <= 1e-6f) return 0.0f;
+	if (gdt <= InputConsts::MinSampleTime) return 0.0f;
 
 	// 平均移動速度を返す
 	return moveDist / gdt;
@@ -226,13 +244,13 @@ float BowlingBallInput::CalcAvgMoveSpeed() const
 
 void BowlingBallInput::UpdateCursorAndCamera(const Math::Vector3& ballPos, float gameDt)
 {
-	if (auto cursor = m_wpCursor.lock())
+	if (const auto cursor = m_wpCursor.lock())
 	{
 		cursor->SetIsDraw(m_isShootStart);
 
 		if (m_isShootStart)
 		{
-			if (auto activeCam = CAMERAMGR.GetActiveCamera().lock())
+			if (const auto activeCam = CAMERAMGR.GetActiveCamera().lock())
 			{
 				Math::Vector3 resultPos;
 				activeCam->WorkCamera()->ConvertWorldToScreenDetail(ballPos, resultPos);
@@ -261,9 +279,9 @@ void BowlingBallInput::ToggleFreeCamMode()
 	// オンになったならフリーカメラを現在のカメラ位置・向きに合わせる
 	if (m_isFreeCamMode)
 	{
-		if (auto spFreeCam = CAMERAMGR.GetCamera(CameraType::Game_FreeCam).lock())
+		if (const auto spFreeCam = CAMERAMGR.GetCamera(CameraType::Game_FreeCam).lock())
 		{
-			if (auto activeCam = CAMERAMGR.GetActiveCamera().lock())
+			if (const auto activeCam = CAMERAMGR.GetActiveCamera().lock())
 			{
 				spFreeCam->SetPos(activeCam->GetPos());
 				spFreeCam->SetDegAng(activeCam->GetDegAng());
@@ -278,7 +296,7 @@ void BowlingBallInput::ToggleFreeCamMode()
 	SetGuideMode(m_wpGameUI, m_isFreeCamMode ? MouseGuideMode::FreeCam : MouseGuideMode::Default);
 
 	// ショットバーの表示・非表示
-	if (auto spPowerBar = m_wpPowerBar.lock())
+	if (const auto spPowerBar = m_wpPowerBar.lock())
 	{
 		spPowerBar->SetIsDraw(!m_isFreeCamMode);
 	}
@@ -298,7 +316,7 @@ void BowlingBallInput::UpdateArrow(const Math::Vector3& drawPos)
 
 	// カメラのY軸回転に合わせて、描画位置に追従させる
 	Math::Matrix rotY = Math::Matrix::Identity;
-	if (auto gameCam = m_wpCamera.lock())
+	if (const auto gameCam = m_wpCamera.lock())
 	{
 		rotY = gameCam->GetRotationYMatrix();
 	}
@@ -314,7 +332,7 @@ void BowlingBallInput::UpdatePowerBarVisibility()
 	// フリーカメラ中は ToggleFreeCamMode 側で制御している
 	if (m_isFreeCamMode) return;
 
-	if (auto pBar = m_wpPowerBar.lock())
+	if (const auto pBar = m_wpPowerBar.lock())
 	{
 		pBar->SetIsDraw(!IsNoUIMode(m_wpGameUI));
 	}

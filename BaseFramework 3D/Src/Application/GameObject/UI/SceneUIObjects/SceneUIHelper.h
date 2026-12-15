@@ -22,45 +22,48 @@ namespace SceneUIHelper
 
 	// ウィンドウ風のUIを、いったん画面と同じサイズのテクスチャに描いてから、拡大縮小して描画するためのキャンバス
 	// レンダーターゲットは、初回に1度だけ作って使い回す（毎フレーム作り直さない）
+	// 描画先は Begin() で保存して End() で元に戻すので、別のキャンバスの中でも使える（キャンバスは別のものを持つこと）
 	class WindowCanvas
 	{
 	public:
+
+		WindowCanvas() = default;
+
+		// コピー禁止（描画先の保存情報を持つため）
+		WindowCanvas(const WindowCanvas&) = delete;
+		WindowCanvas& operator=(const WindowCanvas&) = delete;
 
 		// 描画先をこのキャンバスに切り替える（透明で塗りつぶす）。End() とセットで使う
 		void Begin()
 		{
 			// 初回だけ作る
-			if (!m_tex)
+			if (!m_renderTarget.m_RTTexture)
 			{
-				m_tex = std::make_shared<KdTexture>();
-				m_tex->CreateRenderTarget(WindowSizeConsts::WindowSize.x, WindowSizeConsts::WindowSize.y);
+				m_renderTarget.CreateRenderTarget(static_cast<int>(WindowSizeConsts::WindowWidth), static_cast<int>(WindowSizeConsts::WindowHeight));
 			}
-
-			auto* devContext = KdDirect3D::Instance().WorkDevContext();
 
 			// 前の描画でシェーダーに残っているテクスチャ（このキャンバス自身）を外しておく
 			ID3D11ShaderResourceView* nullSRV = nullptr;
-			devContext->PSSetShaderResources(0, 1, &nullSRV);
+			KdDirect3D::Instance().WorkDevContext()->PSSetShaderResources(0, 1, &nullSRV);
 
-			// 透明塗り
-			devContext->ClearRenderTargetView(m_tex->WorkRTView(), Math::Color(0, 0, 0, 0));
-
-			// ターゲット設定
-			devContext->OMSetRenderTargets(1, m_tex->WorkRTViewAddress(), m_tex->WorkDSView());
+			// 現在の描画先を保存して、このキャンバスに切り替え、透明で塗りつぶす
+			m_changer.ChangeRenderTarget(m_renderTarget);
+			m_renderTarget.ClearTexture(Math::Color(0, 0, 0, 0));
 		}
 
-		// 描画先を、元の画面に戻す
+		// 描画先を、Begin() の前の状態に戻す
 		void End()
 		{
-			KdDirect3D::Instance().WorkDevContext()->OMSetRenderTargets(1, KdDirect3D::Instance().WorkBackBuffer()->WorkRTViewAddress(), KdDirect3D::Instance().WorkZBuffer()->WorkDSView());
+			m_changer.UndoRenderTarget();
 		}
 
 		// 描いた内容のテクスチャ
-		const std::shared_ptr<KdTexture>& GetTex() const { return m_tex; }
+		const std::shared_ptr<KdTexture>& GetTex() const { return m_renderTarget.m_RTTexture; }
 
 	private:
 
-		std::shared_ptr<KdTexture> m_tex = nullptr;
+		KdRenderTargetPack m_renderTarget;		// キャンバス本体（レンダーターゲットとビューポート）
+		KdRenderTargetChanger m_changer;		// 描画先の保存・復元
 	};
 
 	// ============================================================
