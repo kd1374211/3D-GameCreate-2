@@ -1,6 +1,6 @@
 ﻿#include "TPSCamera.h"
 
-// 物理・シーン
+// 物理・シーン・ゲームオブジェクト
 #include "../../../Physics/PhysicsManager.h"
 #include "../../../Scene/SceneManager.h"
 #include "../../BowlingBall/BowlingBall.h"
@@ -31,15 +31,11 @@ void TPSCamera::PostUpdate()
 
 	// ターゲットがいれば、ピボット位置を更新
 	const auto spTarget = m_wpTarget.lock();
-	// プレイヤーなことを確認してPrevDrawPos取得
-	if (auto spPlayer = std::dynamic_pointer_cast<BowlingBall>(spTarget))
+	if (spTarget)
 	{
-		UpdatePivotPos(spPlayer->GetPrevDrawPos(), gameDt);
-	}
-	// 無いはずだがプレイヤー以外の場合はDrawPos
-	else
-	{
-		UpdatePivotPos(spTarget->GetPos(), gameDt);
+		// プレイヤー（ボール）なら、補間済みの描画座標を追う。それ以外は、現在座標を追う
+		const auto spPlayer = std::dynamic_pointer_cast<BowlingBall>(spTarget);
+		UpdatePivotPos(spPlayer ? spPlayer->GetPrevDrawPos() : spTarget->GetPos(), gameDt);
 	}
 
 	// カメラの回転（ロックされていなければマウス操作で角度を更新）

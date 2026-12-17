@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // デバッグキーを切りたい時は、次の行をコメントアウトする（全てのデバッグキー判定が false になる）
-#define ENABLE_DEBUG_KEY
+//#define ENABLE_DEBUG_KEY
 
 namespace DebugKey
 {
