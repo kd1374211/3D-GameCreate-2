@@ -11,7 +11,7 @@ FinishArea::FinishArea(const Math::Vector3& pos, const Math::Vector3& rot, const
 {
 	// センサーの箱ボディ（固定の BodyID）を作り、座標・スケール・ワールド行列を設定する
 	SetupSensorArea(pos, ConvertEulerVec3ToQuat(rot), size, Layers::FINISHAREA,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex));
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::GimmickBeginIndex + poolIndex));
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加

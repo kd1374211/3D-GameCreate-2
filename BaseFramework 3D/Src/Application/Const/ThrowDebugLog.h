@@ -5,7 +5,7 @@
 #include <system_error>
 
 // 投球の再現性の調査用ログ。調査が終わったら、次の行をコメントアウトする（全てのログ出力が無効になる）
-#define THROW_DEBUG_LOG
+//#define THROW_DEBUG_LOG
 
 #ifdef THROW_DEBUG_LOG
 

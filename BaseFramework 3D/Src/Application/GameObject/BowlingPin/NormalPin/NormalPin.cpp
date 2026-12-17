@@ -4,7 +4,7 @@ NormalPin::NormalPin(const Math::Vector3& startPos, const Math::Quaternion& star
 {
 	// モデルの読み込みと、物理ボディの生成
 	SetupPin(NormalPinConsts::ModelPath, NormalPinConsts::Physics,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kPinBeginIndex + poolIndex), startPos, startRot);
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::PinBeginIndex + poolIndex), startPos, startRot);
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加

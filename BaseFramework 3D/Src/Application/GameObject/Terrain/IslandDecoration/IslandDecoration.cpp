@@ -8,7 +8,7 @@ IslandDecoration::IslandDecoration(const std::string& modelPath, const Math::Vec
 {
 	// poolIndex ごとの固定の BodyID で作る（見下ろしカメラには登録しない）
 	SetupTerrain(modelPath, pos, ConvertEulerVec3ToQuat(rot), scale,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kDecorationBeginIndex + poolIndex), false);
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::DecorationBeginIndex + poolIndex), false);
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加

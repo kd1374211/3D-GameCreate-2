@@ -1,5 +1,8 @@
 ﻿#include "GameUIObjects.h"
 
+// デバッグ
+#include "../../../../Const/DebugKeyEnable.h"
+
 // 定数
 #include "../../../../Const/DeviceAndKey.h"
 #include "../../../../main.h"
@@ -200,6 +203,9 @@ void GameUIObjects::SpawnStageFinishText()
 
 void GameUIObjects::UpdateDebugInput()
 {
+	// デバッグキー有効確認
+	if (!DebugKey::IsEnabled())return;
+
 	// DEBUG
 	// Uキーを押した瞬間に、UI表示のオン・オフを切り替える
 	const bool isUKeyDown = (GetAsyncKeyState('U') & 0x8000) != 0;

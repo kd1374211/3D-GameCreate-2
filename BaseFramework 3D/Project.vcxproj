@@ -650,6 +650,7 @@
     <ClInclude Include="Src\Application\Component\ThrowEndEvaluator\ThrowEndEvaluator.h" />
     <ClInclude Include="Src\Application\Component\ThrowFlowHandler\ThrowFlowHandler.h" />
     <ClInclude Include="Src\Application\Const\BowlingSystemConst.h" />
+    <ClInclude Include="Src\Application\Const\DebugKeyEnable.h" />
     <ClInclude Include="Src\Application\Const\DeviceAndKey.h" />
     <ClInclude Include="Src\Application\Const\Function.h" />
     <ClInclude Include="Src\Application\Const\MouseTexturesConst.h" />

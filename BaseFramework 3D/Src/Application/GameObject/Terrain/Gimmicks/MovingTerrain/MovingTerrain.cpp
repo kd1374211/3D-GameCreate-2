@@ -10,7 +10,7 @@ MovingTerrain::MovingTerrain(const Math::Vector3& pos, const Math::Vector3& rot,
 {
 	// モデルと物理ボディ（固定の BodyID）を作り、カメラ（見下ろしカメラ含む）に登録する
 	SetupKinematicTerrain(param.m_modelPath, pos, ConvertEulerVec3ToQuat(rot), sca,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex));
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::GimmickBeginIndex + poolIndex));
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加

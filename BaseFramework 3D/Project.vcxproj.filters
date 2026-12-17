@@ -1752,6 +1752,9 @@
     <ClInclude Include="Src\Application\GameObject\BackGround\SpeedBack\SpeedBack.h">
       <Filter>Src\Application\GameObject\BackGround\SpeedBack</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\Const\DebugKeyEnable.h">
+      <Filter>Src\Application\Const</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">

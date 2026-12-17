@@ -9,7 +9,7 @@ namespace
 	constexpr JPH::uint kTempAllocatorSize = 10 * 1024 * 1024;
 
 	// 物理システムの上限
-	constexpr JPH::uint kMaxBodies = PhysicsBodyIDs::kMaxBodyCount;	// 固定の BodyID の範囲と共通
+	constexpr JPH::uint kMaxBodies = PhysicsBodyIDs::MaxBodyCount;	// 固定の BodyID の範囲と共通
 	constexpr JPH::uint kNumBodyMutexes = 0;							// 0 で自動
 	constexpr JPH::uint kMaxBodyPairs = 1024;
 	constexpr JPH::uint kMaxContactConstraints = 1024;

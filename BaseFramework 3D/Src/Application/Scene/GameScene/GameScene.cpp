@@ -1,6 +1,9 @@
 ﻿#include "GameScene.h"
 #include "../SceneManager.h"
 
+// デバッグ
+#include "../../Const/DebugKeyEnable.h"
+
 // 定数
 #include "../../Const/DeviceAndKey.h"
 
@@ -526,6 +529,9 @@ void GameScene::EndRolling()
 
 bool GameScene::UpdateDebugInput()
 {
+	// デバッグキー有効確認
+	if (!DebugKey::IsEnabled())return false;
+
 	// DEBUG
 	// ゲームをスキップ
 	if ((GetAsyncKeyState(VK_TAB) & 0x8000) && !STAGEMGR.IsEditMode())

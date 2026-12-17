@@ -15,7 +15,7 @@ SpeedUpArea::SpeedUpArea(const Math::Vector3& pos, const Math::Vector3& rot, con
 {
 	// センサーの箱ボディ（固定の BodyID）を作り、座標・スケール・ワールド行列を設定する
 	SetupSensorArea(pos, ConvertEulerVec3ToQuat(rot), size, Layers::SPEEDUPAREA,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex));
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::GimmickBeginIndex + poolIndex));
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加

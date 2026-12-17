@@ -1,22 +1,29 @@
 ﻿#include "BowlingBall.h"
+
+// コンポーネント
 #include "../../Component/BowlingBallInput/BowlingBallInput.h"
-#include "../Effect/EffectManager.h"
-#include "../UI/SceneUIObjects/Game/GameUIObjects.h"
+
+// 定数
 #include "../../Const/PhysicsMaterialConsts.h"
 #include "../../Const/Function.h"
+#include "../../Const/ThrowDebugLog.h"
+
+// 物理・シーン・サウンド・ステージ
 #include "../../Physics/PhysicsManager.h"
 #include "../../Scene/SceneManager.h"
 #include "../../Sound/SoundManager.h"
 #include "../../StageManager/StageManager.h"
-#include "../BackGround/SpeedBack/SpeedBack.h"
 
-#include "../../Const/ThrowDebugLog.h"
+// エフェクト・UI・背景
+#include "../Effect/EffectManager.h"
+#include "../UI/SceneUIObjects/Game/GameUIObjects.h"
+#include "../BackGround/SpeedBack/SpeedBack.h"
 
 namespace
 {
-	constexpr float kMinSpeed = 0.001f;			// これ未満の速度は「静止」とみなす
-	constexpr float kEpsilonSq = 1e-6f;			// 速度の2乗の判定用
-	constexpr float kAngEpsilon = 1e-5f;		// 角速度の判定用
+	constexpr float kMinSpeed = 0.001f;				// これ未満の速度は「静止」とみなす
+	constexpr float kEpsilonSq = 1e-6f;				// 速度の2乗の判定用
+	constexpr float kAngEpsilon = 1e-5f;			// 角速度の判定用
 	constexpr float kImpactEffectOffset = 0.015f;	// 衝突エフェクトを面から浮かせる量
 
 	// JPH::Vec3 → Math::Vector3
@@ -48,7 +55,7 @@ namespace
 
 	bool IsNoUIMode(const std::weak_ptr<GameUIObjects>& wpUI)
 	{
-		auto ui = wpUI.lock();
+		const auto ui = wpUI.lock();
 		return ui && ui->GetIsNoUIMode();
 	}
 }
@@ -59,18 +66,16 @@ namespace
 
 BowlingBall::BowlingBall()
 {
-	//モデル
-	m_model = std::make_shared<KdModelData>();
-	m_model->Load("Asset/Models/Chara/PlayerBall/bowling_ball.gltf");
+	// モデル
+	m_model = KdAssets::Instance().m_modeldatas.GetData(BowlingBallConsts::BallModelPath);
 
 	// 矢印
-	m_arrowModel = std::make_shared<KdModelData>();
-	m_arrowModel->Load("Asset/Models/PowerArrow/PowerArrow.gltf");
+	m_arrowModel = KdAssets::Instance().m_modeldatas.GetData(BowlingBallConsts::ArrowModelPath);
 }
 
-void BowlingBall::Init(float a_radius)
+void BowlingBall::Init(float radius)
 {
-	//物理Initに投げるパラメータ設定
+	// 物理Initに投げるパラメータ設定
 	PhysicsInitData initData = {};
 	initData.pos = Math::Vector3::Zero;
 	initData.rot = Math::Quaternion::Identity;
@@ -79,23 +84,23 @@ void BowlingBall::Init(float a_radius)
 	initData.isStatic = false;
 	initData.layer = Layers::BOWLINGBALL;
 	initData.mass = BowlingBallConsts::BallMass;
-	initData.friction = 0.15f;
-	initData.restitution = 0.0f;
-	initData.linearDamping = 0.1f;
-	initData.angularDamping = 0.1f;
-	initData.userData = reinterpret_cast<JPH::uint64>(this);	//自分自身のポインタを登録
-	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::kPlayerIndex);
+	initData.friction = BowlingBallConsts::BallFriction;
+	initData.restitution = BowlingBallConsts::BallRestitution;
+	initData.linearDamping = BowlingBallConsts::BallLinearDamping;
+	initData.angularDamping = BowlingBallConsts::BallAngularDamping;
+	initData.userData = reinterpret_cast<JPH::uint64>(this);	// 自分自身のポインタを登録
+	initData.bodyID = PhysicsBodyIDs::Make(PhysicsBodyIDs::PlayerIndex);
 
-	//物理Init
+	// 物理Init
 	m_cPhysics = std::make_shared<PhysicsComponent>();
-	m_cPhysics->Init(a_radius, initData);
+	m_cPhysics->Init(radius, initData);
 
 	// 入力・カメラ・UI制御を入力コンポーネントへ委譲
 	m_cInput = std::make_shared<BowlingBallInput>();
 	m_cInput->Init();
 
 	// 加速用背景
-	std::shared_ptr<SpeedBack> speedBack = std::make_shared<SpeedBack>();
+	const std::shared_ptr<SpeedBack> speedBack = std::make_shared<SpeedBack>();
 	SCENEMGR.AddObject(speedBack);
 	m_wpSpeedBack = speedBack;
 
@@ -107,7 +112,7 @@ void BowlingBall::Init(float a_radius)
 void BowlingBall::Update()
 {
 	// エディットモード中はプレイヤーの操作を停止
-	if (STAGEMGR.IsEditMode()) { return; }
+	if (STAGEMGR.IsEditMode()) return;
 
 	// ゲームタイム
 	const float gameDt = SCENEMGR.GetDeltaGameTime();
@@ -168,6 +173,9 @@ void BowlingBall::PostUpdate()
 		InterpolateTransform(drawPos, drawRot);
 		UpdateAirTimeAndSmoke(drawPos);
 
+		// ステップ中に溜まった衝突エフェクト・音を出す
+		FlushPendingImpacts();
+
 		// 接地フラグリセット前に音の更新
 		UpdateRollingSound();
 
@@ -175,16 +183,15 @@ void BowlingBall::PostUpdate()
 		UpdateSpeedUpAreaInteraction();
 	}
 
-	// 1ステップ以上進んでいれば
+	// 1ステップ以上進んでいれば、フラグを更新
 	if (SCENEMGR.IsStepThisFrame())
 	{
-		// フラグの更新
 		m_isOnGroundThisFrame = false;
 		m_wasHitSpeedUpAreaLastFrame = m_isHitSpeedUpAreaThisFrame;
 		m_isHitSpeedUpAreaThisFrame = false;
 	}
 
-	// 煙の移動距離計算用に今回の描画位置を保存
+	// 煙の移動距離計算用・カメラの追従用に、今回の描画位置を保存
 	m_prevDrawPos = drawPos;
 
 	// ワールド行列の合成（描画用 drawRot / drawPos を使用）
@@ -202,8 +209,7 @@ void BowlingBall::DrawUnLit()
 	// 描画しない、またはUI非表示モードならスキップ
 	if (!m_isDraw || IsNoUIMode(m_wpGameUI)) return;
 
-	// 矢印
-	// 入力コンポーネントの描画判定・行列を使用
+	// 矢印：入力コンポーネントの描画判定・行列を使用
 	if (m_cInput && m_cInput->ShouldDrawArrow())
 	{
 		KdShaderManager::Instance().m_StandardShader.DrawModel(*m_arrowModel, m_cInput->GetArrowMatrix());
@@ -215,18 +221,20 @@ void BowlingBall::DrawLit()
 	// 描画しないならスキップ
 	if (!m_isDraw) return;
 
-	// トゥーン切り替え
-	KdShaderManager::Instance().m_StandardShader.SetToonEnable(true);
+	auto& shader = KdShaderManager::Instance().m_StandardShader;
 
-	// 描画
-	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
+	// トゥーンを有効にして描画
+	shader.SetToonEnable(true);
+	shader.DrawModel(*m_model, m_mWorld);
 
-	// アウトラインを切り替えて再度描画
-	KdShaderManager::Instance().m_StandardShader.SetOutLineEnable(true);
-	KdShaderManager::Instance().m_StandardShader.SetToonEnable(false);
+	// アウトラインに切り替えて再度描画
+	shader.SetOutLineEnable(true);
+	shader.SetToonEnable(false);
+	shader.DrawModel(*m_model, m_mWorld);
 
-	// 描画
-	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_model, m_mWorld);
+	// 描画状態を元に戻す（他のオブジェクトの描画に影響させない）
+	shader.SetOutLineEnable(false);
+	shader.SetToonEnable(false);
 }
 
 void BowlingBall::GenerateDepthMapFromLight()
@@ -255,13 +263,14 @@ void BowlingBall::Throw(const Math::Vector3& direction, float power)
 void BowlingBall::EndThrow()
 {
 	// アクティブな音の削除
-	if (auto sound = m_wpStoredSound.lock())
+	if (const auto sound = m_wpStoredSound.lock())
 	{
 		sound->Stop();
 	}
 
-	// サウンドステートのリセット
+	// サウンドステートのリセット（まだ鳴らしていない投球音の依頼も取り消す）
 	m_soundState = RollingSoundState::None;
+	m_isThrowSoundPending = false;
 }
 
 void BowlingBall::Reset()
@@ -271,6 +280,10 @@ void BowlingBall::Reset()
 	m_isThrowPending = false;
 	m_cachedLinearVel = Math::Vector3::Zero;
 	m_cachedAngularVel = Math::Vector3::Zero;
+
+	// 演出の依頼も取り消す
+	m_isThrowSoundPending = false;
+	m_pendingImpacts.clear();
 
 	// 状態のリセット
 	m_isThrown = false;
@@ -314,8 +327,7 @@ void BowlingBall::Respawn(const Math::Vector3& pos, const Math::Vector3& rot)
 	m_prevDrawPos = pos;
 	m_mWorld = Math::Matrix::CreateFromQuaternion(quat) * Math::Matrix::CreateTranslation(pos);
 
-	// カメラの向きも合わせる
-	// カメラ同期を入力コンポーネントへ委譲
+	// カメラの向きも合わせる（カメラ同期を入力コンポーネントへ委譲）
 	if (m_cInput)
 	{
 		m_cInput->OnRespawn(quat, rot);
@@ -326,7 +338,7 @@ void BowlingBall::Respawn(const Math::Vector3& pos, const Math::Vector3& rot)
 // 接触・ギミックからの通知
 // ============================================================
 
-void BowlingBall::OnContactAdded(JPH::ObjectLayer layer, const std::string& matName, JPH::Vec3 velocity, JPH::Vec3 pos, JPH::Vec3 normal)
+void BowlingBall::OnContactAdded(JPH::ObjectLayer layer, const std::string& matName, const JPH::Vec3& velocity, const JPH::Vec3& pos, const JPH::Vec3& normal)
 {
 	// 速度の更新等はコンタクトリスナー側でやっている
 
@@ -349,8 +361,8 @@ void BowlingBall::OnContactAdded(JPH::ObjectLayer layer, const std::string& matN
 	case Layers::SPEEDUPAREA:
 		HitSpeedUpArea();
 		break;
-		// その他のレイヤーは無視
 	default:
+		// その他のレイヤーは無視
 		break;
 	}
 }
@@ -386,7 +398,10 @@ void BowlingBall::UpdateRollingResistance(float resistPower)
 	}
 }
 
+// ============================================================
 // カメラ・UI・操作の設定（入力コンポーネントへ委譲）
+// ============================================================
+
 void BowlingBall::SetIsInputEnabled(bool flg)
 {
 	if (m_cInput) m_cInput->SetIsInputEnabled(flg);
@@ -491,9 +506,9 @@ void BowlingBall::ExecuteThrow()
 		ang.GetX(), ang.GetY(), ang.GetZ());
 #endif
 
-	// 5. 音と煙を開始
-	StartRollingSound();
+	// 5. 煙を開始し、投球音を鳴らす依頼を出す（実際に鳴らすのは PostUpdate）
 	m_isSmokeSpawn = true;
+	m_isThrowSoundPending = true;
 }
 
 void BowlingBall::CheckRollingResistance(float deltaTime)
@@ -546,8 +561,9 @@ void BowlingBall::UpdateThrownState()
 	// 転がり・停止チェック
 	CheckIsRolling();
 
-	// 落下チェック（物理確定位置で判定）
-	if (m_pos.y < STAGEMGR.GetStageInfo()->m_fallOutLine)
+	// 落下チェック（物理確定位置で判定。ステージ情報が無ければ判定しない）
+	const StageInfo* stageInfo = STAGEMGR.GetStageInfo();
+	if (stageInfo && m_pos.y < stageInfo->m_fallOutLine)
 	{
 		StopRolling();
 	}
@@ -571,7 +587,6 @@ void BowlingBall::CheckIsRolling()
 	}
 
 	// 速度の2乗が一定値以上なら転がっている
-	// 変更後
 	const JPH::Vec3 linearVelocity = m_cPhysics->GetLinearVelocity();
 	m_isRolling = (linearVelocity.LengthSq() >= BowlingBallConsts::StopCheckBorder);
 }
@@ -606,7 +621,7 @@ void BowlingBall::DeactivateBody()
 }
 
 // ============================================================
-// 接触通知
+// 接触通知（ステップ中に呼ばれる。状態の更新と、演出の依頼だけを行う）
 // ============================================================
 
 void BowlingBall::HitFinishArea()
@@ -625,37 +640,48 @@ void BowlingBall::HitSpeedUpArea()
 	m_isHitSpeedUpAreaThisFrame = true;
 }
 
-void BowlingBall::HitGround(const std::string& matName, float velocityY, JPH::Vec3 pos, JPH::Vec3 normal)
+void BowlingBall::HitGround(const std::string& matName, float velocityY, const JPH::Vec3& pos, const JPH::Vec3& normal)
 {
 	// 接地フラグをオン
 	OnGround();
 
-	// velocityYが一定以下なら着地エフェクトと音を召喚
+	// velocityYが一定以下なら着地エフェクトと音を依頼
 	if (velocityY <= BowlingBallConsts::LandingEffectSpawnPowerMin)
 	{
 		float scaleMulti = (velocityY - BowlingBallConsts::LandingEffectSpawnPowerMin) * BowlingBallConsts::LandingEffectScaleMulti + BowlingBallConsts::LandingEffectScaleMin;
 		scaleMulti = std::min(scaleMulti, BowlingBallConsts::LandingEffectScaleMax);
 
 		const bool playSound = MaterialNameCheck::IsImpactSound(matName) && (m_notGroundedTime >= BowlingBallConsts::CountAsNotGroundedTime);
-		SpawnImpactEffectAndSound(pos, normal, scaleMulti, playSound);
+		QueueImpact(pos, normal, scaleMulti, playSound);
 	}
 }
 
-void BowlingBall::HitWall(const std::string& matName, float velocity, JPH::Vec3 pos, JPH::Vec3 normal)
+void BowlingBall::HitWall(const std::string& matName, float velocity, const JPH::Vec3& pos, const JPH::Vec3& normal)
 {
-	// velocityが一定以上なら壁衝突エフェクトと音を召喚
+	// velocityが一定以上なら壁衝突エフェクトと音を依頼
 	if (velocity >= BowlingBallConsts::WallHitEffectSpawnPowerMin)
 	{
 		float scaleMulti = (velocity - BowlingBallConsts::WallHitEffectSpawnPowerMin) * BowlingBallConsts::WallHitEffectScaleMulti + BowlingBallConsts::WallHitEffectScaleMin;
 		scaleMulti = std::min(scaleMulti, BowlingBallConsts::WallHitEffectScaleMax);
 
 		const bool playSound = MaterialNameCheck::IsImpactSound(matName);
-		SpawnImpactEffectAndSound(pos, normal, scaleMulti, playSound);
+		QueueImpact(pos, normal, scaleMulti, playSound);
 	}
 }
 
+void BowlingBall::QueueImpact(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound)
+{
+	PendingImpact impact;
+	impact.m_pos = ToVec3(pos);
+	impact.m_normal = ToVec3(normal);
+	impact.m_scaleMulti = scaleMulti;
+	impact.m_playSound = playSound;
+
+	m_pendingImpacts.push_back(impact);
+}
+
 // ============================================================
-// 描画用の更新（PostUpdate から呼ぶ）
+// 描画・演出の更新（PostUpdate から呼ぶ）
 // ============================================================
 
 void BowlingBall::WatchDebugInfo() const
@@ -732,25 +758,26 @@ void BowlingBall::UpdateAirTimeAndSmoke(const Math::Vector3& drawPos)
 	}
 }
 
-// ============================================================
-// サウンド・エフェクト
-// ============================================================
-
-void BowlingBall::StartRollingSound()
+void BowlingBall::FlushPendingImpacts()
 {
-	// もし残っていたら削除
-	if (auto spSound = m_wpStoredSound.lock())
+	// ステップ中に溜まった衝突エフェクト・音を、まとめて出す
+	for (const PendingImpact& impact : m_pendingImpacts)
 	{
-		spSound->Stop();
+		SpawnImpactEffectAndSound(impact);
 	}
 
-	// 新しく格納してステート更新
-	m_wpStoredSound = SOUNDMGR.PlayAndGetInst(SoundType::SE_Throw);
-	m_soundState = RollingSoundState::Throw;
+	m_pendingImpacts.clear();
 }
 
 void BowlingBall::UpdateRollingSound()
 {
+	// 投球音の開始依頼（ExecuteThrow から）があれば、ここで鳴らす
+	if (m_isThrowSoundPending)
+	{
+		m_isThrowSoundPending = false;
+		StartRollingSound();
+	}
+
 	// 音が無いならリターン
 	if (m_soundState == RollingSoundState::None) return;
 
@@ -766,7 +793,7 @@ void BowlingBall::UpdateRollingSound()
 	}
 
 	// 転がり音：接地していなければ一時停止、接地したら再開
-	auto sound = m_wpStoredSound.lock();
+	const auto sound = m_wpStoredSound.lock();
 	if (!sound) return;
 
 	if (m_isOnGroundThisFrame)
@@ -789,7 +816,7 @@ void BowlingBall::UpdateSpeedUpAreaInteraction()
 	}
 
 	// 加速背景に通知
-	if (auto spSpeedBack = m_wpSpeedBack.lock())
+	if (const auto spSpeedBack = m_wpSpeedBack.lock())
 	{
 		spSpeedBack->SetIsHitSpeedArea(m_isHitSpeedUpAreaThisFrame);
 	}
@@ -803,17 +830,29 @@ void BowlingBall::UpdateSpeedUpAreaInteraction()
 	}
 }
 
-void BowlingBall::SpawnImpactEffectAndSound(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound)
+void BowlingBall::StartRollingSound()
 {
-	const Math::Vector3 hitPos = ToVec3(pos);
-	Math::Vector3 hitNormal = ToVec3(normal);
+	// もし残っていたら削除
+	if (const auto spSound = m_wpStoredSound.lock())
+	{
+		spSound->Stop();
+	}
+
+	// 新しく格納してステート更新
+	m_wpStoredSound = SOUNDMGR.PlayAndGetInst(SoundType::SE_Throw);
+	m_soundState = RollingSoundState::Throw;
+}
+
+void BowlingBall::SpawnImpactEffectAndSound(const PendingImpact& impact)
+{
+	Math::Vector3 hitNormal = impact.m_normal;
 	hitNormal.Normalize();
 
 	const Math::Quaternion rot = Math::Quaternion::FromToRotation(Math::Vector3(0, 0, 1), hitNormal);
-	EFFECTMGR.SpawnEffect(hitPos + hitNormal * kImpactEffectOffset, rot.ToEuler(), scaleMulti, EffectType::LandingAndWallHit);
+	EFFECTMGR.SpawnEffect(impact.m_pos + hitNormal * kImpactEffectOffset, rot.ToEuler(), impact.m_scaleMulti, EffectType::LandingAndWallHit);
 
-	if (playSound)
+	if (impact.m_playSound)
 	{
-		SOUNDMGR.Play(SoundType::SE_WallHitAndLanding, scaleMulti);
+		SOUNDMGR.Play(SoundType::SE_WallHitAndLanding, impact.m_scaleMulti);
 	}
 }

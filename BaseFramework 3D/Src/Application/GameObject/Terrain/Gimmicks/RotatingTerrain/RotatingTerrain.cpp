@@ -10,7 +10,7 @@ RotatingTerrain::RotatingTerrain(const Math::Vector3& pos, const Math::Vector3& 
 {
 	// モデルと物理ボディ（固定の BodyID）を作り、カメラ（見下ろしカメラ含む）に登録する
 	SetupKinematicTerrain(param.m_modelPath, pos, ConvertEulerVec3ToQuat(rot), sca,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kGimmickBeginIndex + poolIndex), param.m_rotPivotPosOfs);
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::GimmickBeginIndex + poolIndex), param.m_rotPivotPosOfs);
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加

@@ -1,4 +1,5 @@
 ﻿#include "../../../Application/main.h"
+#include "../../../Application/Const/DebugKeyEnable.h"
 
 #include "KdDebugGUI.h"
 
@@ -66,80 +67,84 @@ void KdDebugGUI::GuiProcess()
 	// 以下にImGui描画処理を記述
 	//===========================================================
 
-	// デバッグキー関連の更新
-	UpdateDebugKeys();
-
-	if (m_isScoreWindowOpen)KdDebugGUI::Instance().DrawDebugScoreGUI();
-
-	static bool isEditWindow = false;
-	static bool isEditWindowKey = false;
-
-	// 現在選択中のステージ番号とレーン番号（Static変数で保持）
-	static int currentStageNo = STAGEMGR.GetMinStageNo(); // デフォルトは最小値(1)
-	static int currentLaneNo = BowlingSystemConsts::StartFrame; // デフォルトレーン番号
-
-	if (GetAsyncKeyState('Q') & 0x8000)
+	// デバッグキー有効確認
+	if (DebugKey::IsEnabled())
 	{
-		if (!isEditWindowKey)
+		// デバッグキー関連の更新
+		UpdateDebugKeys();
+
+		if (m_isScoreWindowOpen)KdDebugGUI::Instance().DrawDebugScoreGUI();
+
+		static bool isEditWindow = false;
+		static bool isEditWindowKey = false;
+
+		// 現在選択中のステージ番号とレーン番号（Static変数で保持）
+		static int currentStageNo = STAGEMGR.GetMinStageNo(); // デフォルトは最小値(1)
+		static int currentLaneNo = BowlingSystemConsts::StartFrame; // デフォルトレーン番号
+
+		if (GetAsyncKeyState('Q') & 0x8000)
 		{
-			// ゲームシーンでのみ開けるように
-			if (SCENEMGR.GetCurrentSceneType() == SceneManager::SceneType::Game)
+			if (!isEditWindowKey)
 			{
-				isEditWindow = !isEditWindow;
+				// ゲームシーンでのみ開けるように
+				if (SCENEMGR.GetCurrentSceneType() == SceneManager::SceneType::Game)
+				{
+					isEditWindow = !isEditWindow;
 
-				// エディター切り替え処理
-				ToggleStageEditor(currentStageNo, currentLaneNo);
+					// エディター切り替え処理
+					ToggleStageEditor(currentStageNo, currentLaneNo);
+				}
+
+				isEditWindowKey = true;
 			}
-
-			isEditWindowKey = true;
 		}
-	}
-	else
-	{
-		isEditWindowKey = false;
-	}
+		else
+		{
+			isEditWindowKey = false;
+		}
 
-	// ゲームシーンでないなら閉じる
-	if (SCENEMGR.GetCurrentSceneType() != SceneManager::SceneType::Game)
-	{
+		// ゲームシーンでないなら閉じる
+		if (SCENEMGR.GetCurrentSceneType() != SceneManager::SceneType::Game)
+		{
+			if (isEditWindow)
+			{
+				isEditWindow = false;
+				STAGEMGR.SetMode(StageMode::Play);
+				SCENEMGR.SetGameSpeed(1.0f);
+				CAMERAMGR.SetDefaultCamera(CameraType::Game_Normal);
+			}
+		}
+
 		if (isEditWindow)
 		{
-			isEditWindow = false;
-			STAGEMGR.SetMode(StageMode::Play);
-			SCENEMGR.SetGameSpeed(1.0f);
-			CAMERAMGR.SetDefaultCamera(CameraType::Game_Normal);
-		}
-	}
-
-	if (isEditWindow)
-	{
-		// カメラ取得
-		std::weak_ptr<CameraBase> parent = CAMERAMGR.GetCamera(CameraType::Debug);
-		std::shared_ptr<PointTargetCamera> camera;
-		static bool camCastSuccess = false;
-		if (camera = std::dynamic_pointer_cast<PointTargetCamera>(parent.lock()))
-		{
-			camCastSuccess = true;
-		}
-		else camCastSuccess = false;
-
-		// 入力中はストップ
-		if (!ImGui::GetIO().WantCaptureKeyboard)
-		{
-			if (camCastSuccess)
+			// カメラ取得
+			std::weak_ptr<CameraBase> parent = CAMERAMGR.GetCamera(CameraType::Debug);
+			std::shared_ptr<PointTargetCamera> camera;
+			static bool camCastSuccess = false;
+			if (camera = std::dynamic_pointer_cast<PointTargetCamera>(parent.lock()))
 			{
-				// カメラ更新
-				UpdateCamera(camera);
+				camCastSuccess = true;
+			}
+			else camCastSuccess = false;
+
+			// 入力中はストップ
+			if (!ImGui::GetIO().WantCaptureKeyboard)
+			{
+				if (camCastSuccess)
+				{
+					// カメラ更新
+					UpdateCamera(camera);
+				}
+
+				// ギミックの停止・再生の切り替え
+				ToggleGimmickStop();
 			}
 
-			// ギミックの停止・再生の切り替え
-			ToggleGimmickStop();
-		}
+			// ステージエディタ本体
+			UpdateStageEditor(currentStageNo, currentLaneNo, camera);
 
-		// ステージエディタ本体
-		UpdateStageEditor(currentStageNo, currentLaneNo, camera);
-	
-		ImGui::End();
+			ImGui::End();
+		}
 	}
 
 	// デバッグウィンドウ(日本語を表示したい場合はこう書く)

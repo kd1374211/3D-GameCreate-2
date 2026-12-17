@@ -1,19 +1,19 @@
 ﻿#pragma once
 
-class SpeedBack :public KdGameObject
+// 加速エリアに触れている間に、画面に重ねて表示する背景
+class SpeedBack : public KdGameObject
 {
 public:
 
-	SpeedBack() { Init(); }
-	~SpeedBack()override {}
-	
-	// 更新
-	void PostUpdate()override;
-	// 描画
-	void DrawSprite()override;
+	SpeedBack() { Setup(); }
+	~SpeedBack() override = default;
 
-	// 触れたかのフラグ管理
-	void SetIsHitSpeedArea(bool flg) { m_isHitSpeedArea = flg; }
+	// --- 基本サイクル ---
+	void PostUpdate() override;		// 加速エリアに触れている間は、アルファを上げる
+	void DrawSprite() override;
+
+	// --- 設定 ---
+	void SetIsHitSpeedArea(bool flg) { m_isHitSpeedArea = flg; }	// 加速エリアに触れているか
 
 private:
 
@@ -29,8 +29,9 @@ private:
 		static constexpr float AlphaChangeSpeed = 0.9f;
 	};
 
-	// 初期化
-	void Init()override;
+	void Setup();
+
+	// --- メンバ変数 ---
 
 	// 画像
 	std::shared_ptr<KdTexture> m_backTex = nullptr;
@@ -38,6 +39,6 @@ private:
 	// アルファ
 	float m_alpha = 0.0f;
 
-	// 加速エリア
+	// 加速エリアに触れているか
 	bool m_isHitSpeedArea = false;
 };

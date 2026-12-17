@@ -4,7 +4,7 @@ MainTerrain::MainTerrain(const std::string& modelPath, const Math::Vector3& pos,
 {
 	// 固定の BodyID で作り、カメラには見下ろしカメラにも登録する
 	SetupTerrain(modelPath, pos, rot, Math::Vector3::One,
-		PhysicsBodyIDs::Make(PhysicsBodyIDs::kMainTerrainIndex), true);
+		PhysicsBodyIDs::Make(PhysicsBodyIDs::MainTerrainIndex), true);
 
 	// DEBUG
 	// 召喚したボディのIDをログに追加

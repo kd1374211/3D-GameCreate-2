@@ -1,5 +1,8 @@
 ﻿#include "SoundManager.h"
 
+// デバッグ
+#include "../Const/DebugKeyEnable.h"
+
 // 定数
 #include "../Const/DeviceAndKey.h"
 
@@ -22,9 +25,13 @@ void SoundManager::Update()
 
 	// DEBUG
 	// ミュートチェック
-	if (KdInputManager::Instance().IsPress(GetKeyRegistName('M')))
+	// デバッグキー有効確認
+	if (DebugKey::IsEnabled())
 	{
-		ToggleMute();
+		if (KdInputManager::Instance().IsPress(GetKeyRegistName('M')))
+		{
+			ToggleMute();
+		}
 	}
 
 	// DEBUG
