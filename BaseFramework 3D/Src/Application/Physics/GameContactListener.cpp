@@ -21,6 +21,13 @@ namespace
 	// ピン同士の連鎖ヒットを起こす最小の相対速度の2乗
 	constexpr float kMinPinChainSpeedSq = 0.5f;
 
+	// 地形とボールの衝突で「離れる向き・かすり」として弾く内積の閾値（cosθ）
+	// 0.0f で真横〜離れる向きを除外（段差エッジを少し強めに弾きたい場合は -0.1f などに調整）
+	constexpr float kIgnoreTerrainNormalDot = 0.0f;
+
+	//速度の正規化を行う最小速度の2乗
+	constexpr float kMinBallSpeedSqForNormalCheck = 1e-6f;
+
 	// 接触した2つのボディ（番号が小さいレイヤーが1側になるように並べ替えたもの）
 	struct ContactPair
 	{
@@ -227,6 +234,17 @@ void GameContactListener::OnContactAdded(const JPH::Body& inBody1, const JPH::Bo
 
 		if (terrain.material && ball)
 		{
+			// ボールの進行方向と法線（地形 -> ボール）が同じ向きなら、段差下の壁などの誤接触とみなしてイベントを投げない
+			const JPH::Vec3 ballVel = pair.body2->GetLinearVelocity();
+			if (ballVel.LengthSq() > kMinBallSpeedSqForNormalCheck)
+			{
+				const float dirDotNormal = ballVel.Normalized().Dot(pair.normal);
+				if (dirDotNormal >= kIgnoreTerrainNormalDot)
+				{
+					return;
+				}
+			}
+
 			GameContactEvent contactEvent = MakeEvent(Type::TerrainBallAdded, pair, worldContactPoint);
 			contactEvent.ball = ball;
 			contactEvent.materialName = terrain.material->GetDebugName();

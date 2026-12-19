@@ -1,16 +1,16 @@
 ﻿#pragma once
 #include "../EffectBase.h"
 
-class Smoke :public EffectBase
+class Smoke : public EffectBase
 {
 public:
 
-	Smoke() { Init(); }
-	~Smoke()override {}
+	Smoke() : EffectBase(EffectType::Smoke) { m_isBillboard = true; }
+	~Smoke() override = default;
 
-	void Update()override;
-	void PreDraw()override;
-	void DrawEffect()override;
+	// --- 基本サイクル ---
+	void Update() override;
+	void DrawEffect() override;
 
 private:
 
@@ -19,7 +19,4 @@ private:
 	{
 		static constexpr float MoveSpeedY = 0.1f;
 	};
-
-	void Init()override;
-
 };

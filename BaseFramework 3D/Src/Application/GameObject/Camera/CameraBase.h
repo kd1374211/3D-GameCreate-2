@@ -41,7 +41,11 @@ public:
 
 	// --- 当たり判定 ---
 	// カメラが衝突を判定するボディの登録
-	void RegistHitObject(const JPH::BodyID& id) { m_hitObjList->AddBody(id); }
+	void RegistHitObject(const JPH::BodyID& id)
+	{
+		m_hitObjList->AddBody(id);
+		m_hitBodyIDs.push_back(id);
+	}
 
 	// --- 有効状態 ---
 	void SetIsDefault(bool flg) { m_isDefault = flg; }
@@ -74,6 +78,7 @@ protected:
 
 	// Jolt のボディフィルター式の、衝突判定リスト（宣言時に作る）
 	std::shared_ptr<AdditionTypeBodyFilter> m_hitObjList = std::make_shared<AdditionTypeBodyFilter>(true);
+	std::vector<JPH::BodyID> m_hitBodyIDs;
 
 	Math::Matrix m_mLocalPos = Math::Matrix::Identity;
 	Math::Matrix m_mRotation = Math::Matrix::Identity;

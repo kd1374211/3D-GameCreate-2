@@ -149,6 +149,7 @@
 #include <Jolt/Physics/Collision/CollidePointResult.h>
 #include <Jolt/Physics/Collision/Shape/Shape.h>
 #include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
+#include <Jolt/Physics/Collision/CollisionDispatch.h>
 #include <Jolt/Physics/Collision/ContactListener.h>
 #include <Jolt/Physics/Collision/CollideShape.h>
 #include <Jolt/Physics/Collision/PhysicsMaterialSimple.h>
@@ -157,6 +158,3 @@
 //追加8/8
 //Json
 #include <json.hpp>
-
-//いらないかもなやつ
-//#include <Jolt/Core/Memory.h>

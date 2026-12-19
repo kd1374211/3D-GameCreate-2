@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "../SceneUIHelper.h"
+#include "Confetti/ConfettiSpawner.h"
 
 class ScoreHandler;
 class Button;
@@ -39,6 +40,10 @@ public:
 	void SpawnThrowResultText(int fallenPins, FrameMark mark);			// 投球終了リザルト演出表示開始
 	void SpawnMiddleResult();											// 中間リザルトテキスト召喚
 	void SpawnStageFinishText();										// ステージ終了テキスト召喚
+
+	// --- 紙吹雪 ---
+	void StartConfettiSpawn() { m_confetti.StartSpawn(); }				// 紙吹雪を降らせ始める
+	void StopAndClearConfetti() { m_confetti.StopAndClear(); }			// 紙吹雪を止めて、全部消す
 
 	// --- 演出の確認 ---
 	bool GetIsMiddleResultActive() const { return m_isMiddleResultActive; }			// 中間リザルト消滅確認
@@ -197,6 +202,9 @@ private:
 	// ステージ終了演出用
 	bool m_isStageFinishTextDraw = false;
 	float m_windowSize_stageFinish = 0.0f;
+
+	// 紙吹雪
+	ConfettiSpawner m_confetti;
 
 	// スコアハンドラー保持
 	std::weak_ptr<ScoreHandler> m_wpScoreHandler;

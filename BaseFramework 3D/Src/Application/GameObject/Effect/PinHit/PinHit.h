@@ -1,19 +1,19 @@
 ﻿#pragma once
 #include "../EffectBase.h"
 
-class PinHit :public EffectBase
+class PinHit : public EffectBase
 {
 public:
 
-	PinHit() { Init(); }
-	~PinHit()override {}
+	PinHit();
+	~PinHit() override = default;
 
-	void PreDraw()override;
-	void DrawEffect()override {};
-	void DrawBright()override;
+	// --- 基本サイクル ---
+	void DrawEffect() override {}
+	void DrawBright() override;
 
-	// セット後に行う処理
-	void PostSetInit()override;
+	// セット後に行う処理（パーティクルの召喚）
+	void PostSetInit() override;
 
 private:
 
@@ -30,8 +30,15 @@ private:
 
 		// パーティクルスケール
 		static constexpr int HitParticleScaleRandNum = 3;
-		static constexpr float HitParticleScale[HitParticleScaleRandNum] = { 0.5f,0.75f,1.0f };
+		static constexpr float HitParticleScale[HitParticleScaleRandNum] = { 0.5f, 0.75f, 1.0f };
+
+		// 明るさのランダム範囲（0.1 単位）
+		static constexpr int BrightnessMin = 3;
+		static constexpr int BrightnessMax = 7;
 	};
 
-	void Init()override;
+	// --- メンバ変数 ---
+
+	// 明るさ（エフェクトごとにランダム）
+	float m_brightness = 1.0f;
 };

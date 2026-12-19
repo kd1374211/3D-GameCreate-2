@@ -35,11 +35,15 @@ private:
 		static constexpr float MinSlideLength = 0.0001f;		// 残りの移動量がこれ未満なら打ち切る
 		static constexpr float SameSurfaceDot = 0.99f;		// 法線の内積がこれ以上なら同じ面とみなす
 		static constexpr float MinCreaseLengthSq = 1e-6f;		// 2面の交線がこれ以下なら角として扱わない
+		static constexpr float AngularEpsilon = 1e-6f;		// 回転補間を行う角速度の閾値
 	};
 
 	// --- 移動 ---
 	void ResolvePenetration(Math::Vector3& pos) const;							// めり込みを解消する
 	void SlideMove(Math::Vector3& pos, const Math::Vector3& move) const;		// 壁にぶつかったら沿って滑りながら移動する
+
+	// ボディの物理確定値・速度と端数時間から、補間後のワールド変換行列（CenterOfMass基準）を計算する
+	JPH::RMat44 CalcInterpolatedTransform(const JPH::Body& body, float remainTime) const;
 
 	// --- メンバ変数 ---
 

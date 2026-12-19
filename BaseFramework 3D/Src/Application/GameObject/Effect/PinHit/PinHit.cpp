@@ -1,57 +1,53 @@
 ﻿#include "PinHit.h"
-#include "../../../Scene/SceneManager.h"
+
+// エフェクト
 #include "../EffectManager.h"
 #include "../PinHitParticle/PinHitParticle.h"
 
-void PinHit::PreDraw()
+PinHit::PinHit()
+	: EffectBase(EffectType::HitImpact)
 {
-	// 消滅済みならストップ
-	if (m_isExpired)return;
-
-	// マトリックス設定
-	Math::Matrix scale = Math::Matrix::CreateScale(m_data.m_scale * m_scaleMulti);
-	Math::Matrix rotat = Math::Matrix::CreateFromYawPitchRoll(GetAllRotationToCamera() + m_rot);
-	Math::Matrix trans = Math::Matrix::CreateTranslation(m_pos);
-	m_mWorld = scale * rotat * trans;
+	m_isBillboard = true;
+	m_brightness = KdRandom::GetInt(PinHitConsts::BrightnessMin, PinHitConsts::BrightnessMax) / 10.0f;
 }
 
 void PinHit::DrawBright()
 {
 	// 消滅済みか
-	if (m_isExpired)return;
+	if (m_isExpired) return;
 
 	// Rect合わせ
 	SetUVRect();
 
-	static float alpha = KdRandom::GetInt(3, 7) / 10.0f;
-	KdShaderManager::Instance().m_StandardShader.DrawPolygon(*m_data.m_polygon, m_mWorld, Math::Color(alpha, alpha, alpha, 1.0f));
+	// 描画
+	DrawPolygonEffect(Math::Color(m_brightness, m_brightness, m_brightness, 1.0f), false);
 }
 
 void PinHit::PostSetInit()
 {
 	// ランダムにパーティクル召喚
-	const int ParticleSpawnCnt = KdRandom::GetInt(PinHitConsts::HitParticleSpawnMin, PinHitConsts::HitParticleSpawnMax);
-	for (int i = 0; i < ParticleSpawnCnt; i++)
+	const int particleSpawnCnt = KdRandom::GetInt(PinHitConsts::HitParticleSpawnMin, PinHitConsts::HitParticleSpawnMax);
+	for (int i = 0; i < particleSpawnCnt; i++)
 	{
 		// データ
 		ParticleData data = {};
 
 		// 速度ランダム
-		const float MoveSpeed = KdRandom::GetFloat(PinHitConsts::HitParticleSpeedMin, PinHitConsts::HitParticleSpeedMax);
+		const float moveSpeed = KdRandom::GetFloat(PinHitConsts::HitParticleSpeedMin, PinHitConsts::HitParticleSpeedMax);
 
 		// 方向ランダム
-		Math::Vector3 MoveDir = Math::Vector3(KdRandom::GetFloat(-1.0f, 1.0f), KdRandom::GetFloat(-1.0f, 1.0f), KdRandom::GetFloat(-1.0f, 1.0f));
-		MoveDir.Normalize();
+		Math::Vector3 moveDir = Math::Vector3(KdRandom::GetFloat(-1.0f, 1.0f), KdRandom::GetFloat(-1.0f, 1.0f), KdRandom::GetFloat(-1.0f, 1.0f));
+		moveDir.Normalize();
 
 		// 計算後速度
-		data.m_moveSpeed = MoveDir * MoveSpeed;
+		data.m_moveSpeed = moveDir * moveSpeed;
 
-		// 色ランダム
-		data.m_type = (ParticleData::ColorType)KdRandom::GetInt(0, ParticleData::ColorType::Number);
+		// 色ランダム（Number の手前までの値）
+		data.m_type = static_cast<ParticleData::ColorType>(KdRandom::GetInt(0, ParticleData::Number - 1));
 
 		// サイズランダム
-		int randIdx = KdRandom::GetInt(1, PinHitConsts::HitParticleScaleRandNum) - 1;
-		float scale = PinHitConsts::HitParticleScale[randIdx];
+		const int randIdx = KdRandom::GetInt(1, PinHitConsts::HitParticleScaleRandNum) - 1;
+		const float scale = PinHitConsts::HitParticleScale[randIdx];
 
 		// 召喚とインスタンス回収
 		const std::shared_ptr<PinHitParticle> particle = std::dynamic_pointer_cast<PinHitParticle>(EFFECTMGR.SpawnEffect(m_pos, m_rot, scale, EffectType::HitParticle));
@@ -61,13 +57,4 @@ void PinHit::PostSetInit()
 			particle->SetParticleData(data);
 		}
 	}
-}
-
-void PinHit::Init()
-{
-	// マネージャー経由でデータ取得
-	m_data = EFFECTMGR.GetEffectData(EffectType::HitImpact);
-
-	// 本体のInitを呼ぶ
-	EffectBase::Init();
 }

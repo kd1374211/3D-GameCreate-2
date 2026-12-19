@@ -1,11 +1,9 @@
 ﻿#include "GameUIObjects.h"
 
-// デバッグ
-#include "../../../../Const/DebugKeyEnable.h"
-
 // 定数
 #include "../../../../Const/DeviceAndKey.h"
 #include "../../../../main.h"
+#include "../../../../Const/DebugKeyEnable.h"
 
 // ハンドラー・UI・シーン
 #include "../../../../Component/ScoreHandler/ScoreHandler.h"
@@ -62,6 +60,9 @@ void GameUIObjects::Update()
 	{
 		UpdateStageFinishText(dt);
 	}
+
+	// 紙吹雪更新
+	m_confetti.Update(dt);
 }
 
 void GameUIObjects::DrawSprite()
@@ -99,6 +100,9 @@ void GameUIObjects::DrawSprite()
 	{
 		DrawStageFinishText();
 	}
+
+	// 紙吹雪（一番手前）
+	m_confetti.DrawSprite();
 }
 
 // ============================================================
@@ -203,7 +207,7 @@ void GameUIObjects::SpawnStageFinishText()
 
 void GameUIObjects::UpdateDebugInput()
 {
-	// デバッグキー有効確認
+	// 有効確認
 	if (!DebugKey::IsEnabled())return;
 
 	// DEBUG
@@ -237,7 +241,7 @@ void GameUIObjects::UpdateThrowStartText(float dt)
 
 float GameUIObjects::CalcThrowStartTextMoveDist(float dt) const
 {
-	// 未来を見る
+	// 現在の経過時間
 	const float currentActiveTime = m_throwStartText.m_activeTime;
 
 	if (currentActiveTime < GameUIConsts::SlowMoveStartSec)

@@ -1,15 +1,17 @@
 ﻿#pragma once
 #include "../EffectBase.h"
 
-class Landing :public EffectBase
+// 壁との接触・着地担当
+class Landing : public EffectBase
 {
 public:
 
-	Landing() { Init(); }
-	~Landing()override {}
+	Landing() : EffectBase(EffectType::LandingAndWallHit) {}
+	~Landing() override = default;
 
-	void Update()override;
-	void DrawEffect()override;
+	// --- 基本サイクル ---
+	void Update() override;
+	void DrawEffect() override;
 
 private:
 
@@ -19,9 +21,4 @@ private:
 		// 透明化速度
 		static constexpr float AlphaChangeSpeed = -0.9f;
 	};
-
-	void Init()override;
-
-	// 透明度
-	float m_alpha = 1.0f;
 };

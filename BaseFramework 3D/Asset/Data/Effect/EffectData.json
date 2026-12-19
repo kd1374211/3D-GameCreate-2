@@ -32,16 +32,6 @@
 		},
 		{
 			"effectID": 3,
-			"texPath": "Asset/Textures/Effect/Confetti/RandomColoredSquare.png",
-			"pivotType": 11,
-			"splitX": 1,
-			"splitY": 1,
-			"scale": 0.2,
-			"animSpeed": 1.0,
-			"isLoop": true
-		},
-		{
-			"effectID": 4,
 			"texPath": "Asset/Textures/Effect/Smoke/Smoke.png",
 			"pivotType": 11,
 			"splitX": 5,
@@ -51,7 +41,7 @@
 			"isLoop": false
 		},
 		{
-			"effectID": 5,
+			"effectID": 4,
 			"texPath": "Asset/Textures/Effect/SpeedParticle/SpeedParticle.png",
 			"pivotType": 11,
 			"splitX": 1,

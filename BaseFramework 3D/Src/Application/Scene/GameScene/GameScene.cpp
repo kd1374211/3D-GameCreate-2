@@ -1,11 +1,9 @@
 ﻿#include "GameScene.h"
 #include "../SceneManager.h"
 
-// デバッグ
-#include "../../Const/DebugKeyEnable.h"
-
 // 定数
 #include "../../Const/DeviceAndKey.h"
+#include "../../Const/DebugKeyEnable.h"
 
 // ステージ・カメラ
 #include "../../StageManager/StageManager.h"
@@ -261,6 +259,9 @@ void GameScene::StartNextLane()
 
 	if (const auto spUI = m_wpUI.lock())
 	{
+		// 紙吹雪を止めて、全部消す
+		spUI->StopAndClearConfetti();
+
 		// ガイドモード変更
 		spUI->ChangeGuideMode(MouseGuideMode::Default);
 
@@ -283,6 +284,9 @@ void GameScene::StartNextThrow(const std::shared_ptr<GameUIObjects>& spUI)
 
 	// エフェクト全削除
 	EFFECTMGR.ClearActiveEffect();
+
+	// 紙吹雪を止めて、全部消す
+	spUI->StopAndClearConfetti();
 }
 
 void GameScene::EnterCheckAndClean()
@@ -494,16 +498,19 @@ void GameScene::EndRolling()
 	const FrameMark mark = m_cScoreHandler->RecordThrow(fallenPins);
 
 	// 受け取った情報をUIに渡しながらスポーン
-	if (const auto spUI = m_wpUI.lock())
+	const auto spUI = m_wpUI.lock();
+	if (spUI)
 	{
 		spUI->SpawnThrowResultText(fallenPins, mark);
 	}
 
 	if (mark == FrameMark::Strike || mark == FrameMark::Spare)
 	{
-		// ストライクかスペア
-		// 四角召喚
-		EFFECTMGR.SpawnEffect(Math::Vector3::Zero, Math::Vector3::Zero, 0.0f, EffectType::Confetti);
+		// ストライクかスペア：紙吹雪を降らせ始める
+		if (spUI)
+		{
+			spUI->StartConfettiSpawn();
+		}
 
 		// 効果音
 		SOUNDMGR.Play(SoundType::SE_Throw_AllPinFallen);
