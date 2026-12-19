@@ -514,45 +514,47 @@ void GameUIObjects::DrawMouseGuides()
 	{
 		// 通常時
 	case MouseGuideMode::Default:
-		// 投球準備
-		drawGuide(m_mouseAndKeyGuideTex_HoldAndSelect, GameUIConsts::GuideIconPos_Default_Hold, GameUIConsts::GuideTextPos_Default_Hold, ": 投球準備");
-		// カメラ移動
-		drawGuide(m_mouseAndKeyGuideTex_CamRotate, GameUIConsts::GuideIconPos_Default_CamMove, GameUIConsts::GuideTextPos_Default_CamMove, ": 方向決め");
-		// 見下ろしモード
+		// 見下ろしモード (Y: -170.0f)
 		drawGuide(m_mouseAndKeyGuideTex_SkipAndFreeCam, GameUIConsts::GuideIconPos_Default_StartFreeCam, GameUIConsts::GuideTextPos_Default_StartFreeCam, ": フリーカメラ");
+		// 投球準備 (Y: -250.0f)
+		drawGuide(m_mouseAndKeyGuideTex_HoldAndSelect, GameUIConsts::GuideIconPos_Default_Hold, GameUIConsts::GuideTextPos_Default_Hold, ": 投球準備");
+		// カメラ移動 (Y: -330.0f)
+		drawGuide(m_mouseAndKeyGuideTex_CamRotate, GameUIConsts::GuideIconPos_Default_CamMove, GameUIConsts::GuideTextPos_Default_CamMove, ": 方向決め");
 		break;
 
 		// フリーカメラ時
 	case MouseGuideMode::FreeCam:
-		// カメラ回転
+		// カメラ回転 (Y: -90.0f)
 		drawGuide(m_mouseAndKeyGuideTex_CamRotate_FreeCam, GameUIConsts::GuideIconPos_FreeCam_FreeCamRotate, GameUIConsts::GuideTextPos_FreeCam_FreeCamRotate, ": 視点移動");
-		// カメラ移動上下
+		// カメラ移動上下 (Y: -170.0f)
 		drawGuide(m_mouseAndKeyGuideTex_CamMoveUpDown_FreeCam, GameUIConsts::GuideIconPos_FreeCam_FreeCamMoveUpDown, GameUIConsts::GuideTextPos_FreeCam_FreeCamMoveUpDown, ": 上昇・下降");
-		// カメラ移動
+		// カメラ移動 (Y: -250.0f)
 		drawGuide(m_mouseAndKeyGuideTex_CamMove_FreeCam, GameUIConsts::GuideIconPos_FreeCam_FreeCamMove, GameUIConsts::GuideTextPos_FreeCam_FreeCamMove, ": カメラ移動");
-		// 戻る
+		// 戻る (Y: -330.0f)
 		drawGuide(m_mouseAndKeyGuideTex_SkipAndFreeCam, GameUIConsts::GuideIconPos_FreeCam_EndFreeCam, GameUIConsts::GuideTextPos_FreeCam_EndFreeCam, ": 戻る");
 		break;
 
 		// 投球準備時
 	case MouseGuideMode::ReadyThrow:
-		// キャンセル
-		drawGuide(m_mouseAndKeyGuideTex_Cancel, GameUIConsts::GuideIconPos_Ready_Cancel, GameUIConsts::GuideTextPos_Ready_Cancel, ": キャンセル");
-		// 投球
+		// 投球 (Y: -170.0f)
 		drawGuide(m_mouseAndKeyGuideTex_Throw, GameUIConsts::GuideIconPos_Ready_Throw, GameUIConsts::GuideTextPos_Ready_Throw, ": 投球");
+		// キャンセル (Y: -250.0f)
+		drawGuide(m_mouseAndKeyGuideTex_Cancel, GameUIConsts::GuideIconPos_Ready_Cancel, GameUIConsts::GuideTextPos_Ready_Cancel, ": キャンセル");
+		// カメラロック (Y: -330.0f)
+		drawGuide(m_mouseAndKeyGuideTex_CamLocked, GameUIConsts::GuideIconPos_Ready_CamLocked, GameUIConsts::GuideTextPos_Ready_CamLocked, ": ロック中");
 		break;
 
 		// 投球後
 	case MouseGuideMode::AfterThrow:
-		// スキップ
+		// スキップ (Y: -250.0f)
 		drawGuide(m_mouseAndKeyGuideTex_SkipAndFreeCam, GameUIConsts::GuideIconPos_AfterThrow_Skip, GameUIConsts::GuideTextPos_AfterThrow_Skip, ": 終了");
-		// カメラ移動
+		// カメラ移動 (Y: -330.0f)
 		drawGuide(m_mouseAndKeyGuideTex_CamRotate, GameUIConsts::GuideIconPos_AfterThrow_CamMove, GameUIConsts::GuideTextPos_AfterThrow_CamMove, ": カメラ移動");
 		break;
 
 		// 中間リザルト
 	case MouseGuideMode::MidResult:
-		// 決定
+		// 決定 (Y: -330.0f)
 		drawGuide(m_mouseAndKeyGuideTex_HoldAndSelect, GameUIConsts::GuideIconPos_MidResult_Select, GameUIConsts::GuideTextPos_MidResult_Select, ": 決定");
 		break;
 	}
@@ -577,4 +579,5 @@ void GameUIObjects::Setup()
 	m_mouseAndKeyGuideTex_Throw = SceneUIHelper::LoadGuideTex(TexType::Mouse_UpAndRightClickRelease);
 	m_mouseAndKeyGuideTex_SkipAndFreeCam = SceneUIHelper::LoadGuideTex(TexType::Mouse_RightClick);
 	m_mouseAndKeyGuideTex_Cancel = SceneUIHelper::LoadGuideTex(TexType::Mouse_LeftClickRelease);
+	m_mouseAndKeyGuideTex_CamLocked = SceneUIHelper::LoadGuideTex(TexType::Mouse_Move_Horizonal_Locked);
 }

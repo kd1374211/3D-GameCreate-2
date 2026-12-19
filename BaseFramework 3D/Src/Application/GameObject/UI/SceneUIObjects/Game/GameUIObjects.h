@@ -126,12 +126,15 @@ private:
 		static constexpr float WindowAlpha_StageFinish = 0.95f;
 
 		// 操作ガイド
-		static constexpr Math::Vector2 GuideIconPos_Default_CamMove = Math::Vector2(340.0f, -330.0f);
-		static constexpr Math::Vector2 GuideTextPos_Default_CamMove = Math::Vector2(620.0f, -330.0f);
-		static constexpr Math::Vector2 GuideIconPos_Default_Hold = Math::Vector2(340.0f, -250.0f);
-		static constexpr Math::Vector2 GuideTextPos_Default_Hold = Math::Vector2(620.0f, -250.0f);
+		// Default
 		static constexpr Math::Vector2 GuideIconPos_Default_StartFreeCam = Math::Vector2(260.0f, -170.0f);
 		static constexpr Math::Vector2 GuideTextPos_Default_StartFreeCam = Math::Vector2(620.0f, -170.0f);
+		static constexpr Math::Vector2 GuideIconPos_Default_Hold = Math::Vector2(340.0f, -250.0f);
+		static constexpr Math::Vector2 GuideTextPos_Default_Hold = Math::Vector2(620.0f, -250.0f);
+		static constexpr Math::Vector2 GuideIconPos_Default_CamMove = Math::Vector2(340.0f, -330.0f);
+		static constexpr Math::Vector2 GuideTextPos_Default_CamMove = Math::Vector2(620.0f, -330.0f);
+
+		// FreeCam
 		static constexpr Math::Vector2 GuideIconPos_FreeCam_FreeCamRotate = Math::Vector2(320.0f, -90.0f);
 		static constexpr Math::Vector2 GuideTextPos_FreeCam_FreeCamRotate = Math::Vector2(620.0f, -90.0f);
 		static constexpr Math::Vector2 GuideIconPos_FreeCam_FreeCamMoveUpDown = Math::Vector2(320.0f, -170.0f);
@@ -140,14 +143,22 @@ private:
 		static constexpr Math::Vector2 GuideTextPos_FreeCam_FreeCamMove = Math::Vector2(620.0f, -250.0f);
 		static constexpr Math::Vector2 GuideIconPos_FreeCam_EndFreeCam = Math::Vector2(320.0f, -330.0f);
 		static constexpr Math::Vector2 GuideTextPos_FreeCam_EndFreeCam = Math::Vector2(620.0f, -330.0f);
-		static constexpr Math::Vector2 GuideIconPos_Ready_Throw = Math::Vector2(340.0f, -250.0f);
-		static constexpr Math::Vector2 GuideTextPos_Ready_Throw = Math::Vector2(620.0f, -250.0f);
-		static constexpr Math::Vector2 GuideIconPos_Ready_Cancel = Math::Vector2(340.0f, -330.0f);
-		static constexpr Math::Vector2 GuideTextPos_Ready_Cancel = Math::Vector2(620.0f, -330.0f);
-		static constexpr Math::Vector2 GuideIconPos_AfterThrow_CamMove = Math::Vector2(340.0f, -330.0f);
-		static constexpr Math::Vector2 GuideTextPos_AfterThrow_CamMove = Math::Vector2(620.0f, -330.0f);
+
+		// ReadyThrow
+		static constexpr Math::Vector2 GuideIconPos_Ready_Throw = Math::Vector2(340.0f, -170.0f);
+		static constexpr Math::Vector2 GuideTextPos_Ready_Throw = Math::Vector2(620.0f, -170.0f);
+		static constexpr Math::Vector2 GuideIconPos_Ready_Cancel = Math::Vector2(340.0f, -250.0f);
+		static constexpr Math::Vector2 GuideTextPos_Ready_Cancel = Math::Vector2(620.0f, -250.0f);
+		static constexpr Math::Vector2 GuideIconPos_Ready_CamLocked = Math::Vector2(340.0f, -330.0f);
+		static constexpr Math::Vector2 GuideTextPos_Ready_CamLocked = Math::Vector2(620.0f, -330.0f);
+
+		// AfterThrow
 		static constexpr Math::Vector2 GuideIconPos_AfterThrow_Skip = Math::Vector2(340.0f, -250.0f);
 		static constexpr Math::Vector2 GuideTextPos_AfterThrow_Skip = Math::Vector2(620.0f, -250.0f);
+		static constexpr Math::Vector2 GuideIconPos_AfterThrow_CamMove = Math::Vector2(340.0f, -330.0f);
+		static constexpr Math::Vector2 GuideTextPos_AfterThrow_CamMove = Math::Vector2(620.0f, -330.0f);
+
+		// MidResult
 		static constexpr Math::Vector2 GuideIconPos_MidResult_Select = Math::Vector2(340.0f, -330.0f);
 		static constexpr Math::Vector2 GuideTextPos_MidResult_Select = Math::Vector2(620.0f, -330.0f);
 	};
@@ -221,6 +232,7 @@ private:
 	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_Throw = nullptr;
 	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_SkipAndFreeCam = nullptr;
 	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_Cancel = nullptr;
+	std::shared_ptr<KdTexture> m_mouseAndKeyGuideTex_CamLocked = nullptr;
 
 	// マウスガイドの状態
 	MouseGuideMode m_guideMode = MouseGuideMode::Default;
