@@ -27,7 +27,7 @@ private:
 	struct TPSCameraConsts
 	{
 		// 追従
-		static constexpr float LerpSpeed = 12.0f;		// 追従速度
+		static constexpr float LerpSpeed = 8.0f;		// 追従速度
 		static constexpr float MaxDistance = 20.0f;		// ピボットとターゲットの最大距離
 		static constexpr float MinDistance = 0.001f;	// これより近ければ一致させる
 
