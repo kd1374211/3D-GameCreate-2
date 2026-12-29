@@ -27,6 +27,11 @@ void SpeedBack::DrawSprite()
 	KdShaderManager::Instance().m_spriteShader.DrawTex(m_backTex, 0, 0, &rect, &color);
 }
 
+void SpeedBack::Reset()
+{
+	m_alpha = 0.0f;
+}
+
 void SpeedBack::Setup()
 {
 	// ロード

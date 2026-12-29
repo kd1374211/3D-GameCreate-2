@@ -3,6 +3,9 @@
 // 定数
 #include "../../../../Const/Function.h"
 
+// リプレイ
+#include "../../../../Physics/PhysicsReplay/PhysicsReplayController.h"
+
 // ステージ
 #include "../../../../StageManager/StageManager.h"
 
@@ -15,6 +18,16 @@ RotatingTerrain::RotatingTerrain(const Math::Vector3& pos, const Math::Vector3& 
 	// DEBUG
 	// 召喚したボディのIDをログに追加
 	AddLogBodyID("Gimmick" + std::to_string(poolIndex));
+
+	// 強制終了時の復元用関数をリプレイコレクターに登録
+	if (m_cPhysics && !m_cPhysics->GetBodyID().IsInvalid())
+	{
+		REPLAYCONTROL.RegisterRestoreCallback(m_cPhysics->GetBodyID(),
+			[this](const BodySnapshot& snapshot)
+			{
+				RestoreFromSnapshot(snapshot);
+			});
+	}
 
 	// 回転を加える
 	m_cPhysics->SetAngularVelocity(JPH::Vec3(0, DirectX::XMConvertToRadians(param.m_rotateSpeed), 0));
@@ -92,6 +105,16 @@ void RotatingTerrain::PostJoltUpdate()
 
 	// Step直後の確定座標・回転と、補間に使う角速度を保存
 	SyncFromPhysics();
+
+	// コンポーネントを経由して情報を記録
+	if (m_cPhysics)
+	{
+		RotatingTerrainExtra extra;
+		extra.m_bounceProg = m_bounceProg;
+		extra.m_progSpeedMulti = m_progSpeedMulti;
+
+		m_cPhysics->RecordSnapshot(extra);
+	}
 }
 
 void RotatingTerrain::PostUpdate()
@@ -114,4 +137,21 @@ void RotatingTerrain::DrawUnLit()
 	// 回転軸に点オブジェクトを配置
 	const Math::Matrix pivotDotWorld = Math::Matrix::CreateTranslation(m_rotatePivotPos);
 	KdShaderManager::Instance().m_StandardShader.DrawModel(*m_rotatePivotDotModel, pivotDotWorld);
+}
+
+void RotatingTerrain::RestoreFromSnapshot(const BodySnapshot& snapshot)
+{
+	// 1. 物理ボディの位置・回転・速度を復元
+	if (m_cPhysics)
+	{
+		m_cPhysics->SetPositionAndRotation(snapshot.m_pos, snapshot.m_rot);
+		m_cPhysics->SetLinearAndAngularVelocity(snapshot.m_linearVel, snapshot.m_angularVel);
+	}
+
+	// 2. ギミック固有データを復元
+	if (const auto* extra = std::get_if<RotatingTerrainExtra>(&snapshot.m_extra))
+	{
+		m_bounceProg = extra->m_bounceProg;
+		m_progSpeedMulti = extra->m_progSpeedMulti;
+	}
 }

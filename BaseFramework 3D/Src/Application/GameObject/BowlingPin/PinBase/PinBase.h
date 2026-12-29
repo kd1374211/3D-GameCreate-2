@@ -111,7 +111,7 @@ private:
 
 	// --- 描画用の更新（PostUpdate から呼ぶ） ---
 	void WatchDebugInfo() const;
-	void InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot) const;
+	void InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot, const Math::Vector3& linearVel, const Math::Vector3& angularVel) const;
 
 	// --- メンバ変数 ---
 

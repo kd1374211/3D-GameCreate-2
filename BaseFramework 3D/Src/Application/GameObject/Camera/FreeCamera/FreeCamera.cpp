@@ -105,7 +105,7 @@ void FreeCamera::ResolvePenetration(Math::Vector3& pos) const
 	const auto& bodyLockInterface = PHYSICSMGR.GetSystem().GetBodyLockInterface();	// CollisionDispatch 用
 
 	// エディターのギミック停止中は端数時間を 0 にして補間しない
-	const float remainTime = (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) ? 0.0f : SCENEMGR.GetAccumulateTime();
+	const float remainTime = (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) ? 0.0f : SCENEMGR.GetPlayAccumulateTime();
 
 	JPH::CollideShapeSettings collideSettings;
 	collideSettings.mMaxSeparationDistance = 0.0f;	// 接触までは許容し、実際のめり込みのみ検出
@@ -154,7 +154,7 @@ void FreeCamera::SlideMove(Math::Vector3& pos, const Math::Vector3& move) const
 	const auto& bodyLockInterface = PHYSICSMGR.GetSystem().GetBodyLockInterface();	// CollisionDispatch 用
 
 	// エディターのギミック停止中は端数時間を 0 にして補間しない
-	const float remainTime = (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) ? 0.0f : SCENEMGR.GetAccumulateTime();
+	const float remainTime = (STAGEMGR.IsEditMode() && STAGEMGR.GetIsGimmickStop()) ? 0.0f : SCENEMGR.GetPlayAccumulateTime();
 
 	// 反復スライド（2面同時接触時の外積スライド＋デッドゾーン付き）
 	Math::Vector3 remainingMove = move;

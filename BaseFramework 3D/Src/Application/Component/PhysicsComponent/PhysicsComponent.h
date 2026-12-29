@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "../../Physics/PhysicsLayer.h"
+#include "../../Physics/PhysicsReplay/PhysicsReplayController.h"
 #include "../../Const/PhysicsBodyIDs.h"
 
 // 物理ボディの初期化内容
@@ -82,6 +83,7 @@ public:
 	void SetPositionAndRotation(const JPH::RVec3& pos, const JPH::Quat& rotation);	// 座標と回転を同時に設定（別々に設定すると、前の回転の影響で誤差が出る）
 	void SetLinearVelocity(const JPH::Vec3& newVel);		// 線形速度を変更する
 	void SetAngularVelocity(const JPH::Vec3& newVel);		// 角速度を変更する
+	void SetLinearAndAngularVelocity(const JPH::Vec3& linVel, const JPH::Vec3& angVel);		// 速度を同時変更
 	void AddImpulse(const JPH::Vec3& inForce);				// 力を加える（転がす）
 
 	// --- Jolt世界の操作 ---
@@ -94,6 +96,9 @@ public:
 
 	// --- 同期 ---
 	void Sync(Math::Vector3& outPos, Math::Quaternion& outRot);	// Jolt世界の座標・回転を、ゲーム側に同期させる
+
+	// --- リプレイへの登録 ---
+	void RecordSnapshot(const BodyExtraData& extra = EmptyExtra())const ;
 
 	// --- ゲッター ---
 	float GetMass() const;									// 質量

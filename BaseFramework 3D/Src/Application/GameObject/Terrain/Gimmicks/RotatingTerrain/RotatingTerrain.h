@@ -2,6 +2,9 @@
 #include "../../TerrainBase.h"
 #include "../../../../Const/VariantParamData.h"
 
+// 前方宣言
+struct BodySnapshot;
+
 class RotatingTerrain : public TerrainBase
 {
 public:
@@ -28,6 +31,9 @@ private:
 	// --- プログレスの向き ---
 	bool IsReverse() const { return m_progSpeedMulti < 0.0f; }	// Reverse状態か
 	void ProgReverse() { m_progSpeedMulti = IsReverse() ? RotatingTerrainConsts::ProgSpeedMulti_Standard : RotatingTerrainConsts::ProgSpeedMulti_Reverse; }	// Prog反転
+
+	// --- 強制停止時復元用 ---
+	void RestoreFromSnapshot(const BodySnapshot& snapshot);
 
 	// --- メンバ変数 ---
 

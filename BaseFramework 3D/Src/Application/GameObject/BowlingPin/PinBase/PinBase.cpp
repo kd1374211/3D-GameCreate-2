@@ -48,7 +48,7 @@ void PinBase::JoltUpdate(float fixedDeltaTime)
 void PinBase::PostJoltUpdate()
 {
 	// 非活性、エディットモード中、物理ボディが無いときは処理しない
-	if (!m_isActive || STAGEMGR.IsEditMode() || !HasValidBody()) return;
+	if (!m_isActive || STAGEMGR.IsEditMode() || !HasValidBody() || !m_cPhysics) return;
 
 	// 1. 1ステップ前の確定座標を保持（ステップ単位の移動量計算用）
 	m_prevPos = m_pos;
@@ -67,6 +67,12 @@ void PinBase::PostJoltUpdate()
 
 	// 5. PostUpdate の予測位置の計算で使う物理状態を保存
 	CachePhysicsState();
+
+	// 6. 物理コンポーネントを経由し記録を登録
+	m_cPhysics->RecordSnapshot();
+
+	// 7. 強制終了時の倒れ判定用に現在倒れているかを追加で登録
+	REPLAYCONTROL.RecordIsPinFallen(GetPinIndex(), m_isFallen);
 }
 
 void PinBase::PostUpdate()
@@ -76,12 +82,26 @@ void PinBase::PostUpdate()
 	// 非活性、または物理ボディが無いときは処理しない
 	if (!m_isActive || !HasValidBody()) return;
 
-	// 描画用の基準座標・回転（m_pos / m_rot は PostJoltUpdate() の確定値のまま保持）
+	// 描画の基準にする確定値（記録モード中は再生ステップのスナップショット、オフなら現在を参照）
 	Math::Vector3 drawPos = m_pos;
 	Math::Quaternion drawRot = m_rot;
+	Math::Vector3 linearVel = m_cachedLinearVel;
+	Math::Vector3 angularVel = m_cachedAngularVel;
+
+	// 記録モード中はスナップショットを使う
+	if (REPLAYCONTROL.IsRecordingMode() && m_cPhysics)
+	{
+		if (const BodySnapshot* snap = REPLAYCONTROL.GetSnapshotByBodyID(m_cPhysics->GetBodyID()))
+		{
+			drawPos = ToVec3(snap->m_pos);
+			drawRot = Math::Quaternion(snap->m_rot.GetX(), snap->m_rot.GetY(), snap->m_rot.GetZ(), snap->m_rot.GetW());
+			linearVel = ToVec3(snap->m_linearVel);
+			angularVel = ToVec3(snap->m_angularVel);
+		}
+	}
 
 	// Accumulate（端数時間）を使った未来の予想位置・回転の算出
-	InterpolateTransform(drawPos, drawRot);
+	InterpolateTransform(drawPos, drawRot, linearVel, angularVel);
 
 	// Matrix更新（描画用の drawPos / drawRot のみを使用）
 	m_mWorld = Math::Matrix::CreateFromQuaternion(drawRot) * Math::Matrix::CreateTranslation(drawPos);
@@ -264,6 +284,7 @@ void PinBase::OnHit(JPH::Vec3 vel)
 	}
 
 	const int randIdx = KdRandom::GetInt(1, PinBaseConsts::PinHitEffectScaleRandNum) - 1;
+	const float effectScale = PinBaseConsts::PinHitEffectScaleMulti[randIdx];
 	const float randRange = PinBaseConsts::PinHitEffectRandRot;
 	const Math::Vector3 randRot(
 		KdRandom::GetFloat(-randRange, randRange),
@@ -271,8 +292,19 @@ void PinBase::OnHit(JPH::Vec3 vel)
 		KdRandom::GetFloat(-randRange, randRange)
 	);
 
-	EFFECTMGR.SpawnEffect(effectSpawnPos, randRot, PinBaseConsts::PinHitEffectScaleMulti[randIdx], EffectType::HitImpact);
-	SOUNDMGR.Play(SoundType::SE_HitPin);
+	if (REPLAYCONTROL.IsRecordingMode())
+	{
+		REPLAYCONTROL.PushEvent([effectSpawnPos, randRot, effectScale]()
+			{
+				EFFECTMGR.SpawnEffect(effectSpawnPos, randRot, effectScale, EffectType::HitImpact);
+				SOUNDMGR.Play(SoundType::SE_HitPin);
+			});
+	}
+	else
+	{
+		EFFECTMGR.SpawnEffect(effectSpawnPos, randRot, effectScale, EffectType::HitImpact);
+		SOUNDMGR.Play(SoundType::SE_HitPin);
+	}
 }
 
 // ============================================================
@@ -423,33 +455,33 @@ void PinBase::WatchDebugInfo() const
 	KdDebugGUI::Instance().Watch(LogSheet::Physics, "PinID,IsPhysicsActive", "%d,%d", m_pinIndex, m_cPhysics->IsActive());
 }
 
-void PinBase::InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot) const
+void PinBase::InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot, const Math::Vector3& linearVel, const Math::Vector3& angularVel) const
 {
 	// エディットモード中や、Jolt上でボディがスリープ（静止）している場合は予測しない
 	if (STAGEMGR.IsEditMode() || !m_isPhysicsActive) return;
 
-	const float remainTime = SCENEMGR.GetAccumulateTime();
+	const float remainTime = SCENEMGR.GetPlayAccumulateTime();
 	if (remainTime <= 0.0f) return;
 
-	// --- 位置の予測（物理値は PostJoltUpdate で保存したもの） ---
-	if (m_cachedLinearVel.LengthSquared() > PinBaseConsts::VelocityEpsilonSq)
+	// --- 位置の予測 ---
+	if (linearVel.LengthSquared() > PinBaseConsts::VelocityEpsilonSq)
 	{
-		drawPos += m_cachedLinearVel * remainTime;
+		drawPos += linearVel * remainTime;
 	}
 
 	// 吹っ飛んで空中に浮いている場合などのために重力を加算
-	if (std::abs(m_cachedLinearVel.y) > PinBaseConsts::AirVelocityBorder)
+	if (std::abs(linearVel.y) > PinBaseConsts::AirVelocityBorder)
 	{
 		const Math::Vector3 gravity = ToVec3(PHYSICSMGR.GetSystem().GetGravity());
 		drawPos += 0.5f * gravity * (remainTime * remainTime);
 	}
 
 	// --- 回転の予測（ピンが倒れる・弾け飛ぶ回転を滑らかにする） ---
-	const float angSpeed = m_cachedAngularVel.Length();
+	const float angSpeed = angularVel.Length();
 	if (angSpeed > PinBaseConsts::AngularEpsilon)
 	{
-		const Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(m_cachedAngularVel / angSpeed, angSpeed * remainTime);
-		drawRot = m_rot * deltaRot;
+		const Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(angularVel / angSpeed, angSpeed * remainTime);
+		drawRot = drawRot * deltaRot;
 		drawRot.Normalize();
 	}
 }

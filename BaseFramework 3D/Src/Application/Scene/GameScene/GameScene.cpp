@@ -4,6 +4,10 @@
 // 定数
 #include "../../Const/DeviceAndKey.h"
 #include "../../Const/DebugKeyEnable.h"
+#include "../../Const/BowlingSystemConst.h"
+
+// 物理・リプレイ
+#include "../../Physics/PhysicsReplay/PhysicsReplayController.h"
 
 // ステージ・カメラ
 #include "../../StageManager/StageManager.h"
@@ -62,8 +66,9 @@ void GameScene::Init()
 	// フェードイン
 	FADEMGR.StartFadeIn(&m_isFadeInEnd);
 
-	// 一応ゲームスピードリセット
+	// 一応ゲームスピード・物理スピードリセット
 	SCENEMGR.SetGameSpeed(1.0f);
+	SCENEMGR.SetPhysicsSpeed(PhysicsConsts::BasePhysicSpeed);
 
 	// DEBUG
 	KdDebugGUI::Instance().RegistScoreHandler(m_cScoreHandler);
@@ -209,6 +214,9 @@ void GameScene::PostJoltEvent()
 
 void GameScene::SetUpLane()
 {
+	// 記録モードが残っていれば移行終了を予約し、物理速度を通常へ戻す
+	RestoreGimmicksAndStopReplay();
+
 	// ステージ生成
 	STAGEMGR.BuildStage(m_cScoreHandler->GetCurrentFrame());
 
@@ -297,6 +305,19 @@ void GameScene::EnterCheckAndClean()
 	Reset();
 }
 
+void GameScene::RestoreGimmicksAndStopReplay()
+{
+	// まだ記録モード中（再生が終わっていない）なら、移行による終了・復元を予約する
+	// （実際の復元・バッファ破棄は PostUpdate 末尾の TryFinishRecording で統一して行う）
+	if (REPLAYCONTROL.IsRecordingMode())
+	{
+		REPLAYCONTROL.RequestTransitionFinish();
+	}
+
+	// 物理速度を通常速度へ戻す
+	SCENEMGR.SetPhysicsSpeed(PhysicsConsts::BasePhysicSpeed);
+}
+
 // ============================================================
 // 各ステートの更新
 // ============================================================
@@ -350,15 +371,32 @@ void GameScene::UpdatePlaying()
 
 	if (!m_cThrowFlowHandler) return;
 
-	// 右クリックで強制終了（ThrowFlowHandler が Rolling 中のときのみ有効）
+	// 右クリックで強制終了（ThrowFlowHandler が Rolling / Finished のとき有効）
 	if (KdInputManager::Instance().IsPress(GetKeyRegistName(VK_RBUTTON)))
 	{
 		m_cThrowFlowHandler->ForceFinish();
 	}
 
-	// PostJoltEvent() 側で投球終了が確定していたら、余韻カウントダウンへ移行
-	if (m_cThrowFlowHandler->IsFinished())
+	// 強制終了：現在の PlayStep でピンの状態を確定し、即座に余韻カウントダウンへ移行
+	if (m_cThrowFlowHandler->IsForceFinished())
 	{
+		if (m_cPinHandler && REPLAYCONTROL.IsRecordingMode())
+		{
+			m_cPinHandler->CaptureResultFromReplay(REPLAYCONTROL.GetPlayStep());
+		}
+
+		BeginRollEndCountdown();
+		return;
+	}
+
+	// 通常終了：再生が追いついたら（または既に記録モードが終了していたら）確定し、余韻カウントダウンへ移行
+	if (m_cThrowFlowHandler->IsFinished() && (!REPLAYCONTROL.IsRecordingMode() || REPLAYCONTROL.IsPlayCaughtUp()))
+	{
+		if (m_cPinHandler && REPLAYCONTROL.IsRecordingMode())
+		{
+			m_cPinHandler->CaptureResultFromReplay(REPLAYCONTROL.GetPlayStep());
+		}
+
 		BeginRollEndCountdown();
 	}
 }
@@ -373,8 +411,12 @@ void GameScene::UpdateCheckAndClean()
 	switch (m_cScoreHandler->GetNextAction())
 	{
 	case NextActions::NextThrow:
+		// 記録モード中なら移行終了を予約し、通常物理速度に戻してから再配置
+		RestoreGimmicksAndStopReplay();
 		// 同じレーンの再配置
 		STAGEMGR.RespawnStageObjects(m_cScoreHandler->GetCurrentFrame());
+		// Accumulateリセット
+		SCENEMGR.ResetAccumulator();
 		StartNextThrow(spUI);
 		break;
 
@@ -393,8 +435,12 @@ void GameScene::UpdateCheckAndClean()
 		break;
 
 	case NextActions::BonusThrow:
+		// 記録モード中なら移行終了を予約し、通常物理速度に戻してからボーナス準備
+		RestoreGimmicksAndStopReplay();
 		// ボーナスステージの準備
 		STAGEMGR.BonusStage(m_cScoreHandler->GetCurrentFrame());
+		// Accumulateリセット
+		SCENEMGR.ResetAccumulator();
 		StartNextThrow(spUI);
 		break;
 
@@ -447,6 +493,9 @@ void GameScene::UpdateEnd()
 	// リザルト移行
 	if (m_isSceneChangeReady)
 	{
+		// 記録モードが残っていれば移行終了を予約し、通常速度に戻す
+		RestoreGimmicksAndStopReplay();
+
 		SCENEMGR.SetNextScene(SceneManager::SceneType::Result);
 
 		// エフェクト全削除
@@ -488,7 +537,7 @@ void GameScene::BeginRollEndCountdown()
 
 void GameScene::EndRolling()
 {
-	// 倒れたピン数を取得
+	// 倒れたピン数を取得（確定結果があればそちらを参照）
 	const int fallenPins = m_cPinHandler->GetFallenPinCount();
 
 	// これより後にピンが倒れたフラグを拾わないように通知

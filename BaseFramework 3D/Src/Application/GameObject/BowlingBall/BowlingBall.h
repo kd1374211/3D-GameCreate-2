@@ -127,12 +127,17 @@ private:
 	void HitGround(const std::string& matName, float velocityY, const JPH::Vec3& pos, const JPH::Vec3& normal);
 	void HitWall(const std::string& matName, float velocity, const JPH::Vec3& pos, const JPH::Vec3& normal);
 	void OnGround() { m_isOnGroundThisFrame = true; }
+	void InSpeedUpArea() { m_isHitSpeedUpAreaThisFrame = true; }
+	void Falling() { m_isDraw = false; }
 	void QueueImpact(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound);	// 衝突演出の依頼を溜める
+
+	// --- イベント実行の安全確認用に自身のweak_ptrを用意する ---
+	std::weak_ptr<BowlingBall> MakeWeakSelf();
 
 	// --- 描画・演出の更新（PostUpdate から呼ぶ） ---
 	void WatchDebugInfo() const;
-	void InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot) const;
-	void UpdateAirTimeAndSmoke(const Math::Vector3& drawPos);
+	void InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot, const Math::Vector3& linearVel, const Math::Vector3& angularVel) const;
+	void UpdateAirTimeAndSmoke(const Math::Vector3& drawPos, const Math::Vector3& linearVel);
 	void FlushPendingImpacts();				// 溜めた衝突演出を出す
 	void UpdateRollingSound();				// 投球音の開始依頼の処理と、転がり音の更新
 	void UpdateSpeedUpAreaInteraction();	// 加速エリアの音・背景・カメラズーム

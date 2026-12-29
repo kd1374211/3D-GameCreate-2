@@ -2,11 +2,17 @@
 #include "../CharaHandler/CharaHandler.h"
 #include "../PinHandler/PinHandler.h"
 
+#include "../../Physics/PhysicsReplay/PhysicsReplayController.h"
+#include "../../Scene/SceneManager.h"
+
+#include "../../Const/BowlingSystemConst.h"
 #include "../../Const/ThrowDebugLog.h"
 
-#ifdef THROW_DEBUG_LOG
 #include "../../GameObject/BowlingPin/PinBase/PinBase.h"
+#include "../../GameObject/BowlingBall/BowlingBall.h"
 #include "../../Physics/PhysicsManager.h"
+
+#ifdef THROW_DEBUG_LOG
 
 namespace
 {
@@ -80,6 +86,10 @@ void ThrowFlowHandler::BeginThrow()
 
 void ThrowFlowHandler::OnThrowExecuted()
 {
+	// 投球実行時に先行記録モードをオンにし、物理を加速させる
+	REPLAYCONTROL.SetRecordingMode(true);
+	SCENEMGR.SetPhysicsSpeed(PhysicsConsts::QuickPhysicSpeed);
+
 #ifdef THROW_DEBUG_LOG 
 	THROW_LOG_BEGIN();
 
@@ -95,7 +105,7 @@ void ThrowFlowHandler::OnThrowExecuted()
 
 void ThrowFlowHandler::FixedUpdate()
 {
-	if (m_state == State::Idle || m_state == State::Finished) return;
+	if (m_state == State::Idle || m_state == State::Finished || m_state == State::ForceFinished) return;
 
 	const auto chara = m_wpCharaHandler.lock();
 	const auto pin = m_wpPinHandler.lock();
@@ -121,8 +131,8 @@ void ThrowFlowHandler::FixedUpdate()
 
 void ThrowFlowHandler::ForceFinish()
 {
-	// 投球中のみ有効
-	if (m_state != State::Rolling) return;
+	// 投球中、または通常終了後の再生待ち中のみ有効
+	if (m_state != State::Rolling && m_state != State::Finished) return;
 
 	FinishForcibly();
 }
@@ -160,8 +170,31 @@ void ThrowFlowHandler::UpdateRolling(CharaHandler& chara, PinHandler& pin)
 	{
 		m_state = State::Finished;
 
+		// 先行物理の終了を予約し、物理進行を停止する
+		REPLAYCONTROL.RequestFinishRecording();
+		SCENEMGR.SetPhysicsSpeed(PhysicsConsts::PhysicsStop);
+
 		THROW_LOG_ALWAYS("FINISHED strike=%d steps=%d", m_evaluator.IsStrikeFinish(), m_evaluator.GetTotalThrowSteps());
 		THROW_LOG_END();
+
+		// DEBUG
+		// 先行の結果をログ出力
+		KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "Physics Record Results\n");
+		KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "Total Steps : %d\n", GetTotalThrowSteps());
+		KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "All Pins Fallen : %d\n", IsStrikeFinish());
+
+		if (auto spCharaHandler = m_wpCharaHandler.lock())
+		{
+			if (const auto spBall = spCharaHandler->GetPlayerBall())
+			{
+				KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "PlayerPos : %.2f, %.2f, %.2f\n", spBall->GetPos().x, spBall->GetPos().y, spBall->GetPos().z);
+			}
+		}
+
+		if (auto spPinHandler = m_wpPinHandler.lock())
+		{
+			KdDebugGUI::Instance().AddLog(LogSheet::Simulation, "PinFallen : %d\n", spPinHandler->GetFallenPinCount());
+		}
 	}
 }
 
@@ -169,7 +202,11 @@ void ThrowFlowHandler::UpdateRolling(CharaHandler& chara, PinHandler& pin)
 void ThrowFlowHandler::FinishForcibly()
 {
 	m_evaluator.ForceFinish();
-	m_state = State::Finished;
+	m_state = State::ForceFinished;
+
+	// 先行物理の終了を予約し、物理進行を停止する
+	REPLAYCONTROL.RequestFinishRecording();
+	SCENEMGR.SetPhysicsSpeed(PhysicsConsts::PhysicsStop);
 
 	THROW_LOG_ALWAYS("FORCE_FINISH steps=%d", m_evaluator.GetTotalThrowSteps());
 	THROW_LOG_END();

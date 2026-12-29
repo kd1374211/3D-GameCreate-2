@@ -3,6 +3,9 @@
 // 定数
 #include "../../../../Const/Function.h"
 
+// リプレイ
+#include "../../../../Physics/PhysicsReplay/PhysicsReplayController.h"
+
 // ステージ
 #include "../../../../StageManager/StageManager.h"
 
@@ -15,6 +18,16 @@ MovingTerrain::MovingTerrain(const Math::Vector3& pos, const Math::Vector3& rot,
 	// DEBUG
 	// 召喚したボディのIDをログに追加
 	AddLogBodyID("Gimmick" + std::to_string(poolIndex));
+
+	// 強制終了時の復元用関数をリプレイコレクターに登録
+	if (m_cPhysics && !m_cPhysics->GetBodyID().IsInvalid())
+	{
+		REPLAYCONTROL.RegisterRestoreCallback(m_cPhysics->GetBodyID(),
+			[this](const BodySnapshot& snapshot)
+			{
+				RestoreFromSnapshot(snapshot);
+			});
+	}
 
 	// 移動パラメータ
 	m_param = param;
@@ -144,6 +157,18 @@ void MovingTerrain::PostJoltUpdate()
 
 	// Step直後の確定座標・回転と、補間に使う速度を保存
 	SyncFromPhysics();
+
+	// コンポーネントを経由して情報を記録
+	if (m_cPhysics)
+	{
+		MovingTerrainExtra extra;
+		extra.m_isWait = m_isWait;
+		extra.m_waitTime = m_waitTime;
+		extra.m_progress = m_progress;
+		extra.m_currentPointIndex = m_currentPointIndex;
+
+		m_cPhysics->RecordSnapshot(extra);
+	}
 }
 
 void MovingTerrain::PostUpdate()
@@ -220,4 +245,26 @@ void MovingTerrain::CalcTotalCycleTime()
 	// 合計距離/速度で合計移動時間を求め、停止点の数*待機時間を追加する
 	m_totalCycleTime = totalMoveDist / m_param.m_speed;
 	m_totalCycleTime += m_param.m_stopTime * m_totalStopPoint;
+}
+
+void MovingTerrain::RestoreFromSnapshot(const BodySnapshot& snapshot)
+{
+	// 1. 物理ボディの位置・回転・速度を復元
+	if (m_cPhysics)
+	{
+		m_cPhysics->SetPositionAndRotation(snapshot.m_pos, snapshot.m_rot);
+		m_cPhysics->SetLinearAndAngularVelocity(snapshot.m_linearVel, snapshot.m_angularVel);
+	}
+
+	// 2. ギミック固有データを復元
+	if (const auto* extra = std::get_if<MovingTerrainExtra>(&snapshot.m_extra))
+	{
+		m_isWait = extra->m_isWait;
+		m_waitTime = extra->m_waitTime;
+		m_progress = extra->m_progress;
+		m_currentPointIndex = extra->m_currentPointIndex;
+
+		// 次点までの距離を再計算
+		m_distToNextPoint = CalcDistToNextPoint(m_currentPointIndex);
+	}
 }

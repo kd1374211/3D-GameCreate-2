@@ -7,6 +7,9 @@
 // シーン
 #include "../../Scene/SceneManager.h"
 
+// リプレイ
+#include "../../Physics/PhysicsReplay/PhysicsReplayController.h"
+
 namespace
 {
 	// JPH::Vec3 → Math::Vector3
@@ -171,27 +174,41 @@ void TerrainBase::SyncFromPhysics()
 
 void TerrainBase::UpdateDrawMatrix(const Math::Vector3& pivotPos)
 {
-	// 描画用の座標・回転（m_pos / m_rot は物理確定値のまま書き換えない）
+	// 描画の基準にする確定値（記録モード中は再生ステップのスナップショット、オフなら現在を参照）
 	Math::Vector3 drawPos = m_pos;
 	Math::Quaternion drawRot = m_rot;
+	Math::Vector3 linearVel = m_cachedLinearVel;
+	Math::Vector3 angularVel = m_cachedAngularVel;
+
+	// 記録モード中はリプレイを使い計算をする
+	if (REPLAYCONTROL.IsRecordingMode() && m_cPhysics)
+	{
+		if (const BodySnapshot* snap = REPLAYCONTROL.GetSnapshotByBodyID(m_cPhysics->GetBodyID()))
+		{
+			drawPos = ToVec3(snap->m_pos);
+			drawRot = Math::Quaternion(snap->m_rot.GetX(), snap->m_rot.GetY(), snap->m_rot.GetZ(), snap->m_rot.GetW());
+			linearVel = ToVec3(snap->m_linearVel);
+			angularVel = ToVec3(snap->m_angularVel);
+		}
+	}
 
 	// Accumulate（端数時間）を使って、描画用の位置・回転を補間
-	const float remainTime = SCENEMGR.GetAccumulateTime();
+	const float remainTime = SCENEMGR.GetPlayAccumulateTime();
 	if (remainTime > 0.0f)
 	{
 		// --- 位置の補間 ---
-		drawPos += m_cachedLinearVel * remainTime;
+		drawPos += linearVel * remainTime;
 
 		// --- 回転の補間 ---
-		const float angSpeed = m_cachedAngularVel.Length();
+		const float angSpeed = angularVel.Length();
 		if (angSpeed > TerrainBaseConsts::AngularEpsilon)
 		{
-			const Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(m_cachedAngularVel / angSpeed, angSpeed * remainTime);
+			const Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(angularVel / angSpeed, angSpeed * remainTime);
 
 			// 回転軸（重心）のまわりを回るので、座標も回転軸まわりに回す
 			drawPos = pivotPos + Math::Vector3::Transform(drawPos - pivotPos, deltaRot);
 
-			drawRot = m_rot * deltaRot;
+			drawRot = drawRot * deltaRot;
 			drawRot.Normalize();
 		}
 	}

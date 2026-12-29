@@ -27,7 +27,7 @@ private:
 	struct TPSCameraConsts
 	{
 		// 追従
-		static constexpr float LerpSpeed = 8.0f;		// 追従速度
+		static constexpr float LerpSpeed = 12.0f;		// 追従速度
 		static constexpr float MaxDistance = 20.0f;		// ピボットとターゲットの最大距離
 		static constexpr float MinDistance = 0.001f;	// これより近ければ一致させる
 
@@ -43,7 +43,7 @@ private:
 
 	// --- ピボット・補正 ---
 	void UpdatePivotPos(const Math::Vector3& goalPos, float gameDt);			// ピボット位置を、ターゲットに向けて更新
-	void CorrectPosByWall(const std::shared_ptr<KdGameObject>& spTarget);		// カメラが壁にめり込まないよう補正
+	void CorrectPosByWall(const Math::Vector3* pTargetPos);						// カメラが壁にめり込まないよう補正
 
 	// --- メンバ変数 ---
 	bool m_isCamLocked = false;

@@ -10,10 +10,11 @@ public:
 
 	enum class State
 	{
-		Idle,		// 待機中（テキスト演出中や投球終了後など）
-		Ready,		// 投球準備完了（プレイヤーの投球操作待ち）
-		Rolling,	// 投球中（物理ステップごとに終了条件を監視中）
-		Finished	// 1投球終了確定
+		Idle,			// 待機中（テキスト演出中や投球終了後など）
+		Ready,			// 投球準備完了（プレイヤーの投球操作待ち）
+		Rolling,		// 投球中（物理ステップごとに終了条件を監視中）
+		Finished,		// 1投球終了確定（通常終了）
+		ForceFinished	// 1投球終了確定（強制終了）
 	};
 
 	// --- 初期化・リセット ---
@@ -24,7 +25,7 @@ public:
 	void BeginThrow();		// 投球開始（プレイヤー入力を有効化して Ready に遷移）
 	void OnThrowExecuted();	// 実際にボールが投げられた瞬間の処理（ログ開始・READYスナップショット記録
 	void FixedUpdate();		// 毎物理ステップの確定後（GameScene::PostJoltEvent）で呼び出す
-	void ForceFinish();		// プレイヤー操作（右クリックなど）による強制終了（Rolling 中のみ有効）
+	void ForceFinish();		// プレイヤー操作（右クリックなど）による強制終了（Rolling / Finished 中に有効）
 
 	// --- 依存ハンドラーの登録 ---
 	void RegistCharaHandler(const std::shared_ptr<CharaHandler>& handler) { m_wpCharaHandler = handler; }
@@ -33,6 +34,7 @@ public:
 	// --- 状態取得 ---
 	State GetState() const { return m_state; }
 	bool IsFinished() const { return m_state == State::Finished; }
+	bool IsForceFinished() const { return m_state == State::ForceFinished; }
 	bool IsStrikeFinish() const { return m_evaluator.IsStrikeFinish(); }
 	int GetTotalThrowSteps() const { return m_evaluator.GetTotalThrowSteps(); }
 

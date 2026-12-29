@@ -14,6 +14,7 @@ public:
 
 	// --- 設定 ---
 	void SetIsHitSpeedArea(bool flg) { m_isHitSpeedArea = flg; }	// 加速エリアに触れているか
+	void Reset();
 
 private:
 

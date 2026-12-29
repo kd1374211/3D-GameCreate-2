@@ -31,11 +31,15 @@ void TPSCamera::PostUpdate()
 
 	// ターゲットがいれば、ピボット位置を更新
 	const auto spTarget = m_wpTarget.lock();
+	Math::Vector3 targetDrawPos = Math::Vector3::Zero;
+	const Math::Vector3* pTargetPos = nullptr;
 	if (spTarget)
 	{
 		// プレイヤー（ボール）なら、補間済みの描画座標を追う。それ以外は、現在座標を追う
 		const auto spPlayer = std::dynamic_pointer_cast<BowlingBall>(spTarget);
-		UpdatePivotPos(spPlayer ? spPlayer->GetPrevDrawPos() : spTarget->GetPos(), gameDt);
+		targetDrawPos = spPlayer ? spPlayer->GetPrevDrawPos() : spTarget->GetPos();
+		pTargetPos = &targetDrawPos;
+		UpdatePivotPos(targetDrawPos, gameDt);
 	}
 
 	// カメラの回転（ロックされていなければマウス操作で角度を更新）
@@ -53,7 +57,7 @@ void TPSCamera::PostUpdate()
 	m_mWorld = m_mLocalPos * m_mLocalRot * m_mRotation * Math::Matrix::CreateTranslation(m_currentPivotPos);
 
 	// 壁にめり込んでいたら補正
-	CorrectPosByWall(spTarget);
+	CorrectPosByWall(pTargetPos);
 }
 
 void TPSCamera::SetPivotToCurrentTarget()
@@ -92,16 +96,20 @@ void TPSCamera::UpdatePivotPos(const Math::Vector3& goalPos, float gameDt)
 	}
 }
 
-void TPSCamera::CorrectPosByWall(const std::shared_ptr<KdGameObject>& spTarget)
+void TPSCamera::CorrectPosByWall(const Math::Vector3* pTargetPos)
 {
 	// レイの発射方向を設定（ターゲットがいなければ真下）
 	const Math::Vector3 currentPos = GetPos();
 	Math::Vector3 dir = Math::Vector3::Down;
-	if (spTarget)
+	if (pTargetPos)
 	{
-		Math::Vector3 targetPos = spTarget->GetPos();
+		Math::Vector3 targetPos = *pTargetPos;
 		targetPos.y += TPSCameraConsts::RayTargetOffsetY;
 		dir = targetPos - currentPos;
+
+		// DEBUG
+		// レイターゲット座標表示
+		KdDebugGUI::Instance().Watch(LogSheet::System, "Ray TargetPos", "%.2f,%.2f,%.2f", targetPos.x, targetPos.y, targetPos.z);
 	}
 
 	// レイを作成

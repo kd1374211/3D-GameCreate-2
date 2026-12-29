@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "../../Const/PinTypes.h"
+#include "../../Const/BowlingSystemConst.h"
 
 class PinBase;
 struct LanePinData;
@@ -19,6 +20,10 @@ public:
 	void SpawnPinsForThisFrame(const std::vector<LanePinData>& pinsToSpawn);		// このフレームのピンを召喚
 	void CheckAndResetRemainingPins(const std::vector<LanePinData>& pinsToSpawn);	// 残ったピンを再配置＆倒れたピンをリストから除外
 	void DespawnAllPins();															// 現在アクティブなピンを全て非活性化
+
+	// --- リプレイからの結果確定 ---
+	void CaptureResultFromReplay(int playStep);		// 指定ステップ時点の各ピンの倒れ状況を確定結果として保存
+	void ResetConfirmedResult();					// 確定結果をクリア（次投球の開始前に呼ぶ）
 
 	// --- ピンの状態確認 ---
 	int GetFallenPinCount() const;			// 倒れたピン数を取得
@@ -49,4 +54,8 @@ private:
 
 	// 現在アクティブなピンのリスト
 	std::vector<std::shared_ptr<PinBase>> m_activePins;
+
+	// 投球終了確定時点の倒れ状況（リプレイのPlayStepから取得）
+	std::array<bool, BowlingSystemConsts::PinCount> m_confirmedFallenPins = {};
+	bool m_hasConfirmedResult = false;
 };

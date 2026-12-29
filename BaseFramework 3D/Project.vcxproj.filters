@@ -262,6 +262,9 @@
     <Filter Include="Src\Application\GameObject\UI\SceneUIObjects\Game\Confetti">
       <UniqueIdentifier>{f74b44e8-19b5-4533-9eef-14bef6e20dcf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Application\Physics\PhysicsReplay">
+      <UniqueIdentifier>{0c74f572-77c5-4bd8-accf-65d9eddf3af0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Pch.h">
@@ -1752,6 +1755,12 @@
     <ClInclude Include="Src\Application\GameObject\UI\SceneUIObjects\Game\Confetti\ConfettiSpawner.h">
       <Filter>Src\Application\GameObject\UI\SceneUIObjects\Game\Confetti</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Application\Physics\PhysicsReplay\PhysicsReplayController.h">
+      <Filter>Src\Application\Physics\PhysicsReplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\Physics\PhysicsReplay\PhysicsReplayBuffer.h">
+      <Filter>Src\Application\Physics\PhysicsReplay</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -2521,6 +2530,12 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\UI\SceneUIObjects\Game\Confetti\ConfettiSpawner.cpp">
       <Filter>Src\Application\GameObject\UI\SceneUIObjects\Game\Confetti</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\Physics\PhysicsReplay\PhysicsReplayController.cpp">
+      <Filter>Src\Application\Physics\PhysicsReplay</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\Physics\PhysicsReplay\PhysicsReplayBuffer.cpp">
+      <Filter>Src\Application\Physics\PhysicsReplay</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

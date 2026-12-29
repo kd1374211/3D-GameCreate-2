@@ -6,6 +6,7 @@
 // マネージャー
 #include "../../Scene/SceneManager.h"
 #include "../../StageManager/StageManager.h"
+#include "../../Physics/PhysicsReplay/PhysicsReplayController.h"
 
 // ============================================================
 // 内部ヘルパー
@@ -66,6 +67,7 @@ void PinHandler::Init()
 		pool.clear();
 	}
 	m_activePins.clear();
+	ResetConfirmedResult();
 }
 
 void PinHandler::CreatePinPool(PinType type, size_t amount)
@@ -93,6 +95,9 @@ void PinHandler::SpawnPinsForThisFrame(const std::vector<LanePinData>& pinsToSpa
 	// まず全てのピンを非活性化
 	DespawnAllPins();
 
+	// 確定結果をリセット
+	ResetConfirmedResult();
+
 	// 今回のフレームで必要なピンを召喚
 	for (const auto& pinData : pinsToSpawn)
 	{
@@ -106,14 +111,24 @@ void PinHandler::CheckAndResetRemainingPins(const std::vector<LanePinData>& pins
 	std::vector<int> remainingPinIndex;
 	ForEachPin(m_activePins, [&](PinBase& pin)
 		{
-			if (pin.GetIsActive() && !pin.GetIsFallen())
+			if (!pin.GetIsActive()) return;
+
+			const int pinIndex = pin.GetPinIndex();
+			const bool isFallen = (m_hasConfirmedResult && pinIndex >= 0 && pinIndex < BowlingSystemConsts::PinCount)
+				? m_confirmedFallenPins[pinIndex]
+				: pin.GetIsFallen();
+
+			if (!isFallen)
 			{
-				remainingPinIndex.push_back(pin.GetPinIndex());
+				remainingPinIndex.push_back(pinIndex);
 			}
 		});
 
 	// 一度ピンを全消去
 	DespawnAllPins();
+
+	// 確定結果をリセット
+	ResetConfirmedResult();
 
 	// 残ったピン番号からデータを取得して再生成
 	for (const int index : remainingPinIndex)
@@ -139,6 +154,28 @@ void PinHandler::DespawnAllPins()
 }
 
 // ============================================================
+// リプレイからの結果確定
+// ============================================================
+
+void PinHandler::CaptureResultFromReplay(int playStep)
+{
+	m_confirmedFallenPins.fill(false);
+
+	for (int i = 0; i < BowlingSystemConsts::PinCount; i++)
+	{
+		m_confirmedFallenPins[i] = REPLAYCONTROL.GetIsPinFallen(playStep, i);
+	}
+
+	m_hasConfirmedResult = true;
+}
+
+void PinHandler::ResetConfirmedResult()
+{
+	m_confirmedFallenPins.fill(false);
+	m_hasConfirmedResult = false;
+}
+
+// ============================================================
 // ピンの状態確認
 // ============================================================
 
@@ -148,7 +185,14 @@ int PinHandler::GetFallenPinCount() const
 	int fallenPinCnt = 0;
 	ForEachPin(m_activePins, [&](PinBase& pin)
 		{
-			if (pin.GetIsActive() && pin.GetIsFallen())
+			if (!pin.GetIsActive()) return;
+
+			const int pinIndex = pin.GetPinIndex();
+			const bool isFallen = (m_hasConfirmedResult && pinIndex >= 0 && pinIndex < BowlingSystemConsts::PinCount)
+				? m_confirmedFallenPins[pinIndex]
+				: pin.GetIsFallen();
+
+			if (isFallen)
 			{
 				fallenPinCnt++;
 			}
@@ -163,9 +207,16 @@ bool PinHandler::CheckIsAllPinsFallen() const
 	KdDebugGUI::Instance().Watch(LogSheet::General, "PinCount", "%d", static_cast<int>(m_activePins.size()));
 
 	// 有効で、まだ倒れていない（立っている）ピンが1つでもあれば false
-	return !AnyPin(m_activePins, [](PinBase& pin)
+	return !AnyPin(m_activePins, [this](PinBase& pin)
 		{
-			return pin.GetIsActive() && !pin.GetIsFallen();
+			if (!pin.GetIsActive()) return false;
+
+			const int pinIndex = pin.GetPinIndex();
+			const bool isFallen = (m_hasConfirmedResult && pinIndex >= 0 && pinIndex < BowlingSystemConsts::PinCount)
+				? m_confirmedFallenPins[pinIndex]
+				: pin.GetIsFallen();
+
+			return !isFallen;
 		});
 }
 

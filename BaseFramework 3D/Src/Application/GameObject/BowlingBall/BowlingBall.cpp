@@ -157,23 +157,40 @@ void BowlingBall::PostJoltUpdate()
 
 	// 3. PostUpdate（補間・煙）で使う物理状態を保存
 	CachePhysicsState();
+
+	// 4. 物理コンポーネントを経由し現在の情報を登録
+	m_cPhysics->RecordSnapshot();
 }
 
 void BowlingBall::PostUpdate()
 {
 	WatchDebugInfo();
 
-	// 描画用の基準座標・回転（m_pos / m_rot は物理確定値のまま書き換えない）
+	// 描画の基準にする確定値（記録モード中は再生ステップのスナップショット、オフなら現在を参照）
 	Math::Vector3 drawPos = m_pos;
 	Math::Quaternion drawRot = m_rot;
+	Math::Vector3 linearVel = m_cachedLinearVel;
+	Math::Vector3 angularVel = m_cachedAngularVel;
+
+	// 記録モード中はスナップショットから取得し参照
+	if (REPLAYCONTROL.IsRecordingMode() && m_cPhysics)
+	{
+		if (const BodySnapshot* snap = REPLAYCONTROL.GetSnapshotByBodyID(m_cPhysics->GetBodyID()))
+		{
+			drawPos = ToVec3(snap->m_pos);
+			drawRot = Math::Quaternion(snap->m_rot.GetX(), snap->m_rot.GetY(), snap->m_rot.GetZ(), snap->m_rot.GetW());
+			linearVel = ToVec3(snap->m_linearVel);
+			angularVel = ToVec3(snap->m_angularVel);
+		}
+	}
 
 	// エディットモード中は物理補間・エフェクトを停止
 	if (!STAGEMGR.IsEditMode())
 	{
-		InterpolateTransform(drawPos, drawRot);
-		UpdateAirTimeAndSmoke(drawPos);
+		InterpolateTransform(drawPos, drawRot, linearVel, angularVel);
+		UpdateAirTimeAndSmoke(drawPos, linearVel);
 
-		// ステップ中に溜まった衝突エフェクト・音を出す
+		// ステップ中に溜まった衝突エフェクト・音を出す（記録モードオフ時のみ中身が入っている）
 		FlushPendingImpacts();
 
 		// 接地フラグリセット前に音の更新
@@ -184,7 +201,7 @@ void BowlingBall::PostUpdate()
 	}
 
 	// 1ステップ以上進んでいれば、フラグを更新
-	if (SCENEMGR.IsStepThisFrame())
+	if (SCENEMGR.IsPlayStepThisFrame())
 	{
 		m_isOnGroundThisFrame = false;
 		m_wasHitSpeedUpAreaLastFrame = m_isHitSpeedUpAreaThisFrame;
@@ -306,6 +323,12 @@ void BowlingBall::Reset()
 	{
 		m_cInput->OnReset();
 	}
+
+	// 加速背景もリセット
+	if (const auto spSpeedBack = m_wpSpeedBack.lock())
+	{
+		spSpeedBack->Reset();
+	}
 }
 
 void BowlingBall::Respawn(const Math::Vector3& pos, const Math::Vector3& rot)
@@ -375,7 +398,21 @@ void BowlingBall::OnContactPersisted(JPH::ObjectLayer layer, const std::string& 
 		// 地面に乗っていることを通知
 		if (MaterialNameCheck::IsGround(matName))
 		{
-			OnGround();
+			// 接地フラグをオン
+			// 記録モード中ならイベントを渡す
+			if (REPLAYCONTROL.IsRecordingMode())
+			{
+				const auto wpSelf = MakeWeakSelf();
+				REPLAYCONTROL.PushEvent([wpSelf]()
+					{
+						if (const auto self = wpSelf.lock()) self->OnGround();
+					});
+			}
+			// でなければすぐに呼ぶ
+			else
+			{
+				OnGround();
+			}
 		}
 		break;
 	case Layers::FINISHAREA:
@@ -572,7 +609,22 @@ void BowlingBall::UpdateThrownState()
 	if (m_pos.y < BowlingBallConsts::DisappearPosY)
 	{
 		DeactivateBody();
-		m_isDraw = false;
+
+		// 記録モード中ならイベントを渡す
+		if (REPLAYCONTROL.IsRecordingMode())
+		{
+			const auto wpSelf = MakeWeakSelf();
+			REPLAYCONTROL.PushEvent([wpSelf]()
+				{
+					if (const auto self = wpSelf.lock()) self->Falling();
+				});
+		}
+		// でなければすぐに呼ぶ
+		else
+		{
+			Falling();
+		}
+
 		StopRolling();
 	}
 }
@@ -637,13 +689,40 @@ void BowlingBall::HitSpeedUpArea()
 {
 	// このステップで加速エリアに触れたことを通知
 	m_isHitSpeedUpAreaThisStep = true;
-	m_isHitSpeedUpAreaThisFrame = true;
+
+	// 記録モード中ならイベントを渡す
+	if (REPLAYCONTROL.IsRecordingMode())
+	{
+		const auto wpSelf = MakeWeakSelf();
+		REPLAYCONTROL.PushEvent([wpSelf]()
+			{
+				if (const auto self = wpSelf.lock()) self->InSpeedUpArea();
+			});
+	}
+	// でなければすぐに呼ぶ
+	else
+	{
+		InSpeedUpArea();
+	}
 }
 
 void BowlingBall::HitGround(const std::string& matName, float velocityY, const JPH::Vec3& pos, const JPH::Vec3& normal)
 {
 	// 接地フラグをオン
-	OnGround();
+	// 記録モード中ならイベントを渡す
+	if (REPLAYCONTROL.IsRecordingMode())
+	{
+		const auto wpSelf = MakeWeakSelf();
+		REPLAYCONTROL.PushEvent([wpSelf]()
+			{
+				if (const auto self = wpSelf.lock()) self->OnGround();
+			});
+	}
+	// でなければすぐに呼ぶ
+	else
+	{
+		OnGround();
+	}
 
 	// velocityYが一定以下なら着地エフェクトと音を依頼
 	if (velocityY <= BowlingBallConsts::LandingEffectSpawnPowerMin)
@@ -671,13 +750,40 @@ void BowlingBall::HitWall(const std::string& matName, float velocity, const JPH:
 
 void BowlingBall::QueueImpact(const JPH::Vec3& pos, const JPH::Vec3& normal, float scaleMulti, bool playSound)
 {
+	// 衝撃をまとめたstruct
 	PendingImpact impact;
 	impact.m_pos = ToVec3(pos);
 	impact.m_normal = ToVec3(normal);
 	impact.m_scaleMulti = scaleMulti;
 	impact.m_playSound = playSound;
 
-	m_pendingImpacts.push_back(impact);
+	// 記録モードなら記録
+	if (REPLAYCONTROL.IsRecordingMode())
+	{
+		REPLAYCONTROL.PushEvent([impact]()
+			{
+				Math::Vector3 hitNormal = impact.m_normal;
+				hitNormal.Normalize();
+
+				const Math::Quaternion rot = Math::Quaternion::FromToRotation(Math::Vector3(0, 0, 1), hitNormal);
+				EFFECTMGR.SpawnEffect(impact.m_pos + hitNormal * kImpactEffectOffset, rot.ToEuler(), impact.m_scaleMulti, EffectType::LandingAndWallHit);
+
+				if (impact.m_playSound)
+				{
+					SOUNDMGR.Play(SoundType::SE_WallHitAndLanding, impact.m_scaleMulti);
+				}
+			});
+	}
+	// でないならpendingに格納しPostUpdateで実行する
+	else
+	{
+		m_pendingImpacts.push_back(impact);
+	}
+}
+
+std::weak_ptr<BowlingBall> BowlingBall::MakeWeakSelf()
+{
+	return std::static_pointer_cast<BowlingBall>(weak_from_this().lock());
 }
 
 // ============================================================
@@ -697,19 +803,19 @@ void BowlingBall::WatchDebugInfo() const
 	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Angular Velocity", "%.2f,%.2f,%.2f", angVel.GetX(), angVel.GetY(), angVel.GetZ());
 }
 
-void BowlingBall::InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot) const
+void BowlingBall::InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion& drawRot, const Math::Vector3& linearVel, const Math::Vector3& angularVel) const
 {
-	// 投げられた後の、物理が有効なときだけ補間する（物理値は PostJoltUpdate で保存したもの）
+	// 投げられた後の、物理が有効なときだけ補間する
 	if (!m_isThrown || !m_isPhysicsActive) return;
 
 	// Accumulate（端数時間）を使って描画用の位置・回転を補間
-	const float remainTime = SCENEMGR.GetAccumulateTime();
+	const float remainTime = SCENEMGR.GetPlayAccumulateTime();
 	if (remainTime <= 0.0f) return;
 
 	// --- 位置の補間 ---
-	if (m_cachedLinearVel.LengthSquared() > kEpsilonSq)
+	if (linearVel.LengthSquared() > kEpsilonSq)
 	{
-		drawPos += m_cachedLinearVel * remainTime;
+		drawPos += linearVel * remainTime;
 	}
 
 	// 空中なら重力による落下分も加える
@@ -720,16 +826,16 @@ void BowlingBall::InterpolateTransform(Math::Vector3& drawPos, Math::Quaternion&
 	}
 
 	// --- 回転の補間 ---
-	const float angSpeed = m_cachedAngularVel.Length();
+	const float angSpeed = angularVel.Length();
 	if (angSpeed > kAngEpsilon)
 	{
-		const Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(m_cachedAngularVel / angSpeed, angSpeed * remainTime);
-		drawRot = m_rot * deltaRot;
+		const Math::Quaternion deltaRot = Math::Quaternion::CreateFromAxisAngle(angularVel / angSpeed, angSpeed * remainTime);
+		drawRot = drawRot * deltaRot;
 		drawRot.Normalize();
 	}
 }
 
-void BowlingBall::UpdateAirTimeAndSmoke(const Math::Vector3& drawPos)
+void BowlingBall::UpdateAirTimeAndSmoke(const Math::Vector3& drawPos, const Math::Vector3& linearVel)
 {
 	// 空中：空中時間を加算して終了
 	if (!m_isOnGroundThisFrame)
@@ -745,9 +851,9 @@ void BowlingBall::UpdateAirTimeAndSmoke(const Math::Vector3& drawPos)
 	if (!m_isSmokeSpawn) return;
 
 	// 速度がほぼ0なら進行方向が決まらないので生成しない（whileの無限ループ防止）
-	if (m_cachedLinearVel.LengthSquared() <= kEpsilonSq) return;
+	if (linearVel.LengthSquared() <= kEpsilonSq) return;
 
-	Math::Vector3 moveDir = m_cachedLinearVel;
+	Math::Vector3 moveDir = linearVel;
 	moveDir.Normalize();
 
 	while (m_distToSpawnSmoke < 0.0f)

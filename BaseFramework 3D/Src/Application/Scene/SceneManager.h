@@ -61,20 +61,27 @@ public:
 	const std::list<std::shared_ptr<KdGameObject>>& GetObjList();			// 現在のシーンのオブジェクトリストを取得
 	void AddObject(const std::shared_ptr<KdGameObject>& obj);				// 現在のシーンにオブジェクトを追加
 
-	// --- ゲームスピード ---
+	// --- ゲームスピード・物理スピード ---
 	void SetGameSpeed(float speed) { m_gameSpeedMulti = speed; }
 	float GetGameSpeed() const { return m_gameSpeedMulti; }
+	void SetPhysicsSpeed(float speed) { m_physicsSpeedMulti = speed; }
+	float GetPhysicsSpeed()const { return m_physicsSpeedMulti; }
 	float GetDeltaGameTime() const;
 
 	// --- 物理ステップ（固定の DT に合わせた時間貯金） ---
 	void ResetAccumulator()
 	{
-		m_stepThisFrame = 0;
-		m_accumulator = 0.0f;
+		m_physicsStepThisFrame = 0;
+		m_physicsAccumulator = 0.0f;
 	}
-	int GetStepThisFrame() const { return m_stepThisFrame; }
-	bool IsStepThisFrame()const { return m_stepThisFrame >= 1; }
-	float GetAccumulateTime() const { return m_accumulator; }
+	int GetPhysicsStepThisFrame()const { return m_physicsStepThisFrame; }
+	// 再生終了時にaccumulatorを引き継ぐための関数
+	void SetAccumulateTime(float time) { m_physicsAccumulator = time; }
+
+	// --- 再生用ステップ確認 ---
+	int GetPlayStepThisFrame() const;
+	bool IsPlayStepThisFrame()const;
+	float GetPlayAccumulateTime() const;
 
 	// --- ステージ番号 ---
 	void SetStageNo(int no) { m_stageNo = no; }
@@ -109,14 +116,15 @@ private:
 	// ステージ番号
 	int m_stageNo = 1;
 
-	// ゲーム速度
+	// ゲーム速度・物理速度
 	float m_gameSpeedMulti = 1.0f;
+	float m_physicsSpeedMulti = 1.0f;
 
 	// 時間貯金
-	float m_accumulator = 0.0f;
+	float m_physicsAccumulator = 0.0f;
 
 	// このフレームで進めるステップ数
-	int m_stepThisFrame = 0;
+	int m_physicsStepThisFrame = 0;
 
 	// リザルト一時保管
 	ScoreDatas::GameResult m_lastGameResult;

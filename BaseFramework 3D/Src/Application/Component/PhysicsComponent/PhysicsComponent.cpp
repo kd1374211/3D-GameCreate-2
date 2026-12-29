@@ -559,6 +559,13 @@ void PhysicsComponent::SetAngularVelocity(const JPH::Vec3& newVel)
 	PHYSICSMGR.GetBodyInterface().SetAngularVelocity(m_bodyID, newVel);
 }
 
+void PhysicsComponent::SetLinearAndAngularVelocity(const JPH::Vec3& linVel, const JPH::Vec3& angVel)
+{
+	if (!IsBodyValid()) return;
+
+	PHYSICSMGR.GetBodyInterface().SetLinearAndAngularVelocity(m_bodyID, linVel, angVel);
+}
+
 void PhysicsComponent::AddImpulse(const JPH::Vec3& inForce)
 {
 	if (!IsBodyValid() || m_isStatic) return;
@@ -633,6 +640,29 @@ void PhysicsComponent::Sync(Math::Vector3& outPos, Math::Quaternion& outRot)
 	outRot = Math::Quaternion(rot.GetX(), rot.GetY(), rot.GetZ(), rot.GetW());
 }
 
+void PhysicsComponent::RecordSnapshot(const BodyExtraData& extra) const
+{
+	// IDが無効、記録モード中でない場合はリターン
+	if (!IsBodyValid() || !REPLAYCONTROL.IsRecordingMode())return;
+
+	// BI取得
+	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
+	
+	// ボディが世界に無い場合もリターン
+	if (!bodyInterface.IsAdded(m_bodyID))return;
+
+	// 物理用ステータスと追加フラグを記録
+	BodySnapshot snapshot;
+	snapshot.m_pos = GetPosition();
+	snapshot.m_rot = GetRotation();
+	snapshot.m_linearVel = GetLinearVelocity();
+	snapshot.m_angularVel = GetAngularVelocity();
+	snapshot.m_extra = extra;
+
+	// 記録
+	REPLAYCONTROL.RecordSnapshot(m_bodyID, snapshot);
+}
+
 // ============================================================
 // ゲッター
 // ============================================================
@@ -692,6 +722,9 @@ JPH::Vec3 PhysicsComponent::GetAngularVelocity() const
 void PhysicsComponent::Release()
 {
 	if (!IsBodyValid()) return;
+
+	// 登録されていても居なくても復元用関数の破棄を呼ぶ
+	REPLAYCONTROL.UnregisterRestoreCallback(m_bodyID);
 
 	auto& bodyInterface = PHYSICSMGR.GetBodyInterface();
 

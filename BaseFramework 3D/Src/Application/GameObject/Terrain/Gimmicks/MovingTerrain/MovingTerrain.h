@@ -2,6 +2,9 @@
 #include "../../TerrainBase.h"
 #include "../../../../Const/VariantParamData.h"
 
+// 前方宣言
+struct BodySnapshot;
+
 class MovingTerrain : public TerrainBase
 {
 public:
@@ -32,6 +35,9 @@ private:
 	Math::Vector3 CalcVecToNextPoint(int fromIndex) const;	// fromIndex の点から次の点への方向と距離を合わせたベクトル
 	void UpdatePoints();									// 現在点と次の点の位置を更新
 	void CalcTotalCycleTime();								// 1周にかかる合計時間を計算
+
+	// --- 強制停止時復元用 ---
+	void RestoreFromSnapshot(const BodySnapshot& snapshot);
 
 	// --- メンバ変数 ---
 
