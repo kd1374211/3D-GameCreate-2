@@ -172,8 +172,8 @@ void BowlingBall::PostUpdate()
 	Math::Vector3 linearVel = m_cachedLinearVel;
 	Math::Vector3 angularVel = m_cachedAngularVel;
 
-	// 記録モード中はスナップショットから取得し参照
-	if (REPLAYCONTROL.IsRecordingMode() && m_cPhysics)
+	// 記録モード中または開始予約中はスナップショットから取得し参照
+	if ((REPLAYCONTROL.IsRecordingMode() || REPLAYCONTROL.IsStartRequested()) && m_cPhysics)
 	{
 		if (const BodySnapshot* snap = REPLAYCONTROL.GetSnapshotByBodyID(m_cPhysics->GetBodyID()))
 		{
@@ -181,6 +181,14 @@ void BowlingBall::PostUpdate()
 			drawRot = Math::Quaternion(snap->m_rot.GetX(), snap->m_rot.GetY(), snap->m_rot.GetZ(), snap->m_rot.GetW());
 			linearVel = ToVec3(snap->m_linearVel);
 			angularVel = ToVec3(snap->m_angularVel);
+		}
+		else
+		{
+			// 記録開始直後（m_playStep == -1 など）や開始予約中でスナップショットがまだ無いフレームは、
+			// 先行物理の m_pos へ飛ばさないよう直前の描画位置を維持し、補間も止める
+			drawPos = m_prevDrawPos;
+			linearVel = Math::Vector3::Zero;
+			angularVel = Math::Vector3::Zero;
 		}
 	}
 

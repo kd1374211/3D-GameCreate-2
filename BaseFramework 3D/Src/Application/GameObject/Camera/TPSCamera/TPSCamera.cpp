@@ -2,8 +2,36 @@
 
 // 物理・シーン・ゲームオブジェクト
 #include "../../../Physics/PhysicsManager.h"
+#include "../../../Physics/PhysicsReplay/PhysicsReplayController.h"
 #include "../../../Scene/SceneManager.h"
 #include "../../BowlingBall/BowlingBall.h"
+
+namespace
+{
+	// 記録モード中の通常レイキャストで Kinematic を除外するフィルタ
+	class StaticOnlyBodyFilter : public JPH::BodyFilter
+	{
+	public:
+		explicit StaticOnlyBodyFilter(const JPH::BodyFilter* baseFilter) : m_baseFilter(baseFilter) {}
+
+		bool ShouldCollide(const JPH::BodyID& inBodyID) const override
+		{
+			if (m_baseFilter && !m_baseFilter->ShouldCollide(inBodyID)) return false;
+			return true;
+		}
+
+		bool ShouldCollideLocked(const JPH::Body& inBody) const override
+		{
+			// Kinematic は後段で過去スナップショットから個別に判定するためここでは除外
+			if (inBody.GetMotionType() == JPH::EMotionType::Kinematic) return false;
+			if (m_baseFilter && !m_baseFilter->ShouldCollideLocked(inBody)) return false;
+			return true;
+		}
+
+	private:
+		const JPH::BodyFilter* m_baseFilter = nullptr;
+	};
+}
 
 // ============================================================
 // 基本サイクル
@@ -127,27 +155,81 @@ void TPSCamera::CorrectPosByWall(const Math::Vector3* pTargetPos)
 	rayCast.mOrigin = JPH::RVec3(currentPos.x, currentPos.y, currentPos.z);
 	rayCast.mDirection = JPH::RVec3(dir.x, dir.y, dir.z);
 
-	// レイを飛ばす（登録したボディフィルタを使用）
-	JPH::RayCastResult hit;
-	if (!PHYSICSMGR.GetSystem().GetNarrowPhaseQuery().CastRay(rayCast, hit, {}, {}, *m_hitObjList)) return;
+	const bool isReplay = REPLAYCONTROL.IsRecordingMode();
+	bool hasHit = false;
+	JPH::RayCastResult bestHit;
+	JPH::RVec3 bestHitPos = JPH::RVec3::sZero();
+	JPH::Vec3 bestNormal = JPH::Vec3::sZero();
 
-	// 衝突ボディ（Body）を取得
-	const JPH::BodyLockRead lock(PHYSICSMGR.GetSystem().GetBodyLockInterface(), hit.mBodyID);
-	if (!lock.Succeeded()) return;
+	// 1. 通常レイキャスト（記録モード中は Kinematic を除外して Static のみ判定）
+	JPH::RayCastResult staticHit;
+	const StaticOnlyBodyFilter staticFilter(m_hitObjList.get());
+	const JPH::BodyFilter& bodyFilter = isReplay ? static_cast<const JPH::BodyFilter&>(staticFilter) : *m_hitObjList;
 
-	const JPH::Body& body = lock.GetBody();
+	if (PHYSICSMGR.GetSystem().GetNarrowPhaseQuery().CastRay(rayCast, staticHit, {}, {}, bodyFilter))
+	{
+		const JPH::BodyLockRead lock(PHYSICSMGR.GetSystem().GetBodyLockInterface(), staticHit.mBodyID);
+		if (lock.Succeeded())
+		{
+			hasHit = true;
+			bestHit = staticHit;
+			bestHitPos = rayCast.GetPointOnRay(staticHit.mFraction);
+			bestNormal = lock.GetBody().GetWorldSpaceSurfaceNormal(staticHit.mSubShapeID2, bestHitPos).Normalized();
+		}
+	}
 
-	// 衝突点の3D座標を取得
-	const JPH::RVec3 hitPos = rayCast.GetPointOnRay(hit.mFraction);
-	Math::Vector3 hitVec3Pos(hitPos.GetX(), hitPos.GetY(), hitPos.GetZ());
+	// 2. 記録モード中：Kinematic は PlayStep 時のスナップショット位置・回転で個別にキャスト
+	if (isReplay)
+	{
+		JPH::BodyIDVector bodyIDs;
+		PHYSICSMGR.GetSystem().GetBodies(bodyIDs);
+
+		const auto& lockInterface = PHYSICSMGR.GetSystem().GetBodyLockInterface();
+		for (const JPH::BodyID& bodyID : bodyIDs)
+		{
+			if (m_hitObjList && !m_hitObjList->ShouldCollide(bodyID)) continue;
+
+			const JPH::BodyLockRead lock(lockInterface, bodyID);
+			if (!lock.Succeeded()) continue;
+
+			const JPH::Body& body = lock.GetBody();
+			if (body.GetMotionType() != JPH::EMotionType::Kinematic) continue;
+
+			// 過去（PlayStep）のスナップショットを取得
+			const BodySnapshot* snap = REPLAYCONTROL.GetSnapshotByBodyID(bodyID);
+			if (!snap) continue;
+
+			// スナップショットの位置・回転で TransformedShape を構築
+			const JPH::TransformedShape transformedShape(
+				JPH::RVec3(snap->m_pos),
+				snap->m_rot,
+				body.GetShape(),
+				bodyID
+			);
+
+			JPH::RayCastResult kinHit;
+			if (transformedShape.CastRay(rayCast, kinHit))
+			{
+				if (!hasHit || kinHit.mFraction < bestHit.mFraction)
+				{
+					hasHit = true;
+					bestHit = kinHit;
+					bestHitPos = rayCast.GetPointOnRay(kinHit.mFraction);
+					bestNormal = transformedShape.GetWorldSpaceSurfaceNormal(kinHit.mSubShapeID2, bestHitPos).Normalized();
+				}
+			}
+		}
+	}
+
+	if (!hasHit) return;
 
 	// ワールド空間での法線（World Space Normal）を取得し、カメラと同方向かを確認
-	const JPH::Vec3 surfaceNormal = body.GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, hitPos).Normalized();
 	const JPH::Vec3 rayDir = rayCast.mDirection.Normalized();
 
 	// 同じ方向ならカメラを補正する
-	if (rayDir.Dot(surfaceNormal) > 0.0f)
+	if (rayDir.Dot(bestNormal) > 0.0f)
 	{
+		Math::Vector3 hitVec3Pos(bestHitPos.GetX(), bestHitPos.GetY(), bestHitPos.GetZ());
 		dir.Normalize();
 		hitVec3Pos += dir * TPSCameraConsts::WallPushOutDist;
 		SetPos(hitVec3Pos);
