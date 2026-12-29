@@ -14,6 +14,28 @@ void PhysicsReplayController::SetRecordingMode(bool isRecording)
 	Reset();
 }
 
+void PhysicsReplayController::RequestStartRecording()
+{
+	if (m_isRecording)
+	{
+		return;
+	}
+
+	m_isStartRequested = true;
+}
+
+void PhysicsReplayController::TryStartRecording()
+{
+	if (!m_isStartRequested || m_isRecording)
+	{
+		return;
+	}
+
+	m_isStartRequested = false;
+	SetRecordingMode(true);
+	SCENEMGR.SetPhysicsSpeed(PhysicsConsts::QuickPhysicSpeed);
+}
+
 void PhysicsReplayController::RequestFinishRecording()
 {
 	if (!m_isRecording)
@@ -56,6 +78,7 @@ void PhysicsReplayController::TryFinishRecording()
 
 void PhysicsReplayController::Reset()
 {
+	m_isStartRequested = false;
 	m_isFinishRequested = false;
 	m_isTransitionRequested = false;
 	m_playStep = PhysicsReplayControllerConsts::PlayStartIndex;
@@ -116,11 +139,14 @@ void PhysicsReplayController::DispatchPlayEventsAndAdvancePlaySteps()
 	{
 		return;
 	}
-	
+
 	for (int i = 0; i < m_playStepThisFrame; i++)
 	{
-		// 最初にステップを更新する
-		m_buffer.AdvanceBaseStep();
+		// 最初にステップを更新する（最初の step 0 の再生時はまだ破棄しない）
+		if (m_playStep >= 0)
+		{
+			m_buffer.AdvanceBaseStep();
+		}
 		m_playStep++;
 
 		// イベントが実行済みでないなら実行する

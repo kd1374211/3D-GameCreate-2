@@ -219,6 +219,10 @@ void BowlingBall::PostUpdate()
 	{
 		m_cInput->UpdateVisuals(drawPos);
 	}
+
+	// DEBUG
+	// 描画座標
+	KdDebugGUI::Instance().Watch(LogSheet::Simulation, "DrawPos", "%.2f,%.2f,%.2f", drawPos.x, drawPos.y, drawPos.z);
 }
 
 void BowlingBall::DrawUnLit()

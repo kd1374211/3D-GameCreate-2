@@ -86,9 +86,8 @@ void ThrowFlowHandler::BeginThrow()
 
 void ThrowFlowHandler::OnThrowExecuted()
 {
-	// 投球実行時に先行記録モードをオンにし、物理を加速させる
-	REPLAYCONTROL.SetRecordingMode(true);
-	SCENEMGR.SetPhysicsSpeed(PhysicsConsts::QuickPhysicSpeed);
+	// 投球実行時は予約のみ行う（次フレームの PreUpdate 先頭で記録モードオン＆物理加速）
+	REPLAYCONTROL.RequestStartRecording();
 
 #ifdef THROW_DEBUG_LOG 
 	THROW_LOG_BEGIN();

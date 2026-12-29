@@ -47,6 +47,9 @@ void SceneManager::PreUpdate()
 	// エフェクト消滅確認
 	EFFECTMGR.PreUpdate();
 
+	// 開始予約があれば、ステップ計算の前に記録モードをオン・物理加速する
+	REPLAYCONTROL.TryStartRecording();
+
 	// このフレームで進める物理ステップ数を計算
 	CalcStepThisFrame();
 
@@ -114,7 +117,7 @@ void SceneManager::JoltUpdate()
 	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Is Recording", "%d", REPLAYCONTROL.IsRecordingMode());
 	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Play Steps-Frame", "%d", GetPlayStepThisFrame());
 	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Physics Steps-Frame", "%d", GetPhysicsStepThisFrame());
-	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Play Accumulate Time", "%.2f", GetPlayAccumulateTime());
+	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Play Accumulate Time", "%.4f", GetPlayAccumulateTime());
 	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Record Step", "%d", REPLAYCONTROL.GetRecordStep());
 	KdDebugGUI::Instance().Watch(LogSheet::Physics, "Play Step", "%d", REPLAYCONTROL.GetPlayStep());
 }

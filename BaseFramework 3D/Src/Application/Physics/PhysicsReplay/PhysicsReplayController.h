@@ -23,6 +23,14 @@ public:
 	void SetRecordingMode(bool isRecording);
 	bool IsRecordingMode() const { return m_isRecording; }
 
+	// 投球開始時に呼ぶ。次のフレームの先頭（TryStartRecording）で記録モードをオンにし、物理を加速させる
+	void RequestStartRecording();
+	bool IsStartRequested() const { return m_isStartRequested; }
+
+	// PreUpdate の先頭（CalcStepThisFrame の直前）で呼ぶ。
+	// 開始予約済みなら、記録モードをオンにして物理速度を QuickPhysicSpeed に切り替える
+	void TryStartRecording();
+
 	// 先行記録側が終わったときに呼ぶ。再生側が最後まで走り切ったタイミングで自動終了させる
 	void RequestFinishRecording();
 	bool IsFinishRequested() const { return m_isFinishRequested; }
@@ -32,7 +40,7 @@ public:
 	void RequestTransitionFinish();
 	bool IsTransitionRequested() const { return m_isTransitionRequested; }
 
-	// PostUpdate の末尾（ConsumePlayStep の直後）で呼ぶ。
+	// PostUpdate の末尾で呼ぶ。
 	// 移行予約済み、または終了予約済みかつ再生が追いついていれば、
 	// accumulator を引き継いだ上で復元・リセットして記録モードをオフにする
 	void TryFinishRecording();
@@ -59,7 +67,7 @@ public:
 	void DispatchPlayEventsAndAdvancePlaySteps();
 
 	// 各オブジェクトが現在の m_playStep のスナップショットを取得する
-	const BodySnapshot* GetSnapshotByBodyID(const JPH::BodyID& id)const
+	const BodySnapshot* GetSnapshotByBodyID(const JPH::BodyID& id) const
 	{
 		if (IsRecordingMode())
 		{
@@ -70,9 +78,9 @@ public:
 
 	// --- 強制終了時の復元用 ---
 	// 倒れたピン数を取得
-	int GetFallenPinCnt(int playStep)const { return m_buffer.GetFallenPinCount(playStep); }
+	int GetFallenPinCnt(int playStep) const { return m_buffer.GetFallenPinCount(playStep); }
 	// 特定のピンが倒れているかを取得
-	bool GetIsPinFallen(int playStep, int index)const { return m_buffer.GetIsPinFallen(playStep, index); }
+	bool GetIsPinFallen(int playStep, int index) const { return m_buffer.GetIsPinFallen(playStep, index); }
 
 	// 復元が必要なオブジェクトが初期化時に登録し、破棄時に解除する
 	void RegisterRestoreCallback(const JPH::BodyID& id, std::function<void(const BodySnapshot&)> onRestore);
@@ -108,6 +116,9 @@ private:
 	// リプレイ記録モード中かどうか
 	bool m_isRecording = false;
 
+	// 投球実行による記録開始予約フラグ（次フレームの先頭で有効化）
+	bool m_isStartRequested = false;
+
 	// 先行記録側が終了済みで、再生側の追いつき完了後に自動で閉じる予約フラグ
 	bool m_isFinishRequested = false;
 
@@ -117,7 +128,7 @@ private:
 	// 再生用：時間貯金 / このフレームで進めるステップ数 / 現在の再生ステップ番号
 	float m_playAccumTime = 0.0f;
 	int m_playStepThisFrame = 0;
-	int m_playStep = 0;
+	int m_playStep = PhysicsReplayControllerConsts::PlayStartIndex;
 };
 
 #define REPLAYCONTROL PhysicsReplayController::Instance()

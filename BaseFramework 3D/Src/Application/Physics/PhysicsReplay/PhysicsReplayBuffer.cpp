@@ -15,6 +15,12 @@ void PhysicsReplayBuffer::AdvanceRecordStep()
 	// 番号を増加
 	m_recordStep++;
 
+	// 初回記録時に先頭インデックスを 0 に揃える
+	if (m_baseStep < 0)
+	{
+		m_baseStep = 0;
+	}
+
 	// 新規作成
 	m_stepRecords.emplace_back();
 }
@@ -22,22 +28,23 @@ void PhysicsReplayBuffer::AdvanceRecordStep()
 void PhysicsReplayBuffer::AdvanceBaseStep()
 {
 	// ステップの追い越しチェック
-	if (m_stepRecords.empty() || m_baseStep >= m_recordStep) return;;
+	if (m_stepRecords.empty() || m_baseStep >= m_recordStep) return;
 
 	// baseStepが0以上ならデータをpop
-	if (m_baseStep >= 0)m_stepRecords.pop_front();
+	if (m_baseStep >= 0) m_stepRecords.pop_front();
 
 	// データの開始位置を進める
 	m_baseStep++;
 }
 
-void PhysicsReplayBuffer::RecordSnapshot(const JPH::BodyID & id, const BodySnapshot & snapshot)
+void PhysicsReplayBuffer::RecordSnapshot(const JPH::BodyID& id, const BodySnapshot& snapshot)
 {
 	// IDが無効の場合リターン
-	if (id.IsInvalid())return;
+	if (id.IsInvalid()) return;
 
 	// 現在のStepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(m_recordStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return;
 
 	// インデックスのスナップショットを取得
 	auto& snapShots = m_stepRecords[recordIndex].m_snapshots;
@@ -61,6 +68,7 @@ void PhysicsReplayBuffer::PushEvent(std::function<void()> event)
 {
 	// 現在のStepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(m_recordStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return;
 
 	// イベントを取得
 	auto& events = m_stepRecords[recordIndex].m_events;
@@ -72,10 +80,11 @@ void PhysicsReplayBuffer::PushEvent(std::function<void()> event)
 void PhysicsReplayBuffer::RecordIsPinFallen(int index, bool isFallen)
 {
 	// インデックスが無効の場合リターン
-	if (index < 0 || index >= BowlingSystemConsts::PinCount)return;
+	if (index < 0 || index >= BowlingSystemConsts::PinCount) return;
 
 	// 現在のStepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(m_recordStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return;
 
 	// ピンの倒れ情報を取得
 	auto& pinFallen = m_stepRecords[recordIndex].m_isPinFallen;
@@ -84,10 +93,10 @@ void PhysicsReplayBuffer::RecordIsPinFallen(int index, bool isFallen)
 	pinFallen[index] = isFallen;
 }
 
-const BodySnapshot* PhysicsReplayBuffer::GetSnapshotByBodyID(const JPH::BodyID & id, int playStep)const
+const BodySnapshot* PhysicsReplayBuffer::GetSnapshotByBodyID(const JPH::BodyID& id, int playStep) const
 {
 	// IDが無効の場合リターン
-	if (id.IsInvalid())return nullptr;
+	if (id.IsInvalid()) return nullptr;
 
 	// IDを登録用のIDに変換
 	const uint32_t keyID = ConvertBodyIDToKey(id);
@@ -96,13 +105,14 @@ const BodySnapshot* PhysicsReplayBuffer::GetSnapshotByBodyID(const JPH::BodyID &
 	return GetSnapshotByKey(keyID, playStep);
 }
 
-const BodySnapshot* PhysicsReplayBuffer::GetSnapshotByKey(const uint32_t key, int playStep)const
+const BodySnapshot* PhysicsReplayBuffer::GetSnapshotByKey(const uint32_t key, int playStep) const
 {
 	// ステップが無効な場合リターン
-	if (!IsValidStepNumber(playStep))return nullptr;
+	if (!IsValidStepNumber(playStep)) return nullptr;
 
 	// 引数Stepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(playStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return nullptr;
 
 	// インデックスのスナップショットを取得
 	auto& snapShots = m_stepRecords[recordIndex].m_snapshots;
@@ -123,21 +133,19 @@ const BodySnapshot* PhysicsReplayBuffer::GetSnapshotByKey(const uint32_t key, in
 		// 返却
 		return nullptr;
 	}
-
-	// 返却
-	return nullptr;
 }
 
 bool PhysicsReplayBuffer::IsEventsDispatched(int playStep) const
 {
 	// ステップが無効な場合リターン
-	if (!IsValidStepNumber(playStep))return true;
+	if (!IsValidStepNumber(playStep)) return true;
 
 	// 引数Stepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(playStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return true;
 
 	// DEBUG
-	if (m_stepRecords[recordIndex].m_isEventDispatched)KdDebugGUI::Instance().AddLog(LogSheet::System, "AlreadyDispatched\n");
+	if (m_stepRecords[recordIndex].m_isEventDispatched) KdDebugGUI::Instance().AddLog(LogSheet::System, "AlreadyDispatched\n");
 
 	return m_stepRecords[recordIndex].m_isEventDispatched;
 }
@@ -145,10 +153,11 @@ bool PhysicsReplayBuffer::IsEventsDispatched(int playStep) const
 void PhysicsReplayBuffer::DispatchEvents(int playStep)
 {
 	// ステップが無効な場合リターン
-	if (!IsValidStepNumber(playStep))return;
+	if (!IsValidStepNumber(playStep)) return;
 
 	// 引数Stepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(playStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return;
 
 	// イベントを取得
 	auto& events = m_stepRecords[recordIndex].m_events;
@@ -166,17 +175,16 @@ void PhysicsReplayBuffer::DispatchEvents(int playStep)
 	events.clear();
 	// イベントが再生済みであることを確認
 	m_stepRecords[recordIndex].m_isEventDispatched = true;
-
-	return;
 }
 
 int PhysicsReplayBuffer::GetFallenPinCount(int playStep) const
 {
 	// ステップが無効な場合リターン
-	if (!IsValidStepNumber(playStep))return -1;
+	if (!IsValidStepNumber(playStep)) return -1;
 
 	// 引数Stepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(playStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return -1;
 
 	// このStepでのピンを取得
 	auto& pinFallen = m_stepRecords[recordIndex].m_isPinFallen;
@@ -200,13 +208,14 @@ int PhysicsReplayBuffer::GetFallenPinCount(int playStep) const
 bool PhysicsReplayBuffer::GetIsPinFallen(int playStep, int index) const
 {
 	// インデックスが無効の場合リターン
-	if (index < 0 || index >= BowlingSystemConsts::PinCount)return false;
+	if (index < 0 || index >= BowlingSystemConsts::PinCount) return false;
 
 	// ステップが無効な場合もリターン
-	if (!IsValidStepNumber(playStep))return false;
+	if (!IsValidStepNumber(playStep)) return false;
 
 	// 引数Stepから記録インデックスの何番目なのかを確認
 	const int recordIndex = CalcStepRecordIndex(playStep);
+	if (recordIndex < 0 || recordIndex >= static_cast<int>(m_stepRecords.size())) return false;
 
 	// このStepでのピンを取得
 	auto& pinFallen = m_stepRecords[recordIndex].m_isPinFallen;
@@ -215,7 +224,7 @@ bool PhysicsReplayBuffer::GetIsPinFallen(int playStep, int index) const
 	return pinFallen[index];
 }
 
-bool PhysicsReplayBuffer::IsValidStepNumber(int step)const
+bool PhysicsReplayBuffer::IsValidStepNumber(int step) const
 {
 	// StepがbaseStep以上・recordStep以下なら有効
 	return step >= m_baseStep && step <= m_recordStep;

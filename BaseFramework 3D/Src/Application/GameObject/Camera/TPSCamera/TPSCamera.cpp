@@ -58,6 +58,16 @@ void TPSCamera::PostUpdate()
 
 	// 壁にめり込んでいたら補正
 	CorrectPosByWall(pTargetPos);
+
+	// DEBUG
+	if (pTargetPos)
+	{
+		KdDebugGUI::Instance().Watch(LogSheet::System, "CamDist", "%.2f", Math::Vector3::Distance(*pTargetPos, m_currentPivotPos));
+	}
+
+	// DEBUG
+	// 対象の位置
+	KdDebugGUI::Instance().Watch(LogSheet::Simulation, "TargetPos", "%.2f,%.2f,%.2f", targetDrawPos.x, targetDrawPos.y, targetDrawPos.z);
 }
 
 void TPSCamera::SetPivotToCurrentTarget()
